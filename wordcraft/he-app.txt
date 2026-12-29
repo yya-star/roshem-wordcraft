@@ -171,3 +171,369 @@ Slow⇒איטי
 Zotero works with the WordCraft desktop app⇒Zotero פועל עם יישום שולחן העבודה של WordCraft
 Zotero isn't asking anything⇒Zotero אינו ממתין לתשובה
 {n} match⇒התאמה {n}
+AutoSave stopped and did not write over {name}: another program changed or removed it. Your changes are still open here. Save As keeps both versions; Save asks before it replaces the file.⇒השמירה האוטומטית נעצרה ולא כתבה מעל {name}: תוכנה אחרת שינתה או מחקה אותו. השינויים שלכם עדיין פתוחים כאן. "שמירה בשם" שומרת את שתי הגרסאות; "שמירה" תשאל לפני שתחליף את הקובץ.
+Roshem⇒רושם
+Add a Note⇒הוספת הערה
+Add a note at the caret: {name}⇒הוספת הערה במקום הסמן: {name}
+Plain\nFootnote⇒הערת שוליים\nרגילה
+Plain Footnote⇒הערת שוליים רגילה
+Note Systems⇒מערכות הערות
+New\nSystem⇒מערכת\nחדשה
+New System⇒מערכת חדשה
+A new note system, with its first note at the caret⇒מערכת הערות חדשה, וההערה הראשונה שלה במקום הסמן
+Another Name…⇒שם אחר…
+Format\nSystem⇒עיצוב\nמערכת
+Format System⇒עיצוב מערכת
+Move\nNote To⇒העברת\nההערה אל
+Move Note To⇒העברת ההערה אל
+Page Layout⇒עימוד
+Layout\nPane⇒חלונית\nהעימוד
+Show or hide the page layout beside the document⇒הצגה או הסתרה של העימוד לצד המסמך
+Put the caret in a footnote first.⇒שימו קודם את הסמן בתוך הערת שוליים.
+The layout could not be shown: the WebView2 Runtime of Windows is missing or could not start.⇒לא ניתן היה להציג את העימוד: הרכיב WebView2 Runtime של Windows חסר או שלא הצליח לפעול.
+The layout is shown when the program is started as Roshem.⇒העימוד מוצג כשהתוכנה מופעלת בתור רושם.
+There is already a note system with this name.⇒כבר יש מערכת הערות בשם הזה.
+Name of the note system⇒שם מערכת ההערות
+New Note System⇒מערכת הערות חדשה
+Type a name.⇒הקלידו שם.
+Diagram Design⇒עיצוב דיאגרמה
+Diagram Styles⇒סגנונות דיאגרמה
+Set the colors in the Text Pane to use custom colors.⇒קבעו את הצבעים בחלונית הטקסט כדי להשתמש בצבעים מותאמים אישית.
+Type a size in any unit, such as 3 cm or 300 px.⇒הקלידו גודל בכל יחידה, למשל 3 cm או 300 px.
+Decorative Text⇒טקסט מעוטר
+Decorative Text Styles⇒סגנונות טקסט מעוטר
+Style Sets⇒ערכות סגנונות
+Change to Level {n}⇒שינוי לרמה {n}
+Define New Bullet…⇒הגדרת תבליט חדש…
+Level⇒רמה
+Paragraph\nTools⇒כלי\nפסקה
+Paragraph Tools⇒כלי פסקה
+After⇒אחרי
+Before⇒לפני
+Fit\nOne Page⇒התאמה\nלעמוד אחד
+Fit One Page⇒התאמה לעמוד אחד
+Record⇒רשומה
+Border⇒גבול
+Sharpen⇒חידוד
+Soften⇒ריכוך
+Gradient⇒מעבר צבעים
+Citation Provider⇒ספק הציטוטים
+Provider⇒ספק
+Accept All Changes and Stop Tracking⇒קבלת כל השינויים והפסקת המעקב
+Accept and Move to Next⇒קבלה ומעבר לבא
+Reject All Changes and Stop Tracking⇒דחיית כל השינויים והפסקת המעקב
+Reject and Move to Next⇒דחייה ומעבר לבא
+Delete All Comments in Document⇒מחיקת כל ההערות במסמך
+Delete All Resolved Comments⇒מחיקת כל ההערות שנפתרו
+Check for\nUpdates…⇒בדיקת\nעדכונים…
+Check for Updates⇒בדיקת עדכונים
+Inverse⇒הפוך
+Close\nOutline View⇒סגירת תצוגת\nחלוקה לרמות
+Markdown Source⇒מקור Markdown
+Markdown Source Text⇒טקסט המקור של Markdown
+No other WordCraft windows are open.⇒אין חלונות WordCraft פתוחים אחרים.
+Switch\nWindows⇒החלפת\nחלונות
+Switch Windows⇒החלפת חלונות
+Synchronous Scrolling⇒גלילה מסונכרנת
+View Side by Side⇒הצגה זה לצד זה
+Arrange All⇒סידור הכול
+Convert Indents to Spaces⇒המרת כניסות לרווחים
+Convert Line Breaks to Paragraphs⇒המרת מעברי שורה לפסקאות
+Convert Spaces to Indentation⇒המרת רווחים לכניסה
+Delete Blank Paragraphs⇒מחיקת פסקאות ריקות
+Emphasis Mark⇒סימן הדגשה
+Insert Blank Paragraphs Between⇒הוספת פסקאות ריקות ביניהן
+New Documents Based on This Template⇒מסמכים חדשים המבוססים על תבנית זו
+New documents based on this template⇒מסמכים חדשים המבוססים על תבנית זו
+Paste as Nested Table⇒הדבקה כטבלה מקוננת
+Remove Extra Spaces⇒הסרת רווחים מיותרים
+Remove Leading Spaces⇒הסרת רווחים בתחילת פסקה
+Remove Line Breaks⇒הסרת מעברי שורה
+Separate Paragraphs⇒הפרדת פסקאות
+Set As Default (Font)⇒הגדרה כברירת מחדל (גופן)
+Set As Default (Paragraph)⇒הגדרה כברירת מחדל (פסקה)
+Set As Default (Page Setup)⇒הגדרה כברירת מחדל (הגדרת עמוד)
+Styles Pane Position⇒מיקום חלונית הסגנונות
+Diagram⇒דיאגרמה
+Insert Diagram⇒הוספת דיאגרמה
+Screen Paper Color⇒צבע הנייר במסך
+Screen Text Smoothing⇒החלקת טקסט במסך
+Install Language Pack⇒התקנת חבילת שפה
+Language Packs⇒חבילות שפה
+Remove Language Pack⇒הסרת חבילת שפה
+Reset Default Formatting⇒איפוס עיצוב ברירת המחדל
+Strict Export Report⇒דוח ייצוא מחמיר
+Close Document⇒סגירת המסמך
+Scale Font Sizes⇒התאמת גודלי הגופנים
+Delete Previous Sentence⇒מחיקת המשפט הקודם
+Picture right-click menu⇒תפריט הלחיצה הימנית על תמונה
+Select Canvas Member⇒בחירת פריט בבד הציור
+Item Color⇒צבע הפריט
+Missing Fonts⇒גופנים חסרים
+Language packs aren't available in the browser⇒חבילות שפה אינן זמינות בדפדפן
+Exit⇒יציאה
+Studio handbook⇒מדריך הסטודיו
+Word template⇒תבנית Word
+Last Modified⇒שונה לאחרונה
+Advanced Properties…⇒מאפיינים מתקדמים…
+View and edit the document's custom properties.⇒הצגה ועריכה של המאפיינים המותאמים אישית של המסמך.
+Next sheet⇒הגיליון הבא
+Previous sheet⇒הגיליון הקודם
+Sheet {page} of {pages}⇒גיליון {page} מתוך {pages}
+The preview could not be drawn⇒לא ניתן היה להציג את התצוגה המקדימה
+Booklets: duplex on the short edge. Blank pages are added at the end.⇒חוברות: הדפסה דו־צדדית עם היפוך בצד הקצר. עמודים ריקים נוספים בסוף.
+Cancel printing⇒ביטול ההדפסה
+Pages in the range⇒העמודים שבטווח
+Pages per sheet⇒עמודים בגיליון
+Cancellation could not be confirmed here. The printer driver may still be processing the job. If it appears in the system's print queue, cancel it there.⇒לא ניתן היה לאשר כאן את הביטול. ייתכן שמנהל ההתקן של המדפסת עדיין מעבד את העבודה. אם היא מופיעה בתור ההדפסה של המערכת, בטלו אותה שם.
+Printing cancelled. Nothing was sent to the printer.⇒ההדפסה בוטלה. שום דבר לא נשלח למדפסת.
+A print job is already being submitted.⇒עבודת הדפסה כבר נשלחת.
+Select an available printer in File > Print before submitting.⇒בחרו מדפסת זמינה בקובץ > הדפסה לפני השליחה.
+PNG Image⇒תמונת PNG
+Document background⇒רקע המסמך
+Soft gray⇒אפור רך
+Soft green⇒ירוק רך
+Warm cream⇒שמנת חמימה
+Subpixel (LCD)⇒תת־פיקסלים (LCD)
+Couldn't get the list of languages: {error}⇒לא ניתן היה לקבל את רשימת השפות: {error}
+Couldn't install: {error}⇒ההתקנה נכשלה: {error}
+Couldn't remove: {error}⇒ההסרה נכשלה: {error}
+Couldn't turn on downloading: {error}⇒לא ניתן היה להפעיל את ההורדה: {error}
+Getting the list of languages…⇒רשימת השפות נטענת…
+Install⇒התקנה
+Install ({size})⇒התקנה ({size})
+Installed⇒מותקן
+Installing turns on downloading of fonts and Language packs from GitHub.⇒התקנה מפעילה הורדה של גופנים וחבילות שפה מ־GitHub.
+Installing… {percent}%⇒בהתקנה… {percent}%
+Language data⇒נתוני שפה
+Language packs aren't available in the browser.⇒חבילות שפה אינן זמינות בדפדפן.
+Language packs come from a test source: {source}⇒חבילות השפה מגיעות ממקור ניסיון: {source}
+Language packs need the font store folder, and there is none on this computer.⇒חבילות שפה צריכות את תיקיית מאגר הגופנים, ואין תיקייה כזאת במחשב הזה.
+Languages⇒שפות
+Licence: {licence}. Source: {source}⇒רישיון: {licence}. מקור: {source}
+Only you can turn on downloading: click the button yourself. Agents can install once it is on.⇒רק אתם יכולים להפעיל את ההורדה: לחצו על הכפתור בעצמכם. אחרי שההורדה תופעל, סוכנים יוכלו להתקין.
+Own name and code⇒השם בשפה עצמה והקוד
+The spelling and hyphenation data WordCraft uses, and their licences.⇒נתוני האיות והמיקוף ש־WordCraft משתמש בהם, והרישיונות שלהם.
+{language} proofing isn't installed.⇒ההגהה עבור {language} אינה מותקנת.
+A custom-word dictionary file (.dic or plain text) used in conjunction with the main dictionary. Empty uses custom-dictionary.txt.⇒קובץ מילון של מילים משלכם (dic או טקסט רגיל) שמשמש יחד עם המילון הראשי. כשהשדה ריק משמש הקובץ custom-dictionary.txt.
+Animation effects are turned off because the window is drawn using software rendering.⇒אפקטי ההנפשה כבויים כי החלון מצויר בעיבוד תוכנה.
+Applies the next time WordCraft starts.⇒ייכנס לתוקף בהפעלה הבאה של WordCraft.
+Default formatting⇒עיצוב ברירת מחדל
+Dictionary file:⇒קובץ מילון:
+Display server:⇒שרת תצוגה:
+Formatting saved for new documents:⇒העיצוב שנשמר למסמכים חדשים:
+Gujarati⇒גוג'ראטית
+Hunspell .aff and .dic files here (pl_PL, pt_BR, it_IT, hr_HR, tr_TR) are used before the system's.\nAn installed Language pack is used after this folder.⇒קובצי aff ו־dic של Hunspell שבתיקייה הזאת (pl_PL, pt_BR, it_IT, hr_HR, tr_TR) משמשים לפני אלה של המערכת.\nחבילת שפה מותקנת משמשת אחרי התיקייה הזאת.
+Linux display server⇒שרת התצוגה ב־Linux
+Mouse wheel scroll speed:⇒מהירות הגלילה בגלגלת העכבר:
+Touchpad scroll speed:⇒מהירות הגלילה במשטח המגע:
+On X11, the touchpad follows the mouse wheel speed.⇒ב־X11 משטח המגע פועל לפי מהירות הגלגלת.
+Fast⇒מהיר
+Screen only. Document backgrounds, printing and exports keep their colours. Dark page and explicit Read Mode colours take precedence.⇒במסך בלבד. רקעי מסמכים, הדפסה וייצוא שומרים על הצבעים שלהם. עמוד כהה וצבעים שנבחרו במצב קריאה גוברים על ההגדרה הזאת.
+Screen only. Subpixel smoothing makes the edges of page text finer sideways, with faint colour in them, and takes longer to draw. Printing and exports are unchanged.⇒במסך בלבד. החלקת תת־פיקסלים מחדדת לרוחב את קצות האותיות בעמוד, עם גוון צבע קלוש, והציור שלה איטי יותר. ההדפסה והייצוא לא משתנים.
+Screen paper color:⇒צבע הנייר במסך:
+Screen text smoothing:⇒החלקת טקסט במסך:
+Scrolling⇒גלילה
+Status bar⇒שורת המצב
+Status bar count:⇒הספירה בשורת המצב:
+Status count⇒הספירה בשורת המצב
+You can also right-click the count in the status bar to change it.⇒אפשר גם ללחוץ לחיצה ימנית על הספירה בשורת המצב כדי לשנות אותה.
+Tell me when a document's missing fonts can be downloaded⇒הודעה כשאפשר להוריד גופנים שחסרים במסמך
+pi⇒פיקה
+{chars} characters⇒{chars} תווים
+{chars} characters (no spaces)⇒{chars} תווים (ללא רווחים)
+{selected} of {chars} characters⇒{selected} מתוך {chars} תווים
+{selected} of {chars} characters (no spaces)⇒{selected} מתוך {chars} תווים (ללא רווחים)
+Removed {count} documents from the recent list⇒{count} מסמכים הוסרו מרשימת המסמכים האחרונים
+Removed {name} from the recent list⇒{name} הוסר מרשימת המסמכים האחרונים
+Saved. Edits in the formatted view meant writing the Markdown out again, so its own layout wasn't kept.⇒נשמר. בגלל עריכה בתצוגה המעוצבת קובץ ה־Markdown נכתב מחדש, ולכן הסידור המקורי שלו לא נשמר.
+Could not save the preferences: {error}⇒לא ניתן היה לשמור את ההעדפות: {error}
+Exit Focus⇒יציאה ממצב מיקוד
+Exit Focus (Esc)⇒יציאה ממצב מיקוד (Esc)
+Comment edits paused. Reopen the comment with the draft.⇒עריכת ההערה הושהתה. פתחו מחדש את ההערה שיש בה טיוטה.
+Get the Missing Fonts…⇒השגת הגופנים החסרים…
+Get the Missing Fonts⇒השגת הגופנים החסרים
+Missing fonts⇒גופנים חסרים
+Not installed — shown as⇒לא מותקן – מוצג בתור
+Shown in substitute fonts. Click for details.⇒מוצג בגופנים חלופיים. לחצו לפרטים.
+Text Size⇒גודל טקסט
+set your name in File › Options⇒הגדירו את שמכם בקובץ › אפשרויות
+A window for “{name}” could not be opened, so that document has no window.⇒לא ניתן היה לפתוח חלון עבור „{name}”, ולכן למסמך הזה אין חלון.
+WordCraft can't change the default apps here; use your system's settings⇒WordCraft לא יכול לשנות כאן את תוכנות ברירת המחדל; השתמשו בהגדרות המערכת
+Add/Edit Citation⇒הוספה או עריכה של ציטוט
+Add/Edit Bibliography⇒הוספה או עריכה של רשימת מקורות
+Contextual Tabs⇒לשוניות לפי הקשר
+Hidden text is not shown unless you display it.⇒טקסט מוסתר אינו מוצג אלא אם תבחרו להציג אותו.
+Table styles are edited from Table Design.⇒סגנונות טבלה נערכים מתוך "עיצוב טבלה".
+Use a key combination with Ctrl, Alt or a function key.⇒השתמשו בצירוף מקשים עם Ctrl, עם Alt או עם מקש פונקציה.
+Default format saved.⇒תבנית ברירת המחדל נשמרה.
+Bullet character⇒תו תבליט
+Symbol…⇒סמל…
+Chart data⇒נתוני התרשים
+Chart types⇒סוגי תרשימים
+*Bold* and _italic_ as real formatting⇒*מודגש* ו־_נטוי_ כעיצוב אמיתי
+Add a period with double-space⇒הוספת נקודה ברווח כפול
+Automatically as you type⇒באופן אוטומטי תוך כדי הקלדה
+Built-in Heading styles⇒סגנונות כותרת מובנים
+Set left- and first-indent with tabs and backspaces⇒קביעת כניסה וכניסת שורה ראשונה בעזרת Tab ו־Backspace
+{status} (not compared: {items})⇒{status} (לא הושוו: {items})
+Show {row}⇒הצגת {row}
+No matching commands⇒אין פקודות תואמות
+Shape color⇒צבע הצורה
+Style Color⇒צבע הסגנון
+Pick a template on the desktop app⇒בחרו תבנית בתוכנה שבמחשב
+Template⇒תבנית
+Percent⇒אחוז
+Zoom to⇒זום אל
+Default (field language)⇒ברירת מחדל (שפת השדה)
+Custom Properties⇒מאפיינים מותאמים אישית
+Height⇒גובה
+Width⇒רוחב
+Indent from left⇒כניסה משמאל
+Modify⇒שינוי
+Preferred width⇒רוחב מועדף
+Row height is⇒גובה השורה הוא
+Specify height⇒ציון גובה
+Table direction⇒כיוון הטבלה
+Vertical alignment⇒יישור אנכי
+Value:⇒ערך:
+Only text properties can be changed.⇒אפשר לשנות רק מאפייני טקסט.
+Property names are 1–{max} characters.⇒שם של מאפיין הוא באורך 1–{max} תווים.
+Property values are at most {max} bytes.⇒ערך של מאפיין הוא לכל היותר {max} בתים.
+Select a property to change.⇒בחרו מאפיין לשינוי.
+Text properties only: Word's number, date and yes-no types aren't offered.⇒מאפייני טקסט בלבד: הסוגים של Word למספר, לתאריך ולכן/לא אינם זמינים.
+This document has no custom properties.⇒אין במסמך הזה מאפיינים מותאמים אישית.
+Bookmark:⇒סימנייה:
+Cross-reference text:⇒טקסט ההפניה:
+<<Selection in document>>⇒<<הבחירה במסמך>>
+That place is no longer in the document.⇒המקום הזה כבר לא נמצא במסמך.
+Macro name:⇒שם המאקרו:
+Record…⇒הקלטה…
+Stop Recording⇒הפסקת ההקלטה
+Stop recording first⇒הפסיקו קודם את ההקלטה
+There are no macros yet. Record one to add it here.⇒אין עדיין פקודות מאקרו. הקליטו אחת כדי להוסיף אותה כאן.
+Filter⇒סינון
+Order⇒סדר
+Recipients⇒נמענים
+{field}, record {n}⇒{field}, רשומה {n}
+Address part⇒חלק בכתובת
+Address parts⇒חלקי הכתובת
+Records⇒רשומות
+Sheets⇒גיליונות
+Discard⇒מחיקה
+Discard recovery copy⇒מחיקת עותק השחזור
+Save As…⇒שמירה בשם…
+All documents based on the Normal template?⇒כל המסמכים המבוססים על התבנית Normal?
+New documents will use WordCraft's built-in formatting. Your saved defaults can't be recovered. Reset?⇒מסמכים חדשים ישתמשו בעיצוב המובנה של WordCraft. לא תוכלו לשחזר את ברירות המחדל ששמרתם. לאפס?
+This document only?⇒המסמך הזה בלבד?
+Use the current style set and theme for all new documents?⇒להשתמש בערכת הסגנונות ובערכת הנושא הנוכחיות בכל המסמכים החדשים?
+Use this formatting as the default for:⇒להשתמש בעיצוב הזה כברירת מחדל עבור:
+Field Code⇒קוד שדה
+Field codes⇒קודי שדות
+Number of columns⇒מספר עמודות
+Number of rows⇒מספר שורות
+Put the caret in a table first.⇒שימו קודם את הסמן בתוך טבלה.
+Corporate Author⇒מחבר תאגידי
+Separate text with⇒הפרדת הטקסט באמצעות
+Apply to the whole document⇒החלה על המסמך כולו
+Mark the whole document as:⇒סימון המסמך כולו בשפה:
+Accessibility findings⇒ממצאי נגישות
+Reopen this comment to recover its draft.⇒פתחו מחדש את ההערה הזאת כדי לשחזר את הטיוטה שלה.
+The comment was removed. Its draft could not be saved.⇒ההערה הוסרה. לא ניתן היה לשמור את הטיוטה שלה.
+This comment is resolved. Reopen it to save the draft.⇒ההערה הזאת נפתרה. פתחו אותה מחדש כדי לשמור את הטיוטה.
+Task Panes⇒חלוניות משימה
+Navigation views⇒תצוגות ניווט
+Complex-script font⇒גופן לכתב מורכב
+Complex-script size⇒גודל לכתב מורכב
+Complex-script bold⇒מודגש בכתב מורכב
+Complex-script italic⇒נטוי בכתב מורכב
+Complex-script language⇒שפה לכתב מורכב
+Don't check spelling or grammar⇒לא לבדוק איות או דקדוק
+Frame⇒מסגרת
+Right-to-left text⇒טקסט מימין לשמאל
+Rgb⇒RGB
+Add to AutoCorrect⇒הוספה לתיקון האוטומטי
+AutoCorrect Options…⇒אפשרויות תיקון אוטומטי…
+Change to:⇒שינוי ל:
+Change…⇒שינוי…
+Check Again⇒בדיקה חוזרת
+Ignore Once⇒התעלמות הפעם
+More options⇒אפשרויות נוספות
+Not in Dictionary⇒לא במילון
+Suggestions⇒הצעות
+The document or selection changed. Check again to continue.⇒המסמך או הבחירה השתנו. בדקו שוב כדי להמשיך.
+Agents can't open or save files: there is no agent folder. Choose one below.⇒סוכנים לא יכולים לפתוח או לשמור קבצים: אין תיקיית סוכנים. בחרו תיקייה למטה.
+Agents can't open or save files: {error}⇒סוכנים לא יכולים לפתוח או לשמור קבצים: {error}
+Text cursor⇒סמן הטקסט
+Check box⇒תיבת סימון
+Choose date⇒בחירת תאריך
+Choose item⇒בחירת פריט
+Content controls⇒פקדי תוכן
+Context Menu⇒תפריט הקשר
+Picture source⇒מקור התמונה
+Equation frame⇒מסגרת המשוואה
+Equation options⇒אפשרויות משוואה
+Don't show this again⇒לא להציג שוב
+Download⇒הורדה
+Download the font. If it comes as a .zip file, unpack it.⇒הורידו את הגופן. אם הוא מגיע כקובץ zip, חלצו אותו.
+Fonts come with licence terms. Read the publisher's terms on the download page: following them is up to you.⇒לגופנים יש תנאי רישיון. קראו את התנאים של המוציא לאור בדף ההורדה: האחריות לפעול לפיהם היא שלכם.
+Its licence limits who may use it: read the terms first.⇒הרישיון שלו מגביל את מי שרשאי להשתמש בו: קראו קודם את התנאים.
+None of the fonts this document is missing can be downloaded free of charge from their publisher.⇒אף אחד מהגופנים שחסרים במסמך הזה אינו זמין להורדה בחינם מהמוציא לאור שלו.
+Or install it for every app: copy the font files to the .local/share/fonts folder in your home folder, then restart WordCraft.⇒או התקינו אותו לכל התוכנות: העתיקו את קובצי הגופן לתיקייה .local/share/fonts שבתיקיית הבית, ואז הפעילו מחדש את WordCraft.
+Or install it for every app: double-click each font file and choose Install in Font Book, then restart WordCraft.⇒או התקינו אותו לכל התוכנות: לחצו לחיצה כפולה על כל קובץ גופן ובחרו Install ב־Font Book, ואז הפעילו מחדש את WordCraft.
+Or install it for every app: select the font files, right-click and choose Install, then restart WordCraft.⇒או התקינו אותו לכל התוכנות: בחרו את קובצי הגופן, לחצו לחיצה ימנית ובחרו "התקן", ואז הפעילו מחדש את WordCraft.
+Pick the font files:⇒בחרו את קובצי הגופן:
+Shown as {fonts} · {publisher}⇒מוצג בתור {fonts} · {publisher}
+Text in a missing font is shown in another font, so it may not look as it was written. The downloads are free of charge.⇒טקסט בגופן חסר מוצג בגופן אחר, ולכן ייתכן שלא ייראה כפי שנכתב. ההורדות בחינם.
+Then add it to WordCraft⇒ואז הוסיפו אותו ל־WordCraft
+Angle⇒זווית
+Cap type⇒סוג קצה
+Dash type⇒סוג מקף
+Direction⇒כיוון
+Layout & Properties⇒פריסה ומאפיינים
+No line⇒ללא קו
+Solid line⇒קו רציף
+Path⇒נתיב
+Radial⇒רדיאלי
+Rectangular⇒מלבני
+Stop color⇒צבע נקודת המעבר
+Text direction⇒כיוון טקסט
+Select a shape, text box or drawing canvas to format it.⇒בחרו צורה, תיבת טקסט או בד ציור כדי לעצב אותם.
+Table gridlines⇒קווי רשת של טבלה
+Lasso selection⇒בחירה בלאסו
+Old menu keys⇒מקשי התפריטים הישנים
+Markdown Source takes up to 2 MB of text⇒מקור Markdown מקבל עד 2 MB של טקסט
+This document has content Markdown can't hold. Changing the text here removes it; one Undo afterwards brings it back.⇒יש במסמך הזה תוכן ש־Markdown לא יכול להכיל. שינוי הטקסט כאן מסיר אותו; ביטול אחד אחר כך מחזיר אותו.
+Connection sites⇒נקודות חיבור
+Object frame⇒מסגרת האובייקט
+Picked objects⇒האובייקטים שנבחרו
+Text box frame⇒מסגרת תיבת הטקסט
+Turning object⇒סיבוב האובייקט
+The picture on the clipboard couldn't be read: {error}⇒לא ניתן היה לקרוא את התמונה שבלוח: {error}
+Inserted⇒נוסף
+This is the Hebrew trial build that comes with Roshem. A new version is installed only with its own installer.⇒זוהי גרסת הניסיון העברית שמגיעה עם רושם. גרסה חדשה מותקנת רק עם תוכנית ההתקנה שלה.
+Update check is not supported in the web browser.⇒בדיקת עדכונים אינה נתמכת בדפדפן.
+WordCraft closed the document⇒WordCraft סגר את המסמך
+WordCraft replaced the document this command started in⇒WordCraft החליף את המסמך שבו הפקודה התחילה
+Refreshes generated caption lists for Figures, Tables, and Equations, plus the Bibliography, Index, and Table of Authorities. Heading-based Tables of Contents are updated separately.⇒מרענן את הרשימות שנוצרות מכיתובים של איורים, טבלאות ומשוואות, וגם את הביבליוגרפיה, האינדקס וטבלת המקורות המשפטיים. תוכן עניינים לפי כותרות מתעדכן בנפרד.
+Symbol pages⇒דפי סמלים
+AI apps on this computer connect through `wordcraft-cli mcp` given WordCraft's agent folders as its roots (Documents/ArtCraft/Agents/WordCraft, unless WordCraft's settings file names others), and open and save files only there.⇒תוכנות בינה מלאכותית במחשב הזה מתחברות דרך `wordcraft-cli mcp`, כשתיקיות הסוכנים של WordCraft הן השורשים שלו (Documents/ArtCraft/Agents/WordCraft, אלא אם קובץ ההגדרות של WordCraft מציין תיקיות אחרות), ופותחות ושומרות קבצים רק שם.
+Note Inside\nNote⇒הערה\nבתוך הערה
+Note Inside Note⇒הערה בתוך הערה
+Add a note of a system inside this note, at the caret⇒הוספת הערה של מערכת בתוך ההערה הזאת, במקום הסמן
+Note Mark⇒ציון ההערה
+Take\nMark⇒לקיחת\nהציון
+Pick up the mark of the note at the caret, to put it somewhere else in the text⇒לקיחת הציון של ההערה שבמקום הסמן, כדי לשים אותו במקום אחר בטקסט
+Put Mark\nHere⇒הצבת\nהציון כאן
+Move the mark you took to the caret; the note keeps its text and system⇒העברת הציון שנלקח למקום הסמן; ההערה שומרת על הטקסט ועל המערכת שלה
+Put the caret in a footnote, or next to its mark in the text.⇒הציבו את הסמן בהערת שוליים, או ליד הציון שלה בטקסט.
+Take a note's mark first.⇒קחו קודם ציון של הערה.
+Footnote layout⇒פריסת הערות השוליים
+Columns:⇒טורים:
+Section default⇒כמו במקטע
+File changed⇒הקובץ השתנה
+{name} was changed or removed by another program after it was opened or saved here.⇒תוכנה אחרת שינתה או מחקה את {name} אחרי שנפתח או נשמר כאן.
+Replace it with this document, or use Save As to keep both versions. Cancel keeps your changes open here, unsaved.⇒החליפו אותו במסמך הזה, או השתמשו ב"שמירה בשם" כדי לשמור את שתי הגרסאות. "ביטול" משאיר את השינויים שלכם פתוחים כאן, בלי לשמור.
+Footnote Columns⇒טורי הערות השוליים
+Move Note Mark⇒הזזת ציון ההערה
+Note Inside a Note⇒הערה בתוך הערה

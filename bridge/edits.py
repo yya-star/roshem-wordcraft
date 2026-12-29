@@ -1,10 +1,17 @@
 """שינויים שהחלונית מבקשת במסמך ← הפקודות של WordCraft, לפעולה אחת שביטול אחד מחזיר."""
+import re
+
 import marks
+from reader import OURS
 from text import MARK, off_at, pieces, size, unit_at
 
 
 class Changed(Exception):
     """המסמך השתנה מאז שהחלונית קראה אותו."""
+
+
+class Refused(Exception):
+    """שינוי שאי אפשר לעשות כך. הטקסט – למשתמש."""
 
 
 def step(command, **params):
@@ -174,6 +181,104 @@ class Edits:
                 at = {'story': 'body', 'path': [i], 'off': 0}
                 self.steps += [step('select.range', anchor=at, focus=at), step('insert.bookmark', name=name)]
         return self.steps
+
+    def whole_note(self, note):
+        """הסימון של כל הטקסט של הערה, מתחילת הפסקה הראשונה עד סוף האחרונה."""
+        part = self.reader.doc['parts'].get(str(note))
+        paras = list(self.reader.paras_in(part['blocks'])) if part else []
+        if not paras:
+            raise Changed
+        story = {'part': note}
+        return step('select.range', anchor={'story': story, 'path': list(paras[0][0]), 'off': 0},
+                    focus={'story': story, 'path': list(paras[-1][0]), 'off': len(paras[-1][1]['text'].encode())})
+
+    def split(self, jobs):
+        """הפרדת הערות למערכות: כל הפסקאות של הערה מקבלות את הסגנון של המערכת שלה. jobs: [{to, name?, color?, notes}];
+        to – 'main', 'w-<סגנון>' או 'new', ואז נוצר הסגנון "רושם – <name>" בצבע color, על בסיס הערות השוליים."""
+        for job in jobs:
+            notes = [int(n[1:]) for n in job['notes'] if re.fullmatch(r'n\d+', n) and int(n[1:]) in self.reader.note_block]
+            if job['to'] == 'new':
+                style = OURS + job['name'].strip()
+                if not job['name'].strip() or any(s['name'] == style for s in self.reader.styles.values()):
+                    raise ValueError(style)
+                exists = False
+            else:
+                style = self.reader.plain_note if job['to'] == 'main' else job['to'][2:]
+                exists = True
+                notes = [n for n in notes if self.reader.system_of(n) != job['to']]
+            for n in notes:
+                self.steps.append(self.whole_note(n))
+                if not exists:
+                    # הסגנון החדש נקבע מיד לפסקאות שבסימון, ולכן נוצר כשהסימון כבר בהערה הראשונה
+                    rgb = [int(job['color'][i:i + 2], 16) for i in (1, 3, 5)] if re.fullmatch(r'#[0-9a-fA-F]{6}', job.get('color') or '') else None
+                    self.steps.append(step('styles.create', name=style, basedOn=self.reader.plain_note, fromSelection=False))
+                    if rgb:
+                        self.steps.append(step('styles.modify', style=style, chr={'color': {'Rgb': rgb}}))
+                    exists = True
+                else:
+                    self.steps.append(step('para.style', style=style))
+        return self.steps
+
+    def move_note(self, note, to):
+        """הציון של הערה עובר למקום אחר בגוף (שולחן ההערות). הטקסט והמערכת שלה נשארים."""
+        at = self.reader.place(to)
+        if not re.fullmatch(r'n\d+', note) or int(note[1:]) not in self.reader.note_block or not at or at['story'] != 'body':
+            raise Changed
+        self.steps.append(step('references.moveNote', id=int(note[1:]), to=at))
+        return self.steps
+
+    # ---- עריכה בעמוד המעומד (features/page-edit של החלונית)
+    def resize_image(self, at, by):
+        """תמונה שהוגדלה או הוקטנה בגרירה של ידית: by – פי כמה מהגודל שלה עכשיו. הפרופורציות נשמרות."""
+        if not isinstance(by, (int, float)) or not 0.05 <= by <= 20:
+            raise Refused('גודל לא סביר לתמונה')
+        here, p = self.spot(at['id'], at['unit'])
+        note = None if here['story'] == 'body' else here['story']['part']
+        # המקום שהחלונית שולחת הוא מספר התווים שלפני התמונה, והתו הבא שנראה בעימוד הוא התמונה עצמה
+        found = next(((off, n, kind) for off, n, units, kind, _, _ in pieces(p, note) if units and off + n > here['off']), None)
+        if not found or found[2] != 'image':
+            raise Refused('אין כאן תמונה')
+        off, n, _ = found
+        self.steps += [step('select.range', anchor=here | {'off': off}, focus=here | {'off': off + n}), step('picture.size', scale=round(by * 100, 2))]
+        return self.steps
+
+    def resize_columns(self, at, by):
+        """הקו שבין עמודה לבאה אחריה נגרר: by – בכמה מרוחב הטבלה. העמודה גדלה, הבאה קטנה בדיוק כך, ורוחב הטבלה נשאר."""
+        here = self.reader.place(at)
+        if not here or here['story'] != 'body' or len(here['path']) < 4 or not isinstance(by, (int, float)):
+            raise Changed
+        *outer, r, c, _ = here['path']
+        t = self.reader.doc['body'][outer[0]]
+        for k in range(1, len(outer), 3):
+            t = t['rows'][outer[k]]['cells'][outer[k + 1]]['blocks'][outer[k + 2]]
+        grid = t.get('grid') or []
+        cells = t['rows'][r]['cells']
+        col = sum((x.get('props') or {}).get('span') or 1 for x in cells[:c])
+        last = col + ((cells[c].get('props') or {}).get('span') or 1) - 1
+        if not grid or last + 1 >= len(grid):
+            raise Refused('את הקו החיצוני של הטבלה אי אפשר לגרור')
+        # עמודה לא נעשית צרה מ־6 נקודות (הגבול של WordCraft)
+        d = max(6 - grid[last], min(by * sum(grid), grid[last + 1] - 6))
+        if abs(d) < 0.5:
+            return self.steps
+        for column, width in ((last, grid[last] + d), (last + 1, grid[last + 1] - d)):
+            spot = self.cell_at(t, outer, column)
+            if not spot:
+                raise Refused('בעמודה הזאת כל התאים ממוזגים')
+            self.steps += [step('select.range', anchor=spot, focus=spot), step('table.columnWidth', width=round(width, 2))]
+        return self.steps
+
+    @staticmethod
+    def cell_at(t, outer, column):
+        """תחילת התא הראשון שתופס רק את העמודה הזאת – הפקודה של הרוחב חלה על העמודה של הסמן."""
+        for r, row in enumerate(t['rows']):
+            col = 0
+            for c, x in enumerate(row['cells']):
+                span = (x.get('props') or {}).get('span') or 1
+                if col == column and span == 1 and x.get('blocks') and x['blocks'][0].get('kind') == 'para':
+                    return {'story': 'body', 'path': [*outer, r, c, 0], 'off': 0}
+                col += span
+        return None
 
     def add_terms(self, places, term):
         # הפקודה הכללית להוספת שדה מעדכנת את כל השדות, וגם את תוכן העניינים. הפקודה של המפתח לא, אבל היא משמיטה

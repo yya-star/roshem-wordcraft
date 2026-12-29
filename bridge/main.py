@@ -24,17 +24,27 @@ import fonts
 import templates
 import windows
 from channel import Channel, CommandError, execute
-from edits import Changed, Edits, step
+from edits import Changed, Edits, Refused, step
 from reader import Reader
 from text import size
 
 ROOT = Path(__file__).resolve().parent.parent
+# מה שהגשר כותב (פרופיל, יומן, גיבויים). בהתקנה התיקייה של התוכנה לקריאה בלבד, ולכן המתקין נותן ROSHEM_DATA
+# המתקין משאיר את installed.txt ליד התוכנה: אז הכול נכתב בתיקייה של המשתמש
+if os.environ.get('ROSHEM_DATA'):
+    DATA = Path(os.environ['ROSHEM_DATA'])
+elif (ROOT / 'installed.txt').is_file():
+    DATA = Path(os.environ.get('LOCALAPPDATA') or Path.home()) / 'Roshem-WordCraft'
+else:
+    DATA = ROOT
+DATA.mkdir(parents=True, exist_ok=True)
 # הגרסה עם הממשק העברי, אם נבנתה. WORDCRAFT_TRY=original – הגרסה הרשמית
 HEBREW = ROOT / 'app-hebrew/wordcraft.exe'
 if os.environ.get('WORDCRAFT_TRY') == 'original' or not HEBREW.is_file():
-    APP, PROFILE = next((ROOT / 'app').glob('*/wordcraft.exe')), ROOT / 'profile'
+    # בלי תיקיית app (בדיקה בלי חלון) אין מה להפעיל, אבל את הגשר עצמו אפשר לטעון
+    APP, PROFILE = next((ROOT / 'app').glob('*/wordcraft.exe'), None), DATA / 'profile'
 else:
-    APP, PROFILE = HEBREW, ROOT / 'profile-hebrew'
+    APP, PROFILE = HEBREW, DATA / 'profile-hebrew'
     if not (PROFILE / 'config.toml').is_file():
         PROFILE.mkdir(exist_ok=True)
         (PROFILE / 'config.toml').write_text('schema_version = 1\nlanguage = "he"\n', encoding='utf-8')
@@ -42,22 +52,37 @@ INSIDE = APP == HEBREW  # החלונית קיימת רק בגרסה שבנינו
 TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
          '.gif': 'image/gif', '.webp': 'image/webp', '.bmp': 'image/bmp', '.svg': 'image/svg+xml'}
 TICK = 0.12  # שניות בין שאלות
+WAIT = 2.0  # הכי הרבה שמחכים להודעה על שינוי, כדי לראות מדי פעם שהתוכנה עוד פתוחה
+GAP = 0.04  # אחרי שינוי – הפסקה קטנה, כדי ששינויים צפופים בהקלדה ייקראו יחד
 CALM = 0.25  # שינוי שאינו הקלדה בפסקה אחת נקרא אחרי שקט כזה
 CHECK = 1.2  # אחרי הפסקה כזאת בכתיבה כל המסמך נקרא שוב, למקרה שמשהו לא נתפס
 LONGEST = 900_000  # שורה ארוכה ממיליון תווים נדחית בערוץ
+# התשובות של file.save עם ifUnchanged (גם ב־0.22.0 הרשמית): הקובץ שונה בחוץ, או שאין רישום שלו להשוות אליו
+OTHERS = 'was changed or removed by another program'
+UNCHECKED = 'could not be checked against the file'
+# כך עונה גרסה שאין בה ui.save (0.22.0 הרשמית): הפקודה לא מוכרת
+USER_SAVE = 'unknown command `ui.save`'
+KEPT = 'המסמך לא נשמר: תוכנה אחרת שינתה או מחקה את הקובץ מאז שנפתח או נשמר כאן, ולכן לא נכתב עליו דבר. ' \
+       'השינויים שלכם עדיין פתוחים. כדי לשמור את שתי הגרסאות, השתמשו ב"שמירה בשם" בחלון WordCraft.'
 log = logging.getLogger('bridge')
+
+
+class Kept(Exception):
+    """שמירה שלא נכתבה, כדי לא למחוק שינוי של תוכנה אחרת. הטקסט מוצג בחלונית כמו שהוא."""
 
 
 class Bridge:
     def __init__(self, doc):
         self.doc, self.title, self.document = doc, '', None
         self.token, self.reader, self.lock = secrets.token_hex(32), Reader(), threading.RLock()
+        self.reader.drawn = INSIDE  # רק בגרסה שבנינו יש object.png
         self.pages = []  # התורים של חלונות העימוד הפתוחים
         self.caret = None  # מה שנשלח לאחרונה על מקום הסמן
         self.layout = None  # הגדרות העימוד של המסמך הפתוח
         self.fonts = None
         self.copy = Path(tempfile.mkdtemp(prefix='roshem-wc-')) / 'doc.json'
         self.times = []
+        self.user_save = None  # האם יש ב־WordCraft ui.save; None – עוד לא ידוע
 
     # ---- WordCraft
     def open(self, url=None):
@@ -66,7 +91,7 @@ class Bridge:
             port = s.getsockname()[1]
         env = dict(os.environ, WORDCRAFT_CONTROL_TOKEN=self.token, WORDCRAFT_PROFILE_DIR=str(PROFILE))
         if url:
-            env.update(ROSHEM_PANE_URL=url, ROSHEM_PANE_DATA=str(ROOT / 'pane-data'))
+            env.update(ROSHEM_PANE_URL=url, ROSHEM_PANE_DATA=str(DATA / 'pane-data'))
         self.app = subprocess.Popen([str(APP), '--control', str(port), *([str(self.doc)] if self.doc else [])], env=env)
         self.port = port
         end = time.monotonic() + 40
@@ -83,15 +108,45 @@ class Bridge:
         self.channel.run('file.save', path=str(self.copy), copy=True)
         return json.loads(self.copy.read_text(encoding='utf-8'))
 
+    def notice(self):
+        """ערוץ שני, שרק מחכים בו להודעה על שינוי. בגרסה בלי document.waitChange (0.22.0 הרשמית) – None, ושואלים כל TICK."""
+        r = self.channel.many([('document.revision', {})], quiet=True)[0]
+        if not isinstance(r, dict) or 'revision' not in r:
+            return None
+        return Channel(self.port, self.token)
+
     def watch(self):
-        """שואל את WordCraft מה השתנה, עד שהוא נסגר."""
+        """שואל את WordCraft מה השתנה, עד שהוא נסגר. אם יש בו הודעה על שינוי – שואל רק אחריה."""
         last, spot, due, check, look = None, None, 0, 0, 0
+        notice, seen = self.notice(), None
+        log.info('change notice: %s', 'yes' if notice else 'no, asking every %.2f s' % TICK)
         while self.app.poll() is None:
-            time.sleep(TICK)
+            if notice is None:
+                time.sleep(TICK)
+            else:
+                # מחכים לשינוי, אבל לא אחרי מועד שכבר נקבע (קריאה אחרי שקט, בדיקה)
+                time.sleep(GAP)
+                left = min([WAIT] + [t - time.monotonic() for t in (due, check) if t])
+                try:
+                    # בפעם הראשונה רק לוקחים את המספר, וקוראים את המסמך מיד
+                    r = notice.change(seen, left) if seen is not None else notice.many([('document.revision', {})])[0]
+                except CommandError:
+                    r = None  # חלון שלא מצייר לא עונה; שואלים כרגיל, ושם זה נתפס
+                except OSError:
+                    log.exception('notice')
+                    notice, look = None, 0  # בלי הערוץ השני – חוזרים לשאול כל TICK
+                    continue
+                if r is not None:
+                    if r['document'] != self.document:
+                        look = 0  # מסמך אחר: קוראים את שמו
+                    elif seen is not None and not r['changed'] and left >= WAIT:
+                        seen = r['revision']
+                        continue  # שום דבר לא השתנה ואין מועד שהגיע
+                    seen = r['revision']
             now = time.monotonic()
             try:
                 if now > look:
-                    look = now + 1
+                    look = now + 1 if notice is None else float('inf')
                     ui = self.channel.many([('ui.inspect', {})])[0]
                     if ui.get('document') != self.document:
                         self.document, last, spot = ui.get('document'), None, None
@@ -145,6 +200,8 @@ class Bridge:
                 due = time.monotonic() + 2
             except OSError:
                 break
+        if notice:
+            notice.close()
         self.tell({'type': 'closed'})
         self.tell(None)
         time.sleep(1)  # שההודעה תגיע לחלון העימוד לפני שהגשר יוצא
@@ -253,7 +310,7 @@ class Bridge:
             if kind == 'share':
                 return self.share(m['name'], m['text'])
             if kind == 'save':
-                return run('file.save')
+                return self.save()
             if kind == 'hide':
                 return run('ui.roshemPane', value=False)
             if kind == 'place':
@@ -262,6 +319,17 @@ class Bridge:
                 run('text.insert', text=m['text'], raw=True)
             elif kind == 'change':
                 self.edit(lambda e: e.change(m['edits']), m['edits'])
+            elif kind == 'split':
+                self.edit(lambda e: e.split(m['jobs']))
+            elif kind == 'move-note':
+                self.edit(lambda e: e.move_note(m['note'], m['to']))
+            elif kind == 'resize-image':
+                self.edit(lambda e: e.resize_image(m['at'], m['by']))
+            elif kind == 'resize-columns':
+                self.edit(lambda e: e.resize_columns(m['at'], m['by']))
+            elif kind == 'header':
+                # לחיצה כפולה על הכותרת או על מספר העמוד בעמוד המעומד: עריכת הכותרת ב־WordCraft, כמו לחיצה כפולה שם
+                run('insert.editHeader' if m.get('top') else 'insert.editFooter')
             elif kind == 'polish':
                 self.edit(lambda e: e.polish(m['items']))
             elif kind == 'term-add':
@@ -270,6 +338,29 @@ class Bridge:
                 self.edit(lambda e: e.drop_term(m['term']))
             else:
                 raise ValueError(kind)
+
+    def save(self):
+        """Ctrl+S בחלונית. לא כותבת מעל קובץ שתוכנה אחרת שינתה או מחקה מאז שנפתח או נשמר כאן – הייתה מוחקת את השינוי שלה בשקט."""
+        if self.user_save is not False:
+            try:
+                # השמירה של המשתמש עצמו (ui.save, בגרסה שבנינו): WordCraft שואל בחלון שלו – החלפה, שמירה בשם או ביטול –
+                # כמו ב־Ctrl+S בעמוד, ובמסמך חדש פותח "שמירה בשם". התשובה pending: השאלה פתוחה, ואין מה להודיע בחלונית
+                r = self.channel.run('ui.save')
+                self.user_save = True
+                return r
+            except CommandError as e:
+                if USER_SAVE not in str(e):
+                    raise
+                self.user_save = False  # 0.22.0 הרשמית: אין ui.save. שואלים פעם אחת, ומכאן השמירה המותנית כמו קודם
+        try:
+            return self.channel.run('file.save', ifUnchanged=True)
+        except CommandError as e:
+            if OTHERS in str(e):
+                raise Kept(KEPT) from e
+            if UNCHECKED not in str(e):
+                raise
+        # אין רישום של הקובץ כמו שנקרא (מסמך שנפתח מבתים, קובץ שחסר ברגע הקריאה): שמירה רגילה, כמו השמירה של WordCraft עצמו
+        return self.channel.run('file.save')
 
     def share(self, name, text):
         """קובץ תבנית לתיקיית ההורדות, בשם שעוד אין שם."""
@@ -310,6 +401,8 @@ def handler(bridge, key):
                 return self.events()
             if name.startswith('media/'):
                 return self.picture(unquote(name[6:]))
+            if name.startswith('object/'):
+                return self.drawing(name[7:])
             f = (ROOT / 'pane' / name).resolve()
             if not f.is_relative_to(ROOT / 'pane') or not f.is_file():
                 return self.send_error(404)
@@ -322,6 +415,19 @@ def handler(bridge, key):
             if data is None:
                 return self.send_error(404)
             self.give(base64.b64decode(data), TYPES.get(Path(name).suffix.lower(), 'application/octet-stream'))
+
+        def drawing(self, key):
+            """צורה, תרשים או תמונה שהחלונית לא מציירת: WordCraft מצייר אותם כ־PNG (object.png)."""
+            with bridge.lock:
+                at = bridge.reader.drawing(key)
+                try:
+                    got = at and bridge.channel.run('object.png', at=at, scale=2)
+                except CommandError:
+                    log.exception('object.png')
+                    got = None
+            if not got or not got.get('png'):
+                return self.send_error(404)
+            self.give(base64.b64decode(got['png']), 'image/png')
 
         def give(self, body, kind):
             self.send_response(200)
@@ -360,6 +466,8 @@ def handler(bridge, key):
                 bridge.do(json.loads(self.rfile.read(int(self.headers['Content-Length']))))
             except Changed:
                 why = 'המסמך השתנה בינתיים. נסו שוב'
+            except (Kept, Refused) as e:
+                why = str(e)
             except (CommandError, KeyError, ValueError, TypeError, StopIteration, OSError) as e:
                 log.exception('do')
                 why = str(e)
@@ -378,7 +486,7 @@ def pane_window(url, area):
     edge = next(p for p in (Path(os.environ[v]) / 'Microsoft/Edge/Application/msedge.exe' for v in ('ProgramFiles(x86)', 'ProgramFiles')) if p.exists())
     k = windows.scale()
     left, top, right, bottom = (round(v / k) for v in area)
-    return subprocess.Popen([str(edge), f'--app={url}', f'--user-data-dir={ROOT / "pane-profile"}', '--no-first-run', '--no-default-browser-check',
+    return subprocess.Popen([str(edge), f'--app={url}', f'--user-data-dir={DATA / "pane-profile"}', '--no-first-run', '--no-default-browser-check',
                              f'--window-position={left},{top}', f'--window-size={right - left},{bottom - top}'])
 
 
@@ -395,11 +503,18 @@ def beside(bridge, url):
 
 
 def main():
-    logging.basicConfig(filename=ROOT / 'bridge.log', level=logging.INFO, encoding='utf-8', format='%(asctime)s %(message)s')
+    logging.basicConfig(filename=DATA / 'bridge.log', level=logging.INFO, encoding='utf-8', format='%(asctime)s %(message)s')
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     doc = Path(args[0]).resolve() if args else None
+    if doc and DATA != ROOT and doc.is_relative_to(ROOT):
+        # מסמך דוגמה מתיקיית ההתקנה: עובדים על עותק, כי שם אי אפשר לשמור
+        mine = DATA / 'samples' / doc.name
+        if not mine.is_file():
+            mine.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(doc, mine)
+        doc = mine
     if doc:
-        kept = ROOT / 'backups'
+        kept = DATA / 'backups'
         kept.mkdir(exist_ok=True)
         shutil.copy2(doc, kept / f'{doc.stem} {time.strftime("%Y-%m-%d %H-%M-%S")}{doc.suffix}')
     bridge = Bridge(doc)

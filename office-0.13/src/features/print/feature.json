@@ -1,0 +1,14 @@
+{
+  "name": "הדפסה",
+  "what": "עמודים, חוברת וגיליונות לדפוס, וייצוא",
+  "tests": [
+    "print",
+    "book",
+    "format"
+  ],
+  "host": [
+    "export.go",
+    "pdf_test.go"
+  ],
+  "uses": []
+}

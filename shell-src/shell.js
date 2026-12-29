@@ -1,6 +1,7 @@
 // סביב חלונית העימוד: סרגל הצד של רושם, החלוניות והכלים שלו, והקשר לגשר (bridge/main.py).
 // החלונית עצמה (pane/) היא זו של רושם אופיס, בלי שינוי, ומדברת עם הדף הזה כמו עם החלון שם
 import { builder } from './dom.js'
+import { openPrefs } from './prefs.js'
 import { createPicker } from './fontpicker.js'
 import { createPolish } from './polish.js'
 import { createNotes, createCheck } from './panels.js'
@@ -9,6 +10,11 @@ import { createTools } from './toolbox.js'
 import { dates } from './tools.js'
 import { Editor } from './editor.js'
 import { roshemChecks } from './checks.js'
+import { createData } from './stats.js'
+import { createTyped } from './typed-notes.js'
+import { createSplit } from './split-notes.js'
+import { createHelp } from './help.js'
+import { createDesk } from './desk.js'
 
 const $ = id => document.getElementById(id)
 const el = builder(document)
@@ -33,11 +39,29 @@ const ask = async message => {
 /** המקלדת חוזרת לכתיבה */
 const back = () => window.ipc?.postMessage('editor')
 
+// העדפות (office-0.13: src/shared/prefs.js). ברושם אופיס התוכנה שומרת אותן לכל החלונות; כאן – הדף הזה, והחלונית מקבלת אותן
+// ממנו ב־'prefs' ומחזירה כל שינוי ב־'pref'. בלי זה מה שהכלים והחלונית שומרים היה נשכח בסגירה
+const PREFS = 'roshem-prefs'
+const prefs = (() => {
+  try {
+    return JSON.parse(localStorage.getItem(PREFS)) || {}
+  } catch {
+    return {}
+  }
+})()
+const keepPref = (key, value) => {
+  prefs[key] = value
+  localStorage.setItem(PREFS, JSON.stringify(prefs))
+}
+openPrefs(prefs, keepPref)
+
 const editor = new Editor(ask)
 let ready = false,
   waiting = [],
   flow = false,
   designing = false,
+  folds = false, // ברציף: כל הביאורים פתוחים. ברירת המחדל של רושם אופיס – סגורים, וביאור נפתח בלחיצה על הציון שלו
+  edits = 0, // כמה פעמים המסמך השתנה: החלונית יודעת לפיו אם תצוגה שחוזרים אליה עדיין מעודכנת
   issues = [],
   fonts = [],
   picker = createPicker(window, [])
@@ -78,7 +102,13 @@ const polish = createPolish(window, {
 })
 const notes = createNotes(window, on),
   check = createCheck(window, on),
-  tools = createTools(on)
+  tools = createTools(on),
+  // מרושם אופיס 0.13: נתוני החיבור ומראי מקומות, הערות שהוקלדו ביד, הפרדת הערות, מדריך ושולחן ההערות
+  data = createData(window, on),
+  typed = createTyped(on),
+  split = createSplit(on),
+  help = createHelp(window),
+  desk = createDesk(on)
 const find = createFind(window, {
   ...on,
   marked: hits => toPane({ type: 'found', hits: hits.map(({ id, last, from, to }) => ({ id, last, from, to })) }),
@@ -111,7 +141,9 @@ const sides = {
   polish: { box: polish.box, show: polish.show, hide: polish.hide },
   notes: { box: notes.box, show: notes.show, hide: notes.hide },
   find: { box: find.box, show: () => find.show(false, editor.picked()), hide: find.hide },
-  check: { box: check.box, show: runCheck, hide: () => {} }
+  check: { box: check.box, show: runCheck, hide: () => {} },
+  data: { box: data.box, show: data.show, hide: data.hide },
+  help: { box: help.box, show: help.show, hide: help.hide }
 }
 let side = null
 function openSide(name) {
@@ -133,7 +165,11 @@ const ICONS = {
   notes: page + '<path d="M6 5.5h8M6 8h8"/><path d="M6 11.5h4"/><circle cx="12.8" cy="13.2" r="2.1"/>',
   find: '<circle cx="8.8" cy="8.8" r="5"/><path d="M12.6 12.6l4.4 4.4"/>',
   check: page + '<path d="M6.5 10l2.3 2.6L13.8 7"/>',
+  data: page + '<path d="M6 14.5v-3M8.7 14.5V8M11.3 14.5v-5M14 14.5V6"/>',
+  desk: '<path d="M3.5 5h13M3.5 10h13M3.5 15h8"/><circle cx="14.5" cy="15" r="1.6"/>',
+  help: '<circle cx="10" cy="10" r="7"/><path d="M7.8 8a2.2 2.2 0 1 1 3.2 2c-.7.4-1 .9-1 1.6v.6"/><path d="M10 14.6v.4"/>',
   tools: '<path d="M12.8 3.2a4 4 0 0 0-4.2 5.3L3.4 13.7a1.7 1.7 0 0 0 2.5 2.5l5.2-5.2a4 4 0 0 0 5.2-4.4l-2.4 2-2.1-.5-.6-2.1z"/>',
+  folds: '<path d="M3.5 4h13M3.5 7h13"/><path d="M6.5 10.5h10M6.5 13.5h10M6.5 16.5h6"/><path d="M3.3 11.2l1.4 1.4 1.4-1.4"/>',
   close: '<path d="M5 5l10 10M15 5L5 15"/>'
 }
 const buttons = {}
@@ -147,12 +183,21 @@ function pages(next) {
   if (next === flow) return
   flow = next
   localStorage.setItem('roshem-shell-flow', flow ? '1' : '')
-  toPane({ type: 'mode', full: false, flow, leave: false, y: null })
+  toPane({ type: 'mode', full: false, flow, leave: false, y: null, edits })
+  paint()
+}
+/** ברציף: כל הביאורים פתוחים, או כולם סגורים */
+function allFolds() {
+  folds = !folds
+  localStorage.setItem('roshem-shell-folds', folds ? '1' : '')
+  toPane({ type: 'notes', open: folds })
   paint()
 }
 const paint = () => {
   buttons.pages.setAttribute('aria-pressed', String(!flow))
   buttons.flow.setAttribute('aria-pressed', String(flow))
+  buttons.folds.setAttribute('aria-pressed', String(folds))
+  buttons.folds.hidden = !flow
   buttons.design.setAttribute('aria-expanded', String(designing))
   for (const name in sides) buttons[name].setAttribute('aria-expanded', String(side === name))
 }
@@ -169,7 +214,9 @@ function menu() {
     ['מילים ראשונות', 'הדגשה והגדלה של תחילת הפסקאות', tools.lead],
     ['ערך למפתח העניינים', 'סימון מילים למפתח שבסוף', tools.terms],
     ['תווים מיוחדים', 'פיסוק עברי, סימנים ורווחים', tools.chars],
-    ['תאריך ושעה', 'עברי ולועזי, במקום הסמן', dateMenu]
+    ['תאריך ושעה', 'עברי ולועזי, במקום הסמן', dateMenu],
+    ['הערות שהוקלדו ביד', 'סימנים כמו (א) בטקסט ורשימה בהמשך – להערות במקומן', typed.open],
+    ['הפרדת ההערות למערכות', 'מסמך Word רגיל: לפי הציון, הצבע, הגופן או תחילת ההערה', split.open]
   ]
   d.append(
     el('div', { class: 'menu' }, list.map(([name, hint, act]) => el('button', { type: 'button', onclick: () => {
@@ -199,16 +246,21 @@ const show = d => {
 }
 $('strip').append(
   button('pages', 'עמודים, כמו שיודפסו', () => pages(false), 'aria-pressed'),
-  button('flow', 'רציף: בלי עמודים, וההערות אחרי כל פסקה (Ctrl+F8)', () => pages(true), 'aria-pressed'),
+  button('flow', 'רציף: בלי עמודים, וכל ביאור נפתח בלחיצה על הציון (Ctrl+F8)', () => pages(true), 'aria-pressed'),
+  button('folds', 'ביאורים פתוחים: לפתוח את כל הביאורים ברציף, או לסגור אותם', allFolds, 'aria-pressed'),
   button('design', 'עיצוב העימוד', design, 'aria-expanded'),
   el('hr'),
   button('polish', 'ליטוש העמוד: פסקאות, שורות ואותיות פתיחה', () => openSide('polish'), 'aria-expanded'),
   button('notes', 'רשימת ההערות', () => openSide('notes'), 'aria-expanded'),
   button('find', 'חיפוש והחלפה, גם בהתעלמות מניקוד', () => openSide('find'), 'aria-expanded'),
   button('check', 'בדיקה לפני הדפסה', () => openSide('check'), 'aria-expanded'),
-  button('tools', 'כלי טקסט', menu)
+  button('data', 'נתוני החיבור ומראי מקומות', () => openSide('data'), 'aria-expanded'),
+  button('desk', 'שולחן ההערות', desk.open),
+  button('tools', 'כלי טקסט', menu),
+  button('help', 'מדריך (F1)', () => openSide('help'), 'aria-expanded')
 )
 flow = !!localStorage.getItem('roshem-shell-flow')
+folds = !!localStorage.getItem('roshem-shell-folds')
 paint()
 new ResizeObserver(() => document.body.classList.toggle('narrow', document.body.clientWidth < 760)).observe(document.body)
 
@@ -218,8 +270,24 @@ addEventListener('message', async e => {
   const m = e.data
   if (m.type === 'ready') {
     ready = true
-    toPane({ type: 'mode', full: false, flow, leave: false, y: null })
+    toPane({ type: 'prefs', all: prefs })
+    toPane({ type: 'mode', full: false, flow, leave: false, y: null, edits })
+    if (folds) toPane({ type: 'notes', open: true })
     waiting.splice(0).forEach(toPane)
+  } else if (m.type === 'pref') {
+    openPrefs({ [m.key]: m.value }, keepPref)
+    keepPref(m.key, m.value)
+  } else if (m.type === 'move-mark') {
+    // עריכה בעמוד המעומד (features/page-edit): הציון של הערה נגרר למקום אחר
+    if (!editor.moveMarkTo(m.note, m.to)) toast('אפשר לגרור כאן רק ציון של הערה')
+  } else if (m.type === 'resize-image' || m.type === 'resize-columns') {
+    // ידית של תמונה, או קו בין עמודות בטבלה: הגשר הופך את זה לפקודה אחת של WordCraft
+    if (!editor.busy) editor.act({ type: m.type, at: m.at, by: m.by })
+  } else if (m.type === 'header') {
+    editor.act({ type: 'header', top: !!m.top })
+    back()
+  } else if (m.type === 'template' || m.type === 'left') {
+    // התבנית שנבחרה נשמרת בהגדרות (settings), והגובה של הסמן שייך לחלון של רושם אופיס – אין כאן מה לעשות
   } else if (m.type === 'place') go(m.anchor, m.head)
   else if (m.type === 'menu') {
     if (m.anchor) go(m.anchor)
@@ -227,7 +295,9 @@ addEventListener('message', async e => {
     if (m.issues) issues = m.issues
   } else if (m.type === 'image') {
     // לחלונית אין גישה לקובצי המסמך, ולכן התמונה נשלחת אליה
-    const r = /^media\/[^/]+$/.test(m.src) && (await fetch('media/' + encodeURIComponent(m.src.slice(6))).catch(() => null))
+    // תמונה מהמסמך (media/), או פריט ש־WordCraft מצייר בשבילה (object/: צורה, תרשים, EMF)
+    const [, kind, name] = m.src.match(/^(media|object)\/([^/]+)$/) || [],
+      r = kind && (await fetch(kind + '/' + encodeURIComponent(name)).catch(() => null))
     if (r?.ok) toPane({ type: 'image', src: m.src, blob: await r.blob() })
   } else if (m.type === 'settings') ask({ type: 'settings', text: m.text, quiet: !!m.quiet })
   else if (m.type === 'resend') ask({ type: 'resend' })
@@ -260,12 +330,20 @@ events.onmessage = e => {
   if (m.type === 'document') {
     window.RoshemShell.sent = m.at
     if (m.data.whole && !m.again) names = new Map()
+    if (!m.again) edits++ // שליחה חוזרת (resend) היא אותו מסמך
     renamed(m.data.systems)
     editor.read(m.data)
-    toPane({ type: 'document', data: { ...m.data, flow, again: !!m.again } })
+    toPane({ type: 'document', data: { ...m.data, flow, again: !!m.again, edits } })
     notes.changed()
     polish.changed()
     find.changed()
+    data.changed()
+    desk.changed()
+    // מסמך Word שנפתח עכשיו, וההערות שלו נראות כמו כמה מערכות
+    if (m.data.whole && !m.again) {
+      const hint = split.hint()
+      if (hint) toast(hint)
+    }
   } else if (m.type === 'caret') {
     editor.sel = m.sel
     toPane(m)
@@ -289,7 +367,10 @@ document.addEventListener('visibilitychange', () => {
   else toPane({ type: 'awake', on: true })
 })
 addEventListener('keydown', e => {
-  if (e.code === 'F8') {
+  if (e.code === 'F1') {
+    e.preventDefault()
+    openSide('help')
+  } else if (e.code === 'F8') {
     e.preventDefault()
     e.ctrlKey ? pages(!flow) : ask({ type: 'hide' })
   } else if ((e.ctrlKey || e.metaKey) && e.code === 'KeyS' && !e.altKey && !e.shiftKey) {

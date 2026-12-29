@@ -1,0 +1,139 @@
+name: Windows installer
+
+# Builds WordCraft 0.22.0 with wordcraft/roshem.patch and the Hebrew interface, the Roshem pane and
+# the bridge with an embedded Python, and packs them into one setup .exe (Inno Setup).
+# The installer is kept as a workflow artifact and published as a pre-release on this repository.
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - 'wordcraft/**'
+      - 'bridge/**'
+      - 'shell-src/**'
+      - 'office-0.13/**'
+      - 'build-pane.py'
+      - 'installer/**'
+      - 'samples/**'
+      - '.github/workflows/windows-installer.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-installer-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  WORDCRAFT_TAG: v0.22.0
+  PYTHON_EMBED: '3.12.8'
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 240
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: duet
+
+      - name: WordCraft source with the Roshem patch
+        run: |
+          git clone --depth 1 --branch $env:WORDCRAFT_TAG https://github.com/storytold/wordcraft src
+          cd src
+          git apply --whitespace=nowarn ../duet/wordcraft/roshem.patch
+          if ($LASTEXITCODE -ne 0) { throw 'roshem.patch does not apply' }
+
+      - name: craft-i18n at the pinned commit, with the Hebrew rows of this package
+        run: |
+          $rev = (Get-Content src/craft-i18n.rev -Raw).Trim()
+          git init craft-i18n
+          git -C craft-i18n remote add origin https://github.com/storytold/craft-i18n
+          git -C craft-i18n fetch --depth 1 origin $rev
+          git -C craft-i18n checkout -q FETCH_HEAD
+          python duet/tools/he_coverage.py --merge-into craft-i18n --src src
+          if ($LASTEXITCODE -ne 0) { throw 'Hebrew merge failed' }
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: wc-${{ env.WORDCRAFT_TAG }}-${{ hashFiles('duet/wordcraft/roshem.patch') }}
+          restore-keys: wc-${{ env.WORDCRAFT_TAG }}-
+
+      - name: Build WordCraft
+        run: |
+          rustup toolchain install stable --profile minimal
+          $env:CRAFT_I18N_DIR = (Resolve-Path craft-i18n).Path
+          $env:CRAFT_I18N_REQUIRED = '1'
+          $env:CARGO_TARGET_DIR = Join-Path $env:GITHUB_WORKSPACE 'target'
+          # Static CRT, as WordCraft's own packaging does: no VC++ redistributable needed. Only for the
+          # target, so build scripts and proc-macros are unaffected
+          $env:CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS = '-C target-feature=+crt-static'
+          cd src
+          cargo build --release --locked -p wordcraft -p wordcraft-cli --target x86_64-pc-windows-msvc
+          if ($LASTEXITCODE -ne 0) { throw 'cargo build failed' }
+
+      - name: Build the pane
+        run: |
+          cd duet
+          python build-pane.py
+          if ($LASTEXITCODE -ne 0) { throw 'build-pane failed' }
+
+      - name: Stage the files
+        run: |
+          $stage = 'duet/installer/stage'
+          New-Item -ItemType Directory -Force $stage, "$stage/app-hebrew", "$stage/python" | Out-Null
+          Copy-Item target/x86_64-pc-windows-msvc/release/wordcraft.exe, target/x86_64-pc-windows-msvc/release/wordcraft-cli.exe "$stage/app-hebrew/"
+          Copy-Item src/assets/app-icon/wordcraft.ico "$stage/app-hebrew/"
+          Copy-Item src/NOTICE, src/ATTRIBUTION.md, src/LICENSE-MIT, src/LICENSE-APACHE "$stage/app-hebrew/"
+          foreach ($d in 'bridge', 'pane', 'shell-src', 'samples', 'addons') { Copy-Item -Recurse "duet/$d" "$stage/$d" }
+          Copy-Item duet/NOTICE.md, duet/README.md, duet/start.cmd $stage
+          Remove-Item -Recurse -Force "$stage/bridge/__pycache__" -ErrorAction SilentlyContinue
+          # The bridge writes its profile, log and backups in the user's folder when this file is there
+          Set-Content "$stage/installed.txt" 'installed' -Encoding utf8
+          # An embedded Python for the bridge (standard library only), with bridge\ on its path
+          $zip = "python-$env:PYTHON_EMBED-embed-amd64.zip"
+          Invoke-WebRequest "https://www.python.org/ftp/python/$env:PYTHON_EMBED/$zip" -OutFile $zip
+          Expand-Archive $zip "$stage/python"
+          $pth = Get-ChildItem "$stage/python/python*._pth" | Select-Object -First 1
+          Add-Content $pth.FullName '..\bridge'
+          # The bridge loads, with this Python, as it will on the user's computer
+          & "$stage/python/python.exe" -X utf8 -c "import sys; sys.path.insert(0, r'$stage\bridge'); import reader, edits, pages, channel, templates, fonts; print('bridge imports ok')"
+          if ($LASTEXITCODE -ne 0) { throw 'the bridge does not load with the embedded Python' }
+
+      - name: Version
+        id: v
+        shell: bash
+        run: echo "version=0.22.0-roshem.$(date -u +%Y%m%d).${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+
+      - name: Inno Setup
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          & $iscc "/DAppVersion=${{ steps.v.outputs.version }}" duet/installer/roshem.iss
+          if ($LASTEXITCODE -ne 0) { throw 'ISCC failed' }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Roshem-WordCraft-Setup
+          path: duet/dist/*.exe
+          if-no-files-found: error
+
+      - name: Pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          tag="installer-${{ steps.v.outputs.version }}"
+          gh release create "$tag" duet/dist/*.exe --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "רושם בוורדקראפט – מתקין ${{ steps.v.outputs.version }}" \
+            --notes "מתקין ל־Windows מהענף ${GITHUB_REF_NAME}. WordCraft 0.22.0 עם roshem.patch והממשק העברי, החלונית של רושם, הגשר עם Python מוטמע, ומסמך הדגמה. תוסף האיות בעברית לא מותקן אוטומטית (addons\\hebrew-spelling)."

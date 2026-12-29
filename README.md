@@ -7,8 +7,10 @@
 |---|---|
 | `bridge/` | הגשר (Python, בלי ספריות חיצוניות): קורא את המסמך מ־WordCraft, שולח אותו לעימוד ומחזיר שינויים |
 | `shell-src/` | סרגל הצד, החלוניות והקשר לגשר |
-| `office-0.11.1/` | חלונית העימוד, הכלים ומנוע העימוד של רושם |
+| `office-0.13/` | חלונית העימוד, הכלים ומנוע העימוד של רושם, מרושם אופיס 0.13 |
 | `wordcraft/` | השינויים ב־WordCraft ‏0.22.0 (`roshem.patch`), התרגום לעברית וסקריפט הבנייה |
+| `addons/hebrew-spelling/` | תוסף איות בעברית, נפרד, ברישיון משלו |
+| `tools/`, `docs/` | בדיקה אחת לכול (`tools/check.py`), קטלוג התכונות ומסמך המצב |
 | `tests/`, `samples/` | בדיקות, ומסמך דוגמה ממילים אקראיות |
 
 ## בנייה
@@ -25,13 +27,13 @@ bash build.sh                              # ארוך: כ־25 דקות, כמה G
 ```
 את `hebrew/target/release/wordcraft.exe` מעתיקים ל־`app-hebrew/`, ופותחים עם `start.cmd` (אפשר לגרור אליו מסמך). לפני הפתיחה נשמר עותק של המסמך ב־`backups/`.
 
-התרגומים שב־`he-*.txt` הם שורות `English⇒עברית`, ומוסיפים אותם לקובצי `craft-i18n/locales/he`.
+התרגומים שב־`he-*.txt` הם שורות `English⇒עברית`. לפני `build.sh` מכניסים אותם לקובצי `craft-i18n/locales/he` בפקודה אחת: `python tools/he_coverage.py --merge-into hebrew/craft-i18n`.
 
 ## בדיקות
 ```bash
-python tests/reader_check.py
-WORDCRAFT_CLI=<wordcraft-cli> python tests/edits_check.py samples/דוגמה.docx
+WORDCRAFT_CLI=<wordcraft-cli> python tools/check.py
 ```
+כל בדיקה שאפשר להריץ במחשב רצה, ולכל אחת נכתב ok, FAIL או SKIP עם הסיבה.
 
 ## רישיון
 ראו [NOTICE.md](NOTICE.md). הפרויקט אינו קשור למפתחי WordCraft ואינו מאושר על ידם.

@@ -1,0 +1,263 @@
+"""בדיקה אחת לפני כל מסירה: python3 tools/check.py [-v] [--dry] [שם...]
+
+מריץ כל בדיקה שאפשר להריץ במחשב הזה, ולכל אחת כותב ok / FAIL / SKIP (עם הסיבה) / KNOWN (פער רשום בקטלוג).
+יוצא ב־0 רק אם שום דבר לא נכשל. הפלט המלא של כל בדיקה ב־tests/out/check/<שם>.log; ‏-v מדפיס גם אותו;
+--dry – רק מדפיס מה היה רץ.
+
+משתני סביבה:
+  WORDCRAFT_CLI   wordcraft-cli (הרשמי או שלנו). בלעדיו – רוב הבדיקות SKIP
+  CHROME          הדפדפן לבדיקות node (צריך גם puppeteer-core ב־tests/node_modules)
+  WORDCRAFT_SRC   עץ המקור של WordCraft עם wordcraft/roshem.patch – מריץ גם את בדיקות Rust (layout, doc, engine)
+  CRAFT_I18N_DIR  נתוני השפה לבדיקות Rust; CARGO_TARGET_DIR – תיקיית הבנייה (כדי לא לבנות מחדש)
+  CHECK_WINDOW=1  ב־Windows: גם בדיקות החלון (פותחות חלונות, לא לגעת במחשב בזמן הזה)
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+LOGS = ROOT / 'tests/out/check'
+PY = sys.executable
+WIN = os.name == 'nt'
+SAMPLE = 'samples/דוגמה.docx'
+STRESS = 'samples/מילים-ארוכות.docx'
+CLI = os.environ.get('WORDCRAFT_CLI')
+CHROME = os.environ.get('CHROME')
+SRC = os.environ.get('WORDCRAFT_SRC')
+
+
+# ---- מה צריך כל בדיקה; כל אחת מחזירה סיבה ל־SKIP, או None
+def cli():
+    if not CLI:
+        return 'WORDCRAFT_CLI not set'
+    if not Path(CLI).is_file():
+        return f'WORDCRAFT_CLI not found: {CLI}'
+
+
+def pdftotext():
+    return cli() or (None if shutil.which('pdftotext') else 'no pdftotext (poppler-utils)')
+
+
+def node_cli():
+    if not shutil.which('node'):
+        return 'no node'
+    if not (ROOT / 'pane/tools.js').is_file():
+        return 'pane/ not built (python3 build-pane.py)'
+    return cli()
+
+
+def chrome():
+    if not CHROME:
+        return 'CHROME not set'
+    if not Path(CHROME).is_file():
+        return f'CHROME not found: {CHROME}'
+    if not shutil.which('node'):
+        return 'no node'
+    found = subprocess.run(['node', '-e', f"require.resolve('puppeteer-core', {{paths: [{json.dumps(str(ROOT / 'tests'))}]}})"], capture_output=True)
+    if found.returncode:
+        return 'no puppeteer-core in tests/node_modules (npm i puppeteer-core in tests/)'
+    return cli()
+
+
+def window():
+    if not WIN:
+        return 'not Windows (opens the WordCraft window)'
+    if not list((ROOT / 'app').glob('*/wordcraft.exe')):
+        return 'no app/*/wordcraft.exe'
+    if os.environ.get('CHECK_WINDOW') != '1':
+        return 'opens windows: set CHECK_WINDOW=1 and leave the computer alone'
+
+
+def rust():
+    if not SRC:
+        return 'WORDCRAFT_SRC not set'
+    if not (Path(SRC) / 'crates/roshem-pane').is_dir():
+        return f'WORDCRAFT_SRC has no crates/roshem-pane (patch not applied?): {SRC}'
+    if not shutil.which('cargo'):
+        return 'no cargo'
+
+
+def cli_has(command):
+    """ב־wordcraft-cli הרשמי אין את הפקודות שלנו: אז SKIP, ולא FAIL."""
+    def need():
+        why = cli()
+        if why:
+            return why
+        listed = subprocess.run([CLI, 'commands'], capture_output=True, text=True, encoding='utf-8', errors='replace').stdout
+        if command not in listed:
+            return f'this wordcraft-cli has no {command} (build ours from the patched source)'
+    return need
+
+
+def never(reason):
+    return lambda: reason
+
+
+# ---- איך יודעים שעבר: קוד היציאה, או שורת סיכום כשהבדיקה לא יוצאת בקוד
+def exit_code(r, out):
+    return r.returncode == 0
+
+
+def says(line):
+    return lambda r, out: r.returncode == 0 and line in out
+
+
+def cargo_ok(r, out):
+    results = re.findall(r'test result: (\w+)\. (\d+) passed; (\d+) failed', out)
+    return r.returncode == 0 and results and all(ok == 'ok' for ok, _, _ in results)
+
+
+def cargo_count(out):
+    results = re.findall(r'test result: \w+\. (\d+) passed; (\d+) failed; (\d+) ignored', out)
+    return f'{sum(int(p) for p, _, _ in results)} passed, {sum(int(f) for _, f, _ in results)} failed, {sum(int(i) for _, _, i in results)} ignored' if results else ''
+
+
+def he_count(out):
+    """שורת הכיסוי של he_coverage.py, להצגה ליד ok."""
+    found = re.findall(r'Hebrew: \d+ \(([\d.]+)%\)[^;]*; missing: (\d+)', out)
+    if not found:
+        return 'lint only (no WordCraft source or catalog)'
+    return 'Hebrew UI (informational): ' + ', '.join(f'{kind} {p}% ({n} missing)' for kind, (p, n) in zip(('direct', 'indirect'), found))
+
+
+def made_docs():
+    """מסמכי make_docs.py (300 הערות ועוד), פעם אחת לכל הרצה."""
+    if not hasattr(made_docs, 'dir'):
+        made_docs.dir = Path(tempfile.mkdtemp(prefix='check-docs-'))
+        subprocess.run([PY, str(ROOT / 'tests/make_docs.py'), str(made_docs.dir)], check=True, capture_output=True)
+    return made_docs.dir
+
+
+T = 'tests/'
+# פער ידוע: [(מזהה בקטלוג, שורת הכישלון הצפויה)]. כל כישלון אחר באותה בדיקה הוא FAIL רגיל
+NOTE_PAGE = [('layout.notes-two-columns', 'FAIL pdf: each note starts on the page of its mark')]
+NOTE_MARGIN = [('layout.notes-many-columns', 'FAIL pdf: no word outside the margins')]
+CHECKS = [
+    # שם, צריך, פקודה (רשימה או פונקציה שמחזירה רשימה), איך יודעים שעבר, פער ידוע מהקטלוג
+    ('catalog', None, [PY, 'tools/catalog.py', '--check'], exit_code, None),
+    # הממשק העברי: נכשל רק על שורה פגומה ב־wordcraft/he-*.txt; הכיסוי (כשיש WORDCRAFT_SRC וקטלוג) – לידיעה בלבד
+    ('he-coverage', None, [PY, 'tools/he_coverage.py', '--probable'], says('all good'), None),
+    ('he-lint', None, [PY, T + 'he_lint_check.py'], says('all good'), None),
+    ('build-pane', None, [PY, 'build-pane.py'], exit_code, None),
+    # מסמך העומס נבנה מחדש מהטקסט ויוצא זהה, כדי שאפשר לשנות אותו רק דרך המחולל
+    ('stress-sample', None, [PY, T + 'stress_make.py', 'samples/מילים-ארוכות.txt', STRESS, '--check'], exit_code, None),
+    ('edits:sample', cli, [PY, T + 'edits_check.py', SAMPLE], says('all good'), None),
+    ('edits:stress', cli, [PY, T + 'edits_check.py', STRESS], says('all good'), None),
+    ('stress', cli, [PY, T + 'stress_check.py', STRESS], says('all good'), None),
+    ('stress:2cols', pdftotext, [PY, T + 'stress_check.py', STRESS, '--cols', '2'], says('all good'), NOTE_PAGE),
+    ('stress:6cols', pdftotext, [PY, T + 'stress_check.py', STRESS, '--cols', '6'], says('all good'), NOTE_PAGE + NOTE_MARGIN),
+    ('notes300', pdftotext, lambda: [PY, T + 'stress_check.py', str(made_docs() / 'notes.docx')], says('all good'), None),
+    ('notes300:2cols', pdftotext, lambda: [PY, T + 'stress_check.py', str(made_docs() / 'notes.docx'), '--cols', '2'], says('all good'), NOTE_PAGE),
+    ('bidi', cli, lambda: [PY, T + 'stress_check.py', str(made_docs() / 'bidi.docx')], says('all good'), None),
+    # הדף, תמונות וטבלאות; הערה בתוך הערה ופסקאות בתוך טבלה – מה שהגשר מוסר ומה שמגיע לחלונית (בלי דפדפן, כשיש node)
+    ('reader', cli, [PY, T + 'reader_check.py'], says('all good'), None),
+    ('reader-merge', None, [PY, T + 'reader_merge_check.py'], says('all good'), None),
+    ('nested', cli, [PY, T + 'nested_check.py'], says('all good'), None),
+    # הערה בתוך הערה והזזת ציון, מפקודות של WordCraft (שלנו), ונקראות בגשר אחרי שמירה
+    ('inner-note', cli_has('references.innerNote'), [PY, T + 'inner_note_check.py'], says('all good'), None),
+    ('page-edit', cli_has('references.moveNote'), [PY, T + 'page_edit_check.py'], says('nothing failed'), None),
+    # תוסף האיות העברי (addons/hebrew-spelling, רישיון נפרד): מותקן לתיקייה זמנית ונבדק דרך WordCraft שלנו
+    ('hebrew-spelling', cli_has('references.innerNote'), [PY, 'addons/hebrew-spelling/test_install.py'], says('all good'), None),
+    # שפת ההגהה של עברית: מסמך חדש (w:bidi="he-IL" כמו Word עברי), ובחירת אנגלית על טקסט עברי מפסיקה את בדיקתו
+    ('proof-lang', cli_has('references.innerNote'), [PY, T + 'proof_lang_check.py'], says('all good'), None),
+    # כלי הטקסט (ניקוי, תיקוני הבדיקה לפני הדפסה, מילים ראשונות) ב־node, דרך הגשר ו־WordCraft, ובחזרה
+    # הודעה על שינוי: הגשר מול ערוץ שליטה מדומה, עם הפקודה החדשה ובלעדיה (WordCraft הרשמי)
+    ('notify', None, [PY, T + 'notify_check.py'], says('all good'), None),
+    # שמירה מהחלונית לא כותבת מעל קובץ שתוכנה אחרת שינתה (ערוץ מדומה)
+    ('save', None, [PY, T + 'save_check.py'], says('all good'), None),
+    ('tools', node_cli, [PY, T + 'tools_check.py'], says('all good'), None),
+    # מרושם אופיס 0.13 בסרגל הצד: נתוני החיבור, מראי מקומות, הערות שהוקלדו ביד והפרדת הערות למערכות – ב־node, דרך הגשר ו־WordCraft
+    ('features', node_cli, [PY, T + 'features_check.py'], says('all good'), None),
+    ('shell.cjs', chrome, ['node', T + 'shell.cjs', SAMPLE, STRESS], says('all good'), None),
+    ('inside_check.py', window, [PY, T + 'inside_check.py'], says('failed: none'), None),
+    ('pane.cjs', window if WIN else never('not Windows (starts the WordCraft window through bridge/main.py, powershell)'),
+     ['node', T + 'pane.cjs', SAMPLE], says('all good'), None),
+    ('focus_check.cjs', window if WIN else never('not Windows (WordCraft window, user32)'), ['node', T + 'focus_check.cjs'], says('all good'), None),
+    ('windows_check.py', never('not Windows (start.cmd)' if not WIN else 'no verdict line: run by hand and look at "left open"'), [], exit_code, None),
+    ('channel.py', never('not Windows (WordCraft window)' if not WIN else 'timings and a screenshot, no verdict: run by hand'), [], exit_code, None),
+    ('notecost.py', never('not Windows (WordCraft window)' if not WIN else 'timings, no verdict: run by hand'), [], exit_code, None),
+    ('embed_try.py', never('not Windows (user32, Edge)' if not WIN else 'an experiment with screenshots, no verdict'), [], exit_code, None),
+    ('hebrew_ui.py', never('not Windows (screenshots of the window)' if not WIN else 'screenshots, no verdict: look at tests/out/he-*.png'), [], exit_code, None),
+    ('profile.cjs', never('timings, no verdict; the Chrome path is fixed to Windows in the file'), [], exit_code, None),
+    ('bugs_make.py', never('makes documents to compare with Word by hand (python-docx, Word); two columns are checked by stress:2cols'), [], exit_code, None),
+    ('compare_pages.py', never('a helper for PDFs from Word (word-pdf.vbs); the same relation is checked inside stress_check.py'), [], exit_code, None),
+]
+for crate in ('wordcraft-layout', 'wordcraft-doc', 'wordcraft-engine'):
+    CHECKS.append((f'rust:{crate}', rust, ['cargo', 'test', '--release', '--locked', '-p', crate, '--lib', '-j', '2'], cargo_ok, None))
+# בתהליך נפרד: תיקיית המילונים שהבדיקה קובעת משותפת לכל התהליך
+CHECKS.append(('rust:wordcraft-layout:proof_complex_script', rust,
+               ['cargo', 'test', '--release', '--locked', '-p', 'wordcraft-layout', '--test', 'proof_complex_script', '-j', '2'], cargo_ok, None))
+CHECKS.append(('rust:wordcraft-engine:hebrew_new_documents', rust,
+               ['cargo', 'test', '--release', '--locked', '-p', 'wordcraft-engine', '--test', 'hebrew_new_documents', '-j', '2'], cargo_ok, None))
+
+
+def known_status(id):
+    cat = json.loads((ROOT / 'docs/catalog.json').read_text(encoding='utf-8'))
+    return next((f['status'] for f in cat['features'] if f['id'] == id), None)
+
+
+def main():
+    verbose = '-v' in sys.argv
+    only = [a for a in sys.argv[1:] if not a.startswith('-')]
+    LOGS.mkdir(parents=True, exist_ok=True)
+    env = dict(os.environ, PYTHON=PY, PYTHONIOENCODING='utf-8', PYTHONDONTWRITEBYTECODE='1')
+    rows = []
+    for name, need, cmd, passed, known in CHECKS:
+        if only and not any(o in name for o in only):
+            continue
+        why = need() if need else None
+        if why:
+            rows.append(('SKIP', name, why))
+            print(f'SKIP  {name}: {why}', flush=True)
+            continue
+        cwd = Path(SRC) if name.startswith('rust:') else ROOT
+        if '--dry' in sys.argv:
+            print(f'RUN   {name}: (cwd {cwd}) ' + ' '.join(map(str, cmd if not callable(cmd) else ['…', name])))
+            continue
+        cmd = cmd() if callable(cmd) else cmd
+        t = time.time()
+        r = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, encoding='utf-8', errors='replace')
+        out = r.stdout + r.stderr
+        log = LOGS / (re.sub(r'[^\w.-]', '_', name) + '.log')
+        log.write_text(f'$ {" ".join(map(str, cmd))}\n(cwd {cwd}, exit {r.returncode})\n\n{out}', encoding='utf-8')
+        took = f'{time.time() - t:.1f}s'
+        ok = passed(r, out)
+        more = cargo_count(out) if name.startswith('rust:') else he_count(out) if name == 'he-coverage' else ''
+        lines = out.strip().splitlines()
+        fails = [l for l in lines if l.startswith('FAIL ') or 'panicked' in l][:3]
+        if any(l.startswith('Traceback') for l in lines):
+            fails.append('crashed: ' + lines[-1])  # שורת השגיאה היא האחרונה
+        # פער ידוע רק אם כל מה שנכשל הוא השורה הצפויה
+        hit = {id for l in fails for id, line in known or [] if l.startswith(line)}
+        expected = known and fails and all(any(l.startswith(line) for _, line in known) for l in fails)
+        if known and not ok and expected:
+            state = 'KNOWN'
+            note = '; '.join(f'known gap {id} ({known_status(id)})' for id in sorted(hit)) + ': ' + ' | '.join(l[len('FAIL '):] for l in fails)
+        elif known and ok:
+            state = 'ok'
+            # פער שכבר סומן "יש" בקטלוג תוקן ב־roshem.patch; עם WordCraft הרשמי הוא עדיין יופיע כ־KNOWN
+            open_ids = [id for id, _ in known if known_status(id) != 'יש']
+            note = 'passes now: update ' + ', '.join(open_ids) + ' in docs/catalog.json' if open_ids else more
+        else:
+            state = 'ok' if ok else 'FAIL'
+            note = more if ok else (more + ' ' if more else '') + ('; '.join(fails) or f'exit {r.returncode}, see {log.relative_to(ROOT)}')
+        rows.append((state, name, note))
+        print(f'{state:<5} {name} ({took}){": " + note if note else ""}', flush=True)
+        if verbose or (state == 'FAIL' and not fails):
+            print('      ' + out.strip().replace('\n', '\n      ')[-3000:])
+    if hasattr(made_docs, 'dir'):
+        shutil.rmtree(made_docs.dir, ignore_errors=True)
+    count = {s: sum(r[0] == s for r in rows) for s in ('ok', 'FAIL', 'KNOWN', 'SKIP')}
+    print('\n' + ', '.join(f'{v} {k}' for k, v in count.items()) + f'  (logs: {LOGS.relative_to(ROOT)})')
+    print('FAILED: ' + ', '.join(r[1] for r in rows if r[0] == 'FAIL') if count['FAIL'] else 'nothing failed')
+    return 1 if count['FAIL'] else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

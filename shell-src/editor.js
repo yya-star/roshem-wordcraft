@@ -50,7 +50,7 @@ export class Editor {
     for (const r of runs) {
       if (r.t) {
         const l = r.l || {}
-        looks.push([text.length, { b: l.b ?? own.b, i: l.i ?? own.i, u: !!l.u, f: l.f || own.f, z: l.z || own.z, k: l.c || own.k, c: l.cs || '' }])
+        looks.push([text.length, { b: l.b ?? own.b, i: l.i ?? own.i, u: !!l.u, f: l.f || own.f, z: l.z || own.z, k: l.c || own.k, c: l.cs || '', v: l.v || '' }])
         text += r.t
       } else if (r.note) {
         notes.push([text.length, r.note])
@@ -70,7 +70,7 @@ export class Editor {
       if (p.kind !== 'p') return
       const seen = []
       out.push({ id: p.id, box, sys: '', style: p.style, level: p.level, center: p.align === 'center', ...this.textOf(p.runs, p.own, seen) })
-      for (const n of seen) out.push({ id: n.note, box: n.note, sys: n.sys, style: this.systems.find(s => s.id === n.sys)?.name || '', ...this.textOf(n.runs, n.own), notes: [] })
+      for (const n of seen) out.push({ id: n.note, box: n.note, sys: n.sys, style: this.systems.find(s => s.id === n.sys)?.name || '', sign: n.sign || {}, ...this.textOf(n.runs, n.own), notes: [] })
     }
     for (const id of this.order)
       for (const b of this.blocks.get(id) || [])
@@ -142,6 +142,45 @@ export class Editor {
   polishClear() {
     const items = this.polishes().map(p => ({ id: p.id, values: Object.fromEntries(Object.keys(p.values).map(k => [k, 0])) }))
     if (items.length) this.act({ type: 'polish', items })
+  }
+
+  // ---------- הערות ----------
+  /** לכל הערת שוליים: מה שרואים בה ובציון שלה, כדי לדעת לאיזו מערכת היא שייכת (split-notes.js) */
+  noteSigns() {
+    const all = this.texts(),
+      byId = new Map(all.map(b => [b.id, b])),
+      out = []
+    const segment = (b, k) => b.text.slice(b.looks[k][0], b.looks[k + 1]?.[0] ?? b.text.length)
+    for (const b of all) {
+      if (b.sys) continue
+      for (const [at, id] of b.notes) {
+        const n = byId.get(id)
+        if (!n || n.sys === 'end') continue
+        // ציון שהוקלד ביד אחרי ההפניה, בכתב עילי, כמו "*"
+        const k = b.looks.findIndex(([start]) => start === at + 1),
+          typed = k >= 0 && b.looks[k][1].v === 'sup' ? segment(b, k).trim().slice(0, 4) : ''
+        const first = n.looks.findIndex((_, i) => /\p{L}/u.test(segment(n, i))),
+          l = first >= 0 ? n.looks[first][1] : {}
+        out.push({ id, style: n.sign.style || '', mark: n.sign.mark || typed, markColor: n.sign.color || '', color: l.k || '', font: l.f || '', size: l.z || 0, bold: !!l.b, text: n.text.replace(/^[\s\u0002\ufffc]+/, '').slice(0, 60) })
+      }
+    }
+    return out
+  }
+
+  /** הערות שעוברות למערכת אחרת, כפעולה אחת: לכל קבוצה to – מזהה של מערכת, או new עם name ו־color @returns {number} כמה הערות ישתנו */
+  splitNotes(jobs) {
+    if (this.busy) return 0
+    const sys = new Map(this.texts().filter(b => b.sys).map(b => [b.id, b.sys]))
+    const n = jobs.reduce((a, j) => a + j.notes.filter(id => sys.has(id) && (j.to === 'new' || sys.get(id) !== j.to)).length, 0)
+    if (n) this.act({ type: 'split', jobs })
+    return n
+  }
+
+  /** הציון של הערה עובר למקום אחר בגוף; ההערה שומרת את הטקסט ואת המערכת שלה @returns {boolean} */
+  moveMarkTo(id, to) {
+    if (this.busy || !/^n\d+$/.test(id)) return false
+    this.act({ type: 'move-note', note: id, to })
+    return true
   }
 
   // ---------- מפתח ----------

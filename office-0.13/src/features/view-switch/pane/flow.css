@@ -1,0 +1,10 @@
+/* התצוגה הרציפה: דף אחד ארוך בצבע שמנת על רקע תכלכל, כמו ברושם */
+body.flow, body.flow #scroll { background: #dfe8f0; }
+body.flow #pages { gap: 0; padding-bottom: 50vh; background: none; }
+body.flow .sheet-shell { overflow: hidden; }
+body.flow #pages .page { box-shadow: none; background: #fffefb; }
+body.flow #pages > .sheet-shell:last-child { padding-bottom: 12mm; background: #fffefb; }
+body.flow .wo-box { display: inline; vertical-align: baseline; line-height: 0; border: 0; background: none; padding: 0; margin: 0; font-weight: 600; box-shadow: none; cursor: pointer; border-radius: 3px; }
+body.flow .wo-box:hover { background: #dce8f5; }
+/* ציון לא מרחיק את השורה שלו מהקודמת */
+body.flow sup { line-height: 0; }

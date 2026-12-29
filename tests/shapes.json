@@ -1,0 +1,11 @@
+{"template":"blank","commands":[
+ {"command":"para.rtl"},{"command":"text.insert","params":{"text":"אחת"}},{"command":"text.tab"},{"command":"text.insert","params":{"text":"שתים"}},
+ {"command":"text.lineBreak"},{"command":"text.insert","params":{"text":"שלש"}},{"command":"text.pageBreak"},{"command":"text.insert","params":{"text":"ארבע"}},
+ {"command":"styles.create","params":{"name":"רושם – ניסוי","basedOn":"Normal"}},
+ {"command":"styles.modify","params":{"style":"רושם – ניסוי","char":{"color":"9E2A1F","size":9}}},
+ {"command":"references.footnote","params":{"text":"הערה ראשונה"}},
+ {"command":"document.selection"},
+ {"command":"para.style","params":{"style":"רושם – ניסוי"}},
+ {"command":"references.footnote","params":{"text":"הערה בתוך הערה"}},
+ {"command":"styles.list"},{"command":"edit.undoHistory"},
+ {"command":"document.inspect","params":{"text":true}}],"save":["out/shapes.docx","out/shapes.json"]}

@@ -21,3 +21,9 @@ dialog { direction: rtl; max-width: calc(100vw - 24px); }
 .menu button:hover { background: #eef2f7; }
 .menu small { display: block; color: #777; }
 .rf-fix { float: inline-end; margin-inline-start: 6px; }
+/* הערות שהוקלדו ביד והפרדת הערות: שורה לכל קבוצה, עם דוגמה ממנה */
+.split-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 0; border-top: 1px solid #e6e8eb; }
+.split-row b { min-width: 74px; }
+.split-row q { flex: 1 1 200px; color: #555; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+dialog.tool .split-row :is(select, input) { width: 170px; }
+.help-none { color: #666; line-height: 1.6; }

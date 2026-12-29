@@ -1,0 +1,61 @@
+﻿; מתקין של רושם בתוך WordCraft. נבנה ב־.github/workflows/windows-installer.yml (Inno Setup 6)
+; התיקייה stage\ מוכנה לפני כן: app-hebrew\ (WordCraft שנבנה עם roshem.patch), python\ (Python מוטמע),
+; bridge\, pane\ (אחרי build-pane.py), shell-src\, samples\, addons\, והקבצים שליד.
+
+#ifndef AppVersion
+  #define AppVersion "0.0.0"
+#endif
+#define AppName "רושם בוורדקראפט"
+
+[Setup]
+AppId={{6B3E2E57-6C64-4F1B-9B0D-52A1C3D0F7A1}
+AppName={#AppName}
+AppVersion={#AppVersion}
+AppVerName={#AppName} {#AppVersion}
+AppPublisher=Roshem
+DefaultDirName={autopf}\Roshem-WordCraft
+DefaultGroupName={#AppName}
+DisableProgramGroupPage=yes
+; כל משתמש יכול להתקין לעצמו בלי הרשאות מנהל, ומי שרוצה – לכל המחשב
+PrivilegesRequired=lowest
+PrivilegesRequiredOverridesAllowed=dialog
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+OutputDir=..\dist
+OutputBaseFilename=Roshem-WordCraft-Setup-{#AppVersion}
+SetupIconFile=stage\app-hebrew\wordcraft.ico
+UninstallDisplayIcon={app}\app-hebrew\wordcraft.exe
+Compression=lzma2/max
+SolidCompression=yes
+WizardStyle=modern
+ShowLanguageDialog=no
+LicenseFile=stage\NOTICE.md
+
+[Languages]
+Name: "he"; MessagesFile: "compiler:Languages\Hebrew.isl"
+
+[Tasks]
+Name: "desktop"; Description: "קיצור דרך על שולחן העבודה"; GroupDescription: "קיצורי דרך:"
+Name: "openwith"; Description: "להוסיף את ""רושם בוורדקראפט"" לתפריט ""פתח באמצעות"" של קובצי Word"; GroupDescription: "קבצים:"
+
+[Files]
+Source: "stage\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+[Icons]
+Name: "{group}\{#AppName}"; Filename: "{app}\python\pythonw.exe"; Parameters: "-X utf8 ""{app}\bridge\main.py"""; WorkingDir: "{app}"; IconFilename: "{app}\app-hebrew\wordcraft.exe"
+Name: "{group}\מסמך הדגמה"; Filename: "{app}\python\pythonw.exe"; Parameters: "-X utf8 ""{app}\bridge\main.py"" ""{app}\samples\הדגמה.docx"""; WorkingDir: "{app}"; IconFilename: "{app}\app-hebrew\wordcraft.exe"
+Name: "{group}\מה לראות במסמך ההדגמה"; Filename: "{app}\samples\הדגמה-מה-לראות.txt"
+Name: "{group}\הסרת {#AppName}"; Filename: "{uninstallexe}"
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\python\pythonw.exe"; Parameters: "-X utf8 ""{app}\bridge\main.py"""; WorkingDir: "{app}"; IconFilename: "{app}\app-hebrew\wordcraft.exe"; Tasks: desktop
+
+[Registry]
+Root: HKA; Subkey: "Software\Classes\Applications\RoshemWordCraft.exe"; ValueType: string; ValueName: "FriendlyAppName"; ValueData: "{#AppName}"; Flags: uninsdeletekey; Tasks: openwith
+Root: HKA; Subkey: "Software\Classes\Applications\RoshemWordCraft.exe\shell\open\command"; ValueType: string; ValueData: """{app}\python\pythonw.exe"" -X utf8 ""{app}\bridge\main.py"" ""%1"""; Tasks: openwith
+Root: HKA; Subkey: "Software\Classes\.docx\OpenWithList\RoshemWordCraft.exe"; ValueType: string; ValueData: ""; Flags: uninsdeletekey; Tasks: openwith
+
+[Run]
+Filename: "{app}\python\pythonw.exe"; Parameters: "-X utf8 ""{app}\bridge\main.py"" ""{app}\samples\הדגמה.docx"""; WorkingDir: "{app}"; Description: "לפתוח את מסמך ההדגמה"; Flags: postinstall nowait skipifsilent unchecked
+
+[UninstallDelete]
+; מה שהגשר כתב ליד התוכנה (בהתקנה הוא כותב בתיקייה של המשתמש, אבל ליתר ביטחון)
+Type: filesandordirs; Name: "{app}\bridge\__pycache__"

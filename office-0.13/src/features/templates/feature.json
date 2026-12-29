@@ -1,0 +1,13 @@
+{
+  "name": "תבניות משותפות",
+  "what": "קובצי ‎.ktlayout בתיקייה משותפת עם רושם ועם וורדקראפט",
+  "tests": [
+    "templates",
+    "same"
+  ],
+  "host": [
+    "templates.go",
+    "templates_test.go"
+  ],
+  "uses": []
+}

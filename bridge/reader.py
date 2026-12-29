@@ -1,4 +1,5 @@
 """המסמך של WordCraft (העותק המלא ב־JSON) ← הנתונים שחלונית העימוד של רושם מקבלת."""
+import hashlib
 import json
 import re
 
@@ -9,6 +10,7 @@ from text import off_at, pieces, unit_at, units_in
 OURS = 'רושם – '
 INNER = 'רושם בתוך הערה – '
 PLAIN_NOTES = 'הערות שוליים'
+PX = 0.75  # נקודות בפיקסל של המנוע (96 לאינץ׳)
 PICTURES = re.compile(r'\.(png|jpe?g|gif|webp|bmp|svg)$', re.I)
 HIGHLIGHTS = {'yellow': '#ffff00', 'green': '#00ff00', 'cyan': '#00ffff', 'turquoise': '#00ffff', 'magenta': '#ff00ff', 'pink': '#ff00ff', 'blue': '#0000ff', 'red': '#ff0000',
               'darkBlue': '#000080', 'darkCyan': '#008080', 'teal': '#008080', 'darkGreen': '#008000', 'darkMagenta': '#800080', 'violet': '#800080', 'darkRed': '#800000',
@@ -41,13 +43,17 @@ def spacing(line):
 class Reader:
     def __init__(self):
         self.next_id = 0
+        # WordCraft שלנו מצייר צורות, תרשימים ותמונות EMF/WMF/TIFF כתמונה (object.png). ברשמי אין, ואז "פריט לא מוצג"
+        self.drawn = False
         self.reset()
 
     def reset(self):
         self.doc = None
         self.items = []  # [מזהה, הטקסט של הנתונים, הנתונים] לכל פסקה, לפי הסדר
         self.note_block = {}  # הערה ← מספר הפסקה שבה הציון
+        self.note_cell = {}  # הערה שהציון שלה בתא ← המקום בטבלה (r-c-k)
         self.skips = {}  # הערה ← כמה רווחים הושמטו בתחילתה
+        self.drawings = {}  # מפתח של פריט שמצויר ב־WordCraft ← (הפסקה עצמה, הבית שבו הפריט)
         self.index = {}
 
     # ---- סגנונות
@@ -141,13 +147,38 @@ class Reader:
     def picture(self, o):
         if not PICTURES.search(o.get('media') or '') or o['media'] not in (self.doc.get('media') or {}):
             return {'missing': True}
-        top, right, bottom, left = (o.get('crop') or [0, 0, 0, 0])
-        cut = [round(v * 100 if abs(v) <= 1 else v, 2) for v in (top, right, bottom, left)]
+        # ב־WordCraft: שמאל, למעלה, ימין, למטה – חלקים מהתמונה; שלילי הוא בלי חיתוך. בעימוד: למעלה, ימין, למטה, שמאל – באחוזים
+        left, top, right, bottom = (o.get('crop') or [0, 0, 0, 0])
+        cut = [round(max(0, v) * 100, 2) for v in (top, right, bottom, left)]
         return {'img': 'media/' + o['media'], 'w': round(100 * o['w'] / self.width, 1), 'mm': mm(o['w']), 'crop': cut if any(cut) else None}
+
+    def drawing_of(self, o, para, at):
+        """פריט שהחלונית לא יודעת לצייר: כתובת שהגשר עונה עליה ב־PNG מ־WordCraft, באותו גודל."""
+        if not self.drawn or not o.get('w') or o.get('type') not in ('shape', 'chart', 'diagram', 'ink', 'picture', 'image'):
+            return {'missing': True}
+        # המפתח לפי התוכן, כדי שקריאה חוזרת של אותו מסמך תיתן אותה כתובת והחלונית לא תבקש שוב
+        base = hashlib.sha1(json.dumps(o, sort_keys=True, default=str).encode()).hexdigest()[:16]
+        key, k = base, 1
+        while key in self.drawings and self.drawings[key] != (para, at):
+            k += 1
+            key = f'{base}-{k}'
+        self.drawings[key] = (para, at)
+        return {'img': 'object/' + key, 'w': round(100 * o['w'] / self.width, 1), 'mm': mm(o['w']), 'crop': None}
+
+    def drawing(self, key):
+        """המקום ב־WordCraft של פריט שהחלונית ביקשה, או None כשהמסמך השתנה."""
+        para, at = self.drawings.get(key, (None, None))
+        if para is None:
+            return None
+        for story, paras in [('body', self.paras_in(self.doc['body']))] + [({'part': int(n)}, self.paras_in(part['blocks'])) for n, part in (self.doc.get('parts') or {}).items() if str(n).lstrip('-').isdigit()]:
+            for path, p in paras:
+                if p is para:
+                    return {'story': story, 'path': list(path), 'off': at}
+        return None
 
     def runs(self, para, own, plain, inside=None):
         out = []
-        for _, _, units, kind, what, props in pieces(para, inside):
+        for at, _, units, kind, what, props in pieces(para, inside):
             if kind == 'text':
                 look = self.look(props, own, plain, inside is not None)
                 if out and 't' in out[-1] and out[-1]['l'] == look:
@@ -159,15 +190,23 @@ class Reader:
             elif kind == 'xe':
                 out.append({'xe': what})
             elif kind == 'note':
-                self.found.append(what['id'])
+                self.found.append((what['id'], self.here))
                 first = next(iter(self.note_paras(what['id'])), {})
                 style = (first.get('props') or {}).get('style') or self.normal
-                out.append({'note': f"n{what['id']}", 'sys': self.system_of(what['id']), 'runs': self.note_runs(what['id']), 'own': self.own(self.style(style)[1])})
+                out.append({'note': f"n{what['id']}", 'sys': self.system_of(what['id']), 'runs': self.note_runs(what['id']), 'own': self.own(self.style(style)[1]),
+                            'sign': self.sign(what, style, props, own, plain)})
             elif kind == 'image':
-                out.append(self.picture(what))
+                pic = self.picture(what)
+                out.append(self.drawing_of(what, para, at) if pic.get('missing') else pic)
             elif kind == 'missing':
-                out.append({'missing': True})
+                out.append(self.drawing_of(what, para, at))
         return out
+
+    def sign(self, ref, style, props, own, plain):
+        """מה שמבדיל בין מערכות במסמך Word רגיל (הפרדת הערות): הסגנון של ההערה, ציון שהוקלד במקום המספר, וצבע הציון."""
+        out = {'style': '' if style == self.plain_note else self.styles.get(style, {}).get('name', ''), 'mark': ref.get('custom') or '',
+               'color': self.look(props, own, plain, False).get('c', '')}
+        return {k: v for k, v in out.items() if v}
 
     def note_paras(self, note):
         return [b for _, b in self.paras_in(self.doc['parts'][str(note)]['blocks'])]
@@ -212,6 +251,7 @@ class Reader:
         return out
 
     def para(self, p, id=None, label='', level=None, page=False):
+        self.here = id  # בתא: המקום של הפסקה, כדי לדעת איפה הציונים שבה
         props = p.get('props') or {}
         style = props.get('style') or self.normal
         name = self.styles.get(style, {}).get('name', '')
@@ -271,20 +311,78 @@ class Reader:
                     for c, cell in enumerate(row['cells']):
                         yield from self.paras_in(cell['blocks'], (*path, k, r, c))
 
+    # ---- טבלאות
+    def table(self, t):
+        """טבלה בגוף. עיצוב התאים בשמות של המנוע (background, valign, colwidth), והטבלה – borders ו־align."""
+        grid, props = t.get('grid') or [], t.get('props') or {}
+        spans = [sum((c.get('props') or {}).get('span') or 1 for c in row['cells']) for row in t['rows']]
+        # רוחב לעמודות רק כשכל שורה ממלאת את הרשת, אחרת העמודות היו זזות
+        known = bool(grid) and all(g > 0 for g in grid) and all(n == len(grid) for n in spans)
+        rows, tall = [], {}  # tall: עמודה ← התא שמיזוג לגובה התחיל בו
+        for r, row in enumerate(t['rows']):
+            cells, col, head = [], 0, bool((row.get('props') or {}).get('header'))
+            for c, cell in enumerate(row['cells']):
+                p = cell.get('props') or {}
+                span = p.get('span') or 1
+                merge = p.get('vmerge') or p.get('vMerge')
+                # תא שממשיך מיזוג לגובה: לא תא חדש, אלא עוד שורה לתא שמעליו (rowspan), כדי שהעמודות לא יזוזו
+                if merge == 'continue' and col in tall:
+                    tall[col]['rowspan'] = tall[col].get('rowspan', 1) + 1
+                    col += span
+                    continue
+                out = {'span': span, 'paras': [self.para(q, '-'.join(map(str, (r, c, *path)))) for path, q in self.paras_in(cell['blocks'])]}
+                if merge == 'restart':
+                    tall[col] = out
+                else:
+                    tall.pop(col, None)
+                if color(p.get('shading')):
+                    out['background'] = color(p['shading'])
+                if p.get('valign') in ('center', 'bottom'):
+                    out['valign'] = 'middle' if p['valign'] == 'center' else 'bottom'
+                if known:
+                    out['colwidth'] = [round(g / PX) for g in grid[col:col + span]]
+                if head:
+                    out['header'] = True  # חוזרת בראש כל עמוד
+                col += span
+                cells.append(out)
+            rows.append(cells)
+        out = {'kind': 'table', 'rows': rows}
+        # WordCraft כותב "סוף" כ־right גם בטבלה מימין לשמאל
+        align = {'center': 'center', 'right': 'end', 'end': 'end'}.get(props.get('align'))
+        lines = self.table_borders(props)
+        return out | ({'align': align} if align else {}) | ({'borders': lines} if lines else {})
+
+    def table_borders(self, props):
+        """הגבולות בשמות של המנוע: all, outer, inner, horiz או none; None – צירוף אחר, והעימוד מצייר אז את כל הקווים."""
+        style, seen, kept = props.get('style'), set(), {}
+        # של הסגנון ושל מה שהוא יורש; מה שנקבע בטבלה עצמה גובר, צד אחר צד
+        while style in self.styles and style not in seen:
+            seen.add(style)
+            for k, v in (((self.styles[style].get('table') or {}).get('borders')) or {}).items():
+                if v is not None:
+                    kept.setdefault(k, v)
+            style = self.styles[style].get('basedOn')
+        own = props.get('borders') or {}
+        has = lambda k: ((own.get(k) if own.get(k) is not None else kept.get(k)) or {}).get('style') not in (None, 'none', 'nil')
+        top, bottom, left, right, across, down = map(has, ('top', 'bottom', 'left', 'right', 'between', 'inside_v'))
+        outer = [top, bottom, left, right]
+        if all(outer) and across and down:
+            return 'all'
+        if not any(outer) and not across and not down:
+            return 'none'
+        if all(outer) and not across and not down:
+            return 'outer'
+        if not any(outer) and across and down:
+            return 'inner'
+        if top and bottom and across and not (left or right or down):
+            return 'horiz'
+        return None
+
     def block(self, i):
         """הנתונים של פסקה או טבלה אחת בגוף. המזהים שבתוך טבלה יחסיים, כדי שלא ישתנו כשהטבלה זזה."""
         b, self.found = self.doc['body'][i], []
         if b['kind'] == 'table':
-            rows = []
-            for r, row in enumerate(b['rows']):
-                cells = []
-                for c, cell in enumerate(row['cells']):
-                    props = cell.get('props') or {}
-                    if props.get('vmerge') == 'continue':
-                        continue
-                    cells.append({'span': props.get('span') or 1, 'paras': [self.para(p, '-'.join(map(str, (r, c, *path)))) for path, p in self.paras_in(cell['blocks'])]})
-                rows.append(cells)
-            data = [{'kind': 'table', 'rows': rows}]
+            data = [self.table(b)]
         elif b['kind'] == 'para':
             data = [self.para(b, None, *self.label[i], self.breaks[i])]
             # מעבר עמוד בסוף הפסקה שייך לפסקה שאחריה
@@ -295,8 +393,11 @@ class Reader:
                     data = []
         else:
             data = []
-        for n in self.found:
+        for n, here in self.found:
             self.note_block[n] = i
+            self.note_cell.pop(n, None)
+            if here:
+                self.note_cell[n] = here
         return data
 
     # ---- עדכונים
@@ -308,7 +409,7 @@ class Reader:
         last = doc['lastSection']
         section = next((b['section'] for b in doc['body'] if b.get('section')), last)
         self.width = max(50, section['pageW'] - section['marginLeft'] - section['marginRight'] - (section.get('gutter') or 0))
-        self.note_block, self.skips = {}, {}
+        self.note_block, self.note_cell, self.skips = {}, {}, {}
         self.label = self.number()
         ends = [b['kind'] == 'para' and b['text'].endswith('\f') for b in doc['body']]
         self.breaks = [False] + ends[:-1]
@@ -402,9 +503,12 @@ class Reader:
 
     # ---- מקומות
     def id_at(self, story, path):
-        """הפסקה שבגוף: של הסמן, או של הציון של ההערה שהסמן בה."""
+        """הפסקה שבגוף: של הסמן, או של הציון של ההערה שהסמן בה. בתוך טבלה – הפסקה שבתא, כמו בעימוד."""
         i = path[0] if story == 'body' else self.note_block.get(story['part']) if isinstance(story, dict) else None
-        return self.items[i][0] if i is not None and i < len(self.items) else None
+        if i is None or i >= len(self.items):
+            return None
+        inside = '-'.join(map(str, path[1:])) if story == 'body' else self.note_cell.get(story['part'])
+        return self.items[i][0] + ('-' + inside if inside else '')
 
     def spot(self, pos):
         """מקום ב־WordCraft ← {id, unit} של העימוד, או None במקום שהעימוד לא מכיר."""
@@ -414,7 +518,7 @@ class Reader:
             return None
         if story == 'body':
             id = self.id_at(story, path)
-            return id and {'id': id if len(path) == 1 else f"{id}-{'-'.join(map(str, path[1:]))}", 'unit': unit_at(p, pos['off'])}
+            return id and {'id': id, 'unit': unit_at(p, pos['off'])}
         note = story['part']
         if note not in self.note_block:
             return None

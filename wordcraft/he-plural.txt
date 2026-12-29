@@ -4,3 +4,6 @@
 {n} warning⇒{n} warnings⇒אזהרה {n}⇒{n} אזהרות
 {n} note⇒{n} notes⇒הערה {n}⇒{n} הערות
 {n} font used in this document is not installed.⇒{n} fonts used in this document are not installed.⇒גופן {n} שבשימוש במסמך הזה אינו מותקן.⇒{n} גופנים שבשימוש במסמך הזה אינם מותקנים.
+{n} font not installed⇒{n} fonts not installed⇒גופנים לא מותקנים: {n}⇒{n} גופנים לא מותקנים
+…and {n} more⇒…and {n} more⇒…ועוד {n}⇒…ועוד {n}
+{n} missing font can be downloaded⇒{n} missing fonts can be downloaded⇒גופנים חסרים שאפשר להוריד: {n}⇒אפשר להוריד {n} גופנים חסרים

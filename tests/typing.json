@@ -1,0 +1,6 @@
+{"template":"blank","commands":[
+ {"command":"para.rtl"},
+ {"command":"text.insert","params":{"text":"אני חושב שה-timing לא טוב (כולל README) בגרסה 12-15"}},
+ {"command":"text.newParagraph"},
+ {"command":"text.insert","params":{"text":"בְּרֵאשִׁית בָּרָא, ואחר כך Windows 11 (64-bit) סוף."}}],
+ "save":["out/typing.docx","out/typing.png"]}

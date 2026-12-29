@@ -1,0 +1,18 @@
+/* ידיות על תמונה, והקו של העמודה שנגררת */
+#handles, #column-guide { position: absolute; z-index: 4; box-sizing: border-box; pointer-events: none; }
+#handles { border: 1px solid #2b4a6f; }
+#handles i { position: absolute; width: 11px; height: 11px; background: #fff; border: 1px solid #2b4a6f; border-radius: 50%; pointer-events: auto; transform: translate(-50%, -50%); }
+#handles i[data-x="-1"] { left: 0; }
+#handles i[data-x="1"] { left: 100%; }
+#handles i[data-y="-1"] { top: 0; }
+#handles i[data-y="1"] { top: 100%; }
+#handles i[data-x="-1"][data-y="-1"], #handles i[data-x="1"][data-y="1"] { cursor: nwse-resize; }
+#handles i[data-x="1"][data-y="-1"], #handles i[data-x="-1"][data-y="1"] { cursor: nesw-resize; }
+#handles output { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); background: #2b4a6f; color: #fff; font: 12px 'Segoe UI', Arial, sans-serif; padding: 1px 6px; border-radius: 3px; }
+#handles output:empty { display: none; }
+#column-guide { border-left: 2px dashed #2b4a6f; }
+#scroll.on-line, #scroll.on-line #pages { cursor: col-resize; }
+@media print { #handles, #column-guide { display: none; } }
+/* המקום שהציון הנגרר ייפול בו */
+#mark-guide { position: absolute; z-index: 4; width: 3px; margin-left: -1px; background: #c2410c; pointer-events: none; }
+body.moving-mark, body.moving-mark #pages, body.moving-mark #pages * { cursor: grabbing !important; }

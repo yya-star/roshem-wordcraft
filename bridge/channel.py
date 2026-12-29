@@ -44,6 +44,10 @@ class Channel:
     def run(self, command, **params):
         return self.many([execute(command, **params)])[0]
 
+    def change(self, since, timeout):
+        """מחכה עד שהמסמך או הסמן משתנים אחרי since, או עד שעוברות timeout שניות. רק בערוץ שאין בו בקשות אחרות: הוא תפוס עד התשובה."""
+        return self.many([('document.waitChange', {'since': since, 'timeoutMs': max(0, round(timeout * 1000))})])[0]
+
     def close(self):
         self.sock.close()
 

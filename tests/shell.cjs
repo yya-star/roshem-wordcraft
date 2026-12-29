@@ -82,9 +82,22 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     await laid(was)
     ok('flow', await f.evaluate(() => document.body.classList.contains('flow') && document.querySelectorAll('#pages .ln').length > 3))
     await page.screenshot({ path: path.join(out, `shell-${tag}-flow.png`) })
+    // ברציף הביאורים סגורים (כמו ברושם אופיס 0.13), והכפתור פותח את כולם ובחזרה
+    const inNotes = () => f.evaluate(() => document.querySelectorAll('#pages [data-nid] .ln').length)
+    const closed = await inNotes()
+    was = await turn()
+    await page.click('#strip-folds')
+    await laid(was)
+    const open = await inNotes()
+    ok('all notes open in the flow', open > closed && (await page.evaluate(() => document.getElementById('strip-folds').getAttribute('aria-pressed'))) === 'true', JSON.stringify([closed, open]))
+    was = await turn()
+    await page.click('#strip-folds')
+    await laid(was)
+    ok('and closed again', (await inNotes()) === closed, String(await inNotes()))
     was = await turn()
     await page.click('#strip-pages')
     await laid(was)
+    ok('the notes button only in the flow', await page.evaluate(() => document.getElementById('strip-folds').hidden))
     // חלוניות וכלים
     for (const n of ['polish', 'notes', 'find', 'check']) {
       await page.click('#strip-' + n)
@@ -137,6 +150,8 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     ok('design form', await f.evaluate(() => !document.getElementById('form').hidden && document.querySelectorAll('#form [role=tab]').length === 5))
     await page.screenshot({ path: path.join(out, `shell-${tag}-design.png`) })
     ok('settings kept', said.some(m => m.type === 'settings' && !m.quiet && JSON.parse(m.text).v), '')
+    // ההעדפות של החלונית (office-0.13: src/shared/prefs.js) נשמרות בדף שסביבה
+    ok('pane prefs kept by the shell', await page.evaluate(() => !!JSON.parse(localStorage.getItem('roshem-prefs') || '{}')['roshem-pane']))
     await page.close()
     server.closeAllConnections?.()
     server.close()

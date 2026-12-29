@@ -1,0 +1,750 @@
+{
+ "about": "קטלוג התכונות של רושם בתוך WordCraft. מצב: יש / חלקי / חסר / לא נבדק. evidence – איפה רואים את זה (בדיקה או שורה במסמך); test – הבדיקה ששומרת על התכונה, אם יש. גודל לפער: S (שעות), M (יום–יומיים), L (שבוע ויותר). מתעדכן בכל שינוי; python3 tools/catalog.py מפיק את docs/catalog.md.",
+ "updated": "2026-12-29",
+ "departments": [
+  {
+   "id": "layout",
+   "name": "עימוד WordCraft",
+   "where": "WordCraft, Rust: crates/layout, crates/doc, crates/engine (wordcraft/roshem.patch)"
+  },
+  {
+   "id": "files",
+   "name": "קבצים ושמירה",
+   "where": "WordCraft: crates/docx, file.save; bridge/edits.py"
+  },
+  {
+   "id": "hebrew",
+   "name": "עברית וממשק",
+   "where": "WordCraft: crates/ui-egui, wordcraft/he-*.txt, crates/engine (מרכאות, כיוון, מספור)"
+  },
+  {
+   "id": "bridge",
+   "name": "הגשר",
+   "where": "bridge/*.py"
+  },
+  {
+   "id": "pane",
+   "name": "חלונית העימוד",
+   "where": "office-0.13/src/pane, office-0.13/src/features/*/pane (עותק מרושם אופיס 0.13), shell-src/, build-pane.py"
+  },
+  {
+   "id": "tools",
+   "name": "כלים",
+   "where": "office-0.13/src/features/*/window, shell-src/checks.js, bridge/edits.py, bridge/marks.py"
+  },
+  {
+   "id": "method",
+   "name": "בדיקות ושיטה",
+   "where": "tests/, tools/, docs/, AGENTS.md"
+  }
+ ],
+ "features": [
+  {
+   "id": "layout.notes-one-column",
+   "dept": "layout",
+   "name": "הערה מתחילה בעמוד של הציון שלה (טור אחד)",
+   "status": "יש",
+   "evidence": "WORDCRAFT-TRY.md, 300 הערות: 281 הציונים שזוהו באותו עמוד כמו ב־Word; מסמך העומס: 14 מ־14",
+   "test": "tests/stress_check.py"
+  },
+  {
+   "id": "layout.notes-two-columns",
+   "dept": "layout",
+   "name": "הערות בטקסט של שני טורים באותו עמוד של הציון",
+   "status": "יש",
+   "size": null,
+   "evidence": "roshem.patch (29.12): מקום להערות נשמר בכל הטורים, והעמוד מעומד שוב כשצריך. cols.docx: מ־98 הערות בעמוד אחר ל־0; 300 הערות בשני טורים: 0. ב־0.22.0 הרשמי עדיין 4 מ־14 במסמך העומס. גם tests/stress_check.py --cols 2",
+   "test": "rust:footnotes_in_two_right_to_left_columns_start_on_their_reference_s_page"
+  },
+  {
+   "id": "layout.notes-many-columns",
+   "dept": "layout",
+   "name": "בעמוד של כמה טורים, אזור ההערות בתוך השוליים ולא עולה על הטקסט",
+   "status": "יש",
+   "size": null,
+   "evidence": "roshem.patch (29.12): במסמך העומס בשישה טורים אין מילה מחוץ לשוליים וכל הערה בעמוד של הציון",
+   "test": "tests/stress_check.py --cols 6"
+  },
+  {
+   "id": "layout.long-notes",
+   "dept": "layout",
+   "name": "הערה ארוכה שממשיכה לעמוד הבא",
+   "status": "יש",
+   "evidence": "WORDCRAFT-TRY.md: הערות ארוכות, 18 עמודים, כל 281 הציונים באותו עמוד כמו ב־Word; מסמך העומס: הערה 14 ממשיכה לעמוד 9",
+   "test": "tests/stress_check.py"
+  },
+  {
+   "id": "layout.long-words",
+   "dept": "layout",
+   "name": "מילים ארוכות מהשורה, מיושר לשני הצדדים, מימין לשמאל",
+   "status": "יש",
+   "evidence": "מסמך העומס: כל אות מודפסת ואף מילה לא יוצאת מהשוליים (29.12)",
+   "test": "tests/stress_check.py"
+  },
+  {
+   "id": "layout.bidi",
+   "dept": "layout",
+   "name": "עברית ולועזית באותה שורה: מקף, סוגריים, מספרים, ניקוד",
+   "status": "יש",
+   "evidence": "WORDCRAFT-TRY.md: 20 מ־20 כמו ב־Chrome, 19 מ־20 כמו ב־Word",
+   "test": "rust:visual_shaping_draws_hebrew_right_to_left"
+  },
+  {
+   "id": "layout.page-count",
+   "dept": "layout",
+   "name": "מספר העמודים כמו ב־Word",
+   "status": "יש",
+   "evidence": "WORDCRAFT-TRY.md, 27.12: זהה ב־8 מ־8 מסמכים; 948 מ־1,052 שורות זהות ובאותו עמוד",
+   "test": null
+  },
+  {
+   "id": "layout.hebrew-numbering",
+   "dept": "layout",
+   "name": "מספור באותיות עבריות ברשימות, בהערות ובמספרי עמודים",
+   "status": "יש",
+   "evidence": "WORDCRAFT-TRY.md, תוקן בקוד (hebrew1, hebrew2); בדיקות Rust של doc עברו (26.12)",
+   "test": "rust:hebrew_numbers_read_as_in_word"
+  },
+  {
+   "id": "layout.rtl-table",
+   "dept": "layout",
+   "name": "טבלה מימין לשמאל",
+   "status": "יש",
+   "evidence": "WORDCRAFT-TRY.md, ליקויים: \"תקין\" מול Word",
+   "test": null
+  },
+  {
+   "id": "layout.note-speed",
+   "dept": "layout",
+   "name": "הוספת הערה במסמך גדול בלי קיפאון",
+   "status": "יש",
+   "size": null,
+   "evidence": "roshem.patch (29.12, סבב 5): בספר של מיליון תווים ו־3,810 הערות, הוספת הערה בהתחלה: עימוד מ־1.5–2.1 שניות ל־0.2–0.24; באמצע מ־0.75–0.9 ל־0.14–0.21; העמודים זהים לעימוד מאפס. נשאר: מספור באותיות (hebrew1) עדיין כ־0.9 שנייה בהתחלה, וציור העמודים מוסיף כ־0.13",
+   "test": "rust:a_new_note_draws_new_numbers_into_the_layouts_after_it"
+  },
+  {
+   "id": "files.docx-roundtrip",
+   "dept": "files",
+   "name": "פתיחה ושמירה של docx בלי לאבד סגנונות, כיוון והערות",
+   "status": "יש",
+   "evidence": "WORDCRAFT-TRY.md: 864 מ־864 שורות זהות; 27.12: 8 מ־8 מסמכים נפתחים, שום טקסט או מבנה לא אבד",
+   "test": "tests/stress_check.py"
+  },
+  {
+   "id": "files.json-copy",
+   "dept": "files",
+   "name": "עותק JSON של כל המסמך, עם סגנונות ההערות, בלי לגעת בקובץ",
+   "status": "יש",
+   "evidence": "WORDCRAFT-TRY.md: file.save עם copy; 0.2 שנ' למסמך שלם",
+   "test": "tests/edits_check.py"
+  },
+  {
+   "id": "files.polish-kept",
+   "dept": "files",
+   "name": "ליטוש (סימנייה _roshem_) נשמר אחרי שמירה",
+   "status": "יש",
+   "evidence": "edits_check.py: polish after a save",
+   "test": "tests/edits_check.py"
+  },
+  {
+   "id": "files.index-kept",
+   "dept": "files",
+   "name": "ערכי מפתח (XE) נשמרים ונמחקים בלי לפגוע בטקסט",
+   "status": "יש",
+   "evidence": "edits_check.py: index entries, and without them",
+   "test": "tests/edits_check.py"
+  },
+  {
+   "id": "files.settings-in-doc",
+   "dept": "files",
+   "name": "הגדרות העימוד בתוך המסמך (urn:roshem:layout)",
+   "status": "יש",
+   "evidence": "WORDCRAFT-TRY.md 29.12: roshem.rs settings; pane.cjs בודק את החלק ב־customXml",
+   "test": "tests/pane.cjs"
+  },
+  {
+   "id": "files.autosave-overwrite",
+   "dept": "files",
+   "name": "שמירה אוטומטית שלא דורסת שינוי של תוכנה אחרת",
+   "status": "יש",
+   "size": null,
+   "evidence": "כבר ב־0.22.0: השמירה האוטומטית בודקת גודל ותאריך ולא כותבת מעל קובץ ששונה. roshem.patch (29.12): הודעה משלה בעברית, 20 שניות",
+   "test": "rust:autosave_says_in_its_own_message_that_it_left_a_changed_file"
+  },
+  {
+   "id": "files.backup",
+   "dept": "files",
+   "name": "עותק גיבוי לפני הפתיחה (backups)",
+   "status": "לא נבדק",
+   "evidence": "WORDCRAFT-TRY.md: start.cmd שומר עותק; אין בדיקה שבודקת את העותק",
+   "test": null
+  },
+  {
+   "id": "files.versions",
+   "dept": "files",
+   "name": "גרסאות קודמות של המסמך",
+   "status": "חסר",
+   "size": "M",
+   "evidence": "WORDCRAFT-TRY.md 29.12, חסר",
+   "test": null
+  },
+  {
+   "id": "files.rtf-odt",
+   "dept": "files",
+   "name": "קריאת RTF ו־OpenDocument",
+   "status": "לא נבדק",
+   "evidence": "WORDCRAFT-TRY.md 27.12: מועמד, לא נבדק",
+   "test": null
+  },
+  {
+   "id": "hebrew.ui",
+   "dept": "hebrew",
+   "name": "ממשק בעברית, מימין לשמאל: לשוניות, קובץ, חלונות גופן, פסקה וחיפוש",
+   "status": "חלקי",
+   "size": "S",
+   "evidence": "WORDCRAFT-TRY.md: נבדק בצילומים (hebrew_ui.py); לא עברנו על כל החלונות. tools/he_coverage.py (29.12, סבב 3, מקוד המקור): 2,229 מתוך 2,230 מחרוזות שעוברות ישירות בתרגום יש להן עברית (לפני: 1,910, 85.7%), ועוד 731 מתוך 833 כיתובים שעוברים בתרגום דרך משתנה (לפני: 701); לא נבדק בחלון אחרי בנייה",
+   "test": "rust:hebrew_locales_and_saved_preference_work_without_changing_the_document"
+  },
+  {
+   "id": "hebrew.ui-leftovers",
+   "dept": "hebrew",
+   "name": "בלי שאריות באנגלית ובלי מילים חתוכות בממשק",
+   "status": "חלקי",
+   "size": "S",
+   "evidence": "29.12 סבב 3: \"Document background\", לשונית רושם, אפשרויות, הדפסה וחלונות – תורגמו ב־he-app.txt (346 שורות חדשות); נשאר באנגלית: הודעות טכניות מהמנוע, שמות בלוקים של יוניקוד, ומילים של המסגרת (craft-libs) – he_coverage.py --framework: 23.5%. \"אוטומטי\" חתוך: הסיבה נמצאה (שדה המספר בגודל הממשק לא בגודל התוכן, options.rs), לא תוקן; לא נבדק בחלון",
+   "test": "tests/he_lint_check.py"
+  },
+  {
+   "id": "hebrew.straight-quotes",
+   "dept": "hebrew",
+   "name": "מרכאות ישרות בטקסט עברי (רש\"י, 1/2)",
+   "status": "יש",
+   "evidence": "WORDCRAFT-TRY.md, תוקן; בדיקות Rust של engine עברו",
+   "test": "rust:hebrew_text_keeps_straight_quotes_and_fractions"
+  },
+  {
+   "id": "hebrew.note-direction",
+   "dept": "hebrew",
+   "name": "הערה חדשה בכיוון של הפסקה שלה",
+   "status": "יש",
+   "evidence": "WORDCRAFT-TRY.md, תוקן",
+   "test": "rust:a_new_note_takes_the_direction_of_its_text"
+  },
+  {
+   "id": "hebrew.direction-key",
+   "dept": "hebrew",
+   "name": "קיצור לכיוון פסקה: Ctrl עם Shift ימני או שמאלי",
+   "status": "חלקי",
+   "size": "S",
+   "evidence": "WORDCRAFT-TRY.md: בדיקת Rust עברה; לא נוסה בחלון",
+   "test": "rust:ctrl_and_a_shift_ask_for_a_direction_only_alone"
+  },
+  {
+   "id": "hebrew.letter-list",
+   "dept": "hebrew",
+   "name": "\"א. \" ו\"א) \" פותחים רשימה",
+   "status": "יש",
+   "evidence": "WORDCRAFT-TRY.md, תוקן",
+   "test": "rust:a_typed_hebrew_letter_starts_a_list"
+  },
+  {
+   "id": "hebrew.dictionary",
+   "dept": "hebrew",
+   "name": "בדיקת איות בעברית",
+   "status": "יש",
+   "size": null,
+   "evidence": "תוסף נפרד addons/hebrew-spelling (מילון Hspell, AGPL): מותקן לתיקיית המילונים של WordCraft. roshem.patch: עברית במסמך Word (w:lang=\"en-US\" w:bidi=\"he-IL\") נבדקת בשפת הכתב המורכב, וראשי תיבות (רש\"י, חז״ל, צה”ל) נבדקים כמילה אחת. חסר: במסמך חדש צריך לבחור עברית כברירת מחדל פעם אחת; לא נבדק בחלון ב־Windows. סבב 5: מסמך חדש בממשק עברי מקבל עברית כשפת הגהה, ושורת המצב ו\"סקירה › שפה\" לפי סוג הטקסט",
+   "test": "addons/hebrew-spelling/test_install.py"
+  },
+  {
+   "id": "hebrew.roshem-tab",
+   "dept": "hebrew",
+   "name": "לשונית \"רושם\" והחלונית בתוך חלון אחד",
+   "status": "יש",
+   "evidence": "WORDCRAFT-TRY.md 29.12: inside_check.py – גודל, תפריטים, מזעור, סגירה וזכירה (Windows)",
+   "test": "tests/inside_check.py"
+  },
+  {
+   "id": "hebrew.no-discord-update",
+   "dept": "hebrew",
+   "name": "בלי Discord ובלי עדכון עצמי בממשק",
+   "status": "יש",
+   "evidence": "WORDCRAFT-TRY.md: הוסרו (נשארו פקודה פנימית וקישור באודות של Nightly)",
+   "test": null
+  },
+  {
+   "id": "bridge.read",
+   "dept": "bridge",
+   "name": "המסמך של WordCraft ← הנתונים של החלונית, בלי לאבד אות או הערה",
+   "status": "יש",
+   "evidence": "stress_check.py: הגוף וכל 14 ההערות זהים, לפי הסדר; edits_check.py על 3 מסמכים",
+   "test": "tests/stress_check.py"
+  },
+  {
+   "id": "bridge.only-changed",
+   "dept": "bridge",
+   "name": "רק מה שהשתנה נשלח; הקלדה בפסקה אחת שולחת רק אותה",
+   "status": "יש",
+   "evidence": "WORDCRAFT-TRY.md: pane.cjs – אות בעימוד אחרי 0.16 שנ' (חציון)",
+   "test": "tests/pane.cjs"
+  },
+  {
+   "id": "bridge.change-notice",
+   "dept": "bridge",
+   "name": "הודעה יזומה מ־WordCraft על שינוי, במקום שאלה כל 0.12 שנייה",
+   "status": "חלקי",
+   "size": "S",
+   "evidence": "roshem.patch (29.12): document.revision ו־document.waitChange בערוץ השליטה; הגשר מחכה להודעה במקום לשאול, ונופל לשאלה כל 0.12 שנייה מול 0.22.0 הרשמי. בערוץ מדומה: 0 שאלות בשקט במקום 37, שינוי נקלט אחרי 0–1 אלפיות. לא נבדק בחלון אמיתי. גם rust:wait_change_answers_in_the_frame_that_typed",
+   "test": "tests/notify_check.py"
+  },
+  {
+   "id": "bridge.caret",
+   "dept": "bridge",
+   "name": "מקום הסמן הלוך ושוב: בתים של UTF-8 ↔ תווים בעימוד, בגוף ובהערה",
+   "status": "יש",
+   "evidence": "WORDCRAFT-TRY.md 28.12: אומת הלוך ושוב; shell.cjs: click; nested_check.py: כל מקום בגוף, בתאים, בטבלה שבתוך תא, בהערות ובהערה בתוך הערה – הגשר ובחזרה, והחלונית (Book) ובחזרה",
+   "test": "tests/nested_check.py"
+  },
+  {
+   "id": "bridge.edits",
+   "dept": "bridge",
+   "name": "שינויים מהחלונית: החלפה במכה, עיצוב, מחיקה, ליטוש, מפתח",
+   "status": "יש",
+   "evidence": "edits_check.py: 4,864 החלפות בדוגמה, 532 במסמך העומס; nested_check.py: בתאים, בטבלה שבתוך תא ובהערה בתוך הערה; tools_check.py: הכלים עצמם עד WordCraft",
+   "test": "tests/edits_check.py"
+  },
+  {
+   "id": "bridge.inner-notes-read",
+   "dept": "bridge",
+   "name": "קריאת הערה בתוך הערה (סגנון \"רושם בתוך הערה – \")",
+   "status": "יש",
+   "evidence": "nested_check.py: הערות בתוך הערות של שתי מערכות, גם בתחילת הערה, בהערה של שתי פסקאות ובהערה שבתא – הקורא מסמן כל קטע במערכת שלו, ובחלונית (Book) כל אחד הוא הערה של המערכת שלו בתוך ההערה החיצונית; הסמן הלוך ושוב בכל מקום, בגשר ובחלונית, גם בתצוגה הרציפה; החלפה והדגשה בתוכה והיא נשארת פנימית; נשמרת אחרי שמירה",
+   "test": "tests/nested_check.py"
+  },
+  {
+   "id": "bridge.table-paras",
+   "dept": "bridge",
+   "name": "פסקאות בתוך טבלה, עם מזהה לכל אחת",
+   "status": "יש",
+   "evidence": "nested_check.py: מזהה לכל פסקה בתא, גם בטבלה שבתוך תא, והחלונית מכירה אותו; הסמן הלוך ושוב בכל מקום, בגשר (spot/place) ובחלונית (Book.toNode/toEditor), בעמודים ובתצוגה הרציפה; הקלדה בתא (Reader.one) שולחת רק את הטבלה, כמו קריאה מלאה; המזהים נשארים אחרי שינוי; החלפה, הדגשה, מחיקה בין שתי פסקאות של תא, הערה מסוגריים בתא, ושינויים רבים יחד בגוף, בתאים ובהערות. תוקן 29.12: הפסקה של הסמן בתא, ושל הציון של הערה שבתא, היא הפסקה שבתא (Reader.id_at). עיצוב התאים – pane.table-cells",
+   "test": "tests/nested_check.py"
+  },
+  {
+   "id": "bridge.covered-window",
+   "dept": "bridge",
+   "name": "חלון ממוזער או מכוסה: הגשר ממתין ולא נתקע",
+   "status": "חלקי",
+   "size": "M",
+   "evidence": "WORDCRAFT-TRY.md 29.12: החלון לא עונה לפקודות; הגשר ממתין בשקט – עדכון העימוד נעצר עד אז",
+   "test": "tests/inside_check.py"
+  },
+  {
+   "id": "bridge.local-only",
+   "dept": "bridge",
+   "name": "שרת מקומי בלבד, עם מפתח לכל הפעלה",
+   "status": "יש",
+   "evidence": "bridge/main.py; WORDCRAFT-TRY.md 24.12",
+   "test": "tests/pane.cjs"
+  },
+  {
+   "id": "pane.templates",
+   "dept": "pane",
+   "name": "שבע תבניות, עמודים או רציף",
+   "status": "יש",
+   "evidence": "shell.cjs: כל התבניות, ואין אחת שנכשלת; flow",
+   "test": "tests/shell.cjs"
+  },
+  {
+   "id": "pane.design-form",
+   "dept": "pane",
+   "name": "טופס העיצוב ותבניות שמורות בתיקייה המשותפת",
+   "status": "יש",
+   "evidence": "shell.cjs: design form, settings kept",
+   "test": "tests/shell.cjs"
+  },
+  {
+   "id": "pane.print",
+   "dept": "pane",
+   "name": "הדפסה וחוברת",
+   "status": "חלקי",
+   "size": "S",
+   "evidence": "WORDCRAFT-TRY.md 29.12: יש; הדפסה מתוך החלון לא נבדקה",
+   "test": null
+  },
+  {
+   "id": "pane.click-caret",
+   "dept": "pane",
+   "name": "לחיצה בעימוד מעבירה את הסמן לאותה מילה, והמקלדת חוזרת לכתיבה",
+   "status": "חלקי",
+   "size": "S",
+   "evidence": "focus_check.cjs: הלחיצה מדומה; חזרת המקלדת אחרי עכבר אמיתי לא הוכחה",
+   "test": "tests/focus_check.cjs"
+  },
+  {
+   "id": "pane.speed",
+   "dept": "pane",
+   "name": "עימוד תוך כדי כתיבה, גם במסמך של מיליון תווים",
+   "status": "יש",
+   "evidence": "WORDCRAFT-TRY.md 29.12: pane.cjs – דוגמה 0.16 שנ'; מיליון תווים, 299 עמודים: 0.2 שנ'",
+   "test": "tests/pane.cjs"
+  },
+  {
+   "id": "pane.page-from-doc",
+   "dept": "pane",
+   "name": "גודל הדף והשוליים מהמסמך",
+   "status": "יש",
+   "evidence": "reader_check.py: מידות, שוליים, מרווח לכריכה, שוליים במראה, מרחק הכותרות, מספור עמודים (התחלה ואותיות), טורים ומקטעים – מהמסמך, ומגיעים ל־buildMeta של החלונית (pane_node.mjs). כשבוחרים שוליים בטופס, הם גוברים",
+   "test": "tests/reader_check.py"
+  },
+  {
+   "id": "pane.write-in-page",
+   "dept": "pane",
+   "name": "כתיבה בתוך העמוד המעומד (שלב 4ב)",
+   "status": "חסר",
+   "size": "L",
+   "evidence": "SHARED-TEMPLATES-PLAN.md: 4ב אחר כך, רק אם המשתמש ירצה; דורש הודעה יזומה (bridge.change-notice)",
+   "test": null
+  },
+  {
+   "id": "pane.shapes",
+   "dept": "pane",
+   "name": "צורות ותרשימים (היום: \"פריט לא מוצג\")",
+   "status": "יש",
+   "size": "M",
+   "evidence": "29.12 ערב: פקודה חדשה ב־WordCraft, object.png, מציירת צורה, תיבת טקסט, קבוצה, תרשים, דיאגרמה או דיו כתמונה (9 בדיקות במנוע). הגשר מבקש אותה במקום \"פריט לא מוצג\" (object/ בחלונית). נבדק ב־wordcraft-cli; בחלון לא נבדק",
+   "test": "tests/page_edit_check.py"
+  },
+  {
+   "id": "pane.pictures",
+   "dept": "pane",
+   "name": "תמונות בעימוד",
+   "status": "יש",
+   "evidence": "reader_check.py: התמונה עצמה (media), גודל במ״מ וביחס לרוחב הטקסט, חיתוך בכל צד בצד שלו (תוקן 29.12), בתוך השורה, צפה ובתא – והחלונית מבקשת ומציגה אותן (pane_node.mjs). חוץ מ־EMF, WMF ו־TIFF ומתמונות בכותרות: pane.pictures-more",
+   "test": "tests/reader_check.py"
+  },
+  {
+   "id": "pane.pictures-more",
+   "dept": "pane",
+   "name": "תמונות EMF, WMF ו־TIFF, ותמונות בכותרת העליונה והתחתונה",
+   "status": "חלקי",
+   "size": "M",
+   "evidence": "29.12 ערב: תמונות EMF, WMF ו־TIFF בגוף ובהערות מצוירות עכשיו ב־WordCraft (object.png) ומגיעות לחלונית; בדיקה במנוע ל־EMF. תמונות בכותרות עדיין לא (bridge/pages.py מעביר מהכותרות רק טקסט)",
+   "test": null
+  },
+  {
+   "id": "pane.table-cells",
+   "dept": "pane",
+   "name": "עיצוב תאי טבלה (רקע, גבולות, יישור)",
+   "status": "יש",
+   "size": null,
+   "evidence": "29.12: הגשר שולח, ו־src/pane/book.js (שינוי קטן בעותק, רשום ב־office-0.13/README.md) מעביר לחלונית רקע, יישור אנכי, רוחב, שורת כותרת, מיזוג לגובה, גבולות ויישור טבלה. מ־0.13 הרוחב הופך לאלפיות מרוחב השורה, ולכל רוחב יש כלל עיצוב (features/page-edit/pane/columns.js), כך שהעמודות מוצגות ברוחב שלהן. נבדק ב־node בלי דפדפן",
+   "test": "tests/reader_check.py"
+  },
+  {
+   "id": "pane.find-highlight",
+   "dept": "pane",
+   "name": "הדגשת תוצאות החיפוש בדפי הכתיבה",
+   "status": "חסר",
+   "size": "S",
+   "evidence": "WORDCRAFT-TRY.md 29.12, חסר",
+   "test": null
+  },
+  {
+   "id": "pane.engine-0.3.87",
+   "dept": "pane",
+   "name": "מנוע העימוד של רושם v0.3.87 (מרושם אופיס 0.13, במקום v0.3.84)",
+   "status": "לא נבדק",
+   "size": null,
+   "evidence": "29.12: נבנה (build-pane.py), ומה שמגיע ל־Book ול־buildMeta זהה לקודם בשתי הדוגמאות (דף, גוף, הערות; ברציף פחות צמתים כי הביאורים סגורים). שינויים במנוע לפי מה חדש: מדידת פסקאות בטורים, גמרא ושולחן ערוך לא נכשלים כשמשהו משתנה באמצע החישוב, הסרת הגדרה מסגנון מעדכנת מיד. העמודים עצמם צריכים דפדפן: shell.cjs ו־pane.cjs לא הורצו כאן",
+   "test": "tests/shell.cjs"
+  },
+  {
+   "id": "pane.flow-folds",
+   "dept": "pane",
+   "name": "רציף: ביאורים סגורים, נפתחים בלחיצה על הציון, וכפתור \"ביאורים פתוחים\" בסרגל",
+   "status": "לא נבדק",
+   "size": null,
+   "evidence": "29.12: מרושם אופיס 0.13 (features/view-switch/pane/folds.js); הכפתור ב־shell-src/shell.js. nested_check.py: סמן שנכנס להערה ברציף פותח אותה ועובר הלוך ושוב. הכפתור עצמו – shell.cjs, צריך דפדפן",
+   "test": "tests/nested_check.py"
+  },
+  {
+   "id": "pane.col-grid",
+   "dept": "pane",
+   "name": "שורות הטורים זו מול זו (בטופס העיצוב, כשיש כמה טורים)",
+   "status": "לא נבדק",
+   "size": null,
+   "evidence": "29.12: מרושם אופיס 0.13 (form.js, settings.colGrid ← userPrefs.colGrid של המנוע). לא נבדק בדפדפן",
+   "test": null
+  },
+  {
+   "id": "pane.sources-index",
+   "dept": "pane",
+   "name": "מפתח מקורות בסוף העימוד, עם מספרי העמודים",
+   "status": "יש",
+   "size": null,
+   "evidence": "29.12 ערב: Book של החלונית (ב־node, על מה שהגשר שולח) מוסיף בסוף מעבר עמוד, כותרת ושורה לכל ספר לפי הסדר, גם ממקומות שבהערות; מספרי העמודים נכנסים בבנייה השנייה. המספרים עצמם ניתנו בבדיקה במקום העימוד של המנוע, שלא רץ כאן",
+   "test": "tests/features_check.py"
+  },
+  {
+   "id": "pane.page-edit",
+   "dept": "pane",
+   "name": "עריכה בעמוד המעומד: גודל תמונה ועמודות בגרירה, גרירת ציון, כותרת בלחיצה כפולה",
+   "status": "יש",
+   "size": "M",
+   "evidence": "29.12 ערב: הגשר מבצע את מה שהחלונית של 0.13 שולחת. resize-image הופך ל־picture.size באחוזים, resize-columns ל־table.columnWidth לשתי העמודות שליד הקו (רוחב הטבלה נשאר), move-mark ל־references.moveNote, ו־header פותח את עריכת הכותרת או השוליים התחתונים. נבדק ב־wordcraft-cli; בחלון עצמו לא נבדק",
+   "test": "tests/page_edit_check.py"
+  },
+  {
+   "id": "pane.prefs",
+   "dept": "pane",
+   "name": "העדפות החלונית והכלים נשמרות יחד (גופנים אחרונים, הגדרות, חיפוש)",
+   "status": "לא נבדק",
+   "size": null,
+   "evidence": "29.12: src/shared/prefs.js של 0.13; shell-src/shell.js שומר אותן ב־localStorage של המעטפת ושולח לחלונית ב־prefs. shell.cjs: pane prefs kept by the shell – צריך דפדפן",
+   "test": "tests/shell.cjs"
+  },
+  {
+   "id": "tools.find-replace",
+   "dept": "tools",
+   "name": "חיפוש והחלפה",
+   "status": "יש",
+   "evidence": "shell.cjs: panel find; edits_check.py: replace",
+   "test": "tests/edits_check.py"
+  },
+  {
+   "id": "tools.clean",
+   "dept": "tools",
+   "name": "ניקוי הטקסט",
+   "status": "יש",
+   "evidence": "tools_check.py: כל כללי הניקוי (tools.js) רצים ב־node על מה שהגשר שולח, ועוברים ב־Edits וב־wordcraft-cli – הטקסט שיוצא הוא בדיוק מה שהכלי התכוון אליו, בגוף, בתאים, בהערות ובהערה בתוך הערה, כולל פסקאות ריקות ברצף (בגוף ובתא); מסמך מלוכלך, הדוגמה (100 תיקונים) ומסמך העומס. החלון עצמו: shell.cjs",
+   "test": "tests/tools_check.py"
+  },
+  {
+   "id": "tools.brackets-notes",
+   "dept": "tools",
+   "name": "סוגריים להערה ובחזרה, עם עיצוב",
+   "status": "יש",
+   "evidence": "edits_check.py: text to a note, its system and bold, a note to text",
+   "test": "tests/edits_check.py"
+  },
+  {
+   "id": "tools.polish",
+   "dept": "tools",
+   "name": "ליטוש פסקה",
+   "status": "יש",
+   "evidence": "edits_check.py: polish; shell.cjs: polish sent",
+   "test": "tests/edits_check.py"
+  },
+  {
+   "id": "tools.index",
+   "dept": "tools",
+   "name": "ערכים למפתח העניינים",
+   "status": "יש",
+   "evidence": "edits_check.py: index entries",
+   "test": "tests/edits_check.py"
+  },
+  {
+   "id": "tools.notes-list",
+   "dept": "tools",
+   "name": "רשימת הערות",
+   "status": "חלקי",
+   "size": "S",
+   "evidence": "shell.cjs: החלונית נפתחת ויש בה טקסט; התוכן לא נבדק",
+   "test": "tests/shell.cjs"
+  },
+  {
+   "id": "tools.small",
+   "dept": "tools",
+   "name": "מילים ראשונות, תווים מיוחדים, תאריך עברי",
+   "status": "חלקי",
+   "size": "S",
+   "evidence": "tools_check.py: מילים ראשונות – שתי מילים מודגשות בכל פסקה שבגוף, עד WordCraft, והטקסט לא השתנה (3 מסמכים); shell.cjs: החלונות נפתחים, התאריך נשלח בעברית; תווים מיוחדים – לא נבדקו לפי תוצאה",
+   "test": "tests/tools_check.py"
+  },
+  {
+   "id": "tools.print-check",
+   "dept": "tools",
+   "name": "בדיקה לפני הדפסה: שמות קדושים במלואם, גרש וגרשיים בשתי צורות",
+   "status": "חלקי",
+   "size": "S",
+   "evidence": "tools_check.py: התיקון של גרש וגרשיים בשתי צורות (checks.js) מגיע ל־WordCraft ולא נוגע בשום דבר אחר. שמות קדושים לא נבדקו – אין במסמכי הבדיקה שמות כאלה בכתיב מלא, בכוונה; shell.cjs פותח את החלונית בלבד",
+   "test": "tests/tools_check.py"
+  },
+  {
+   "id": "tools.inner-note-create",
+   "dept": "tools",
+   "name": "יצירת הערה בתוך הערה מהלשונית",
+   "status": "יש",
+   "size": null,
+   "evidence": "roshem.patch (29.12): references.innerNote וכפתור \"הערה בתוך הערה\" בלשונית רושם; הגשר קורא את התוצאה כהערה פנימית של המערכת. לא נוסה ביד בחלון",
+   "test": "tests/inner_note_check.py"
+  },
+  {
+   "id": "tools.move-mark",
+   "dept": "tools",
+   "name": "הזזת ציון של הערה למקום אחר",
+   "status": "יש",
+   "size": null,
+   "evidence": "roshem.patch (29.12): references.moveNote ו\"לקיחת הציון\" / \"הצבת הציון כאן\" בלשונית רושם; ההערה שומרת טקסט ומערכת, ביטול אחד. לא נוסה ביד בחלון",
+   "test": "tests/inner_note_check.py"
+  },
+  {
+   "id": "tools.sources",
+   "dept": "tools",
+   "name": "מראי מקומות: הפסוקים, הדפים והסימנים שכתובים בחיבור, לפי סדר הספרים, ומעבר לכל אחד",
+   "status": "חלקי",
+   "size": "M",
+   "evidence": "מרושם אופיס 0.13 (shared/sources.js, ובחלונית \"נתוני החיבור\" של stats). features_check.py: פסוקים, דפים וסימנים לפי סדר הספרים, גם מההערות; מקום שכתוב פעמיים – פעם אחת עם שני המופעים; כל מעבר מסמן ב־WordCraft בדיוק את המקור; החלונית (על דף מדומה) – כפתור לכל מקום, ולחיצה שולחת אותו. חסר: מפתח המקורות בסוף העימוד עם מספרי העמודים – צריך את החלונית של 0.13 (sourceindex). לא נפתח בדפדפן",
+   "test": "tests/features_check.py"
+  },
+  {
+   "id": "tools.stats",
+   "dept": "tools",
+   "name": "נתוני החיבור: מילים, אותיות והערות, לפי מערכת ולפי פרק",
+   "status": "יש",
+   "size": null,
+   "evidence": "מרושם אופיס 0.13 (features/stats). features_check.py: מילים ואותיות של הטקסט ושל כל מערכת והערות לכל מערכת – כמו בספירה עצמאית; פרקים לפי כותרות, ההערות של כל פרק, והפרקים יחד הם כל הטקסט; החלונית (על דף מדומה) – שורה לכל מערכת ולכל פרק. לא נפתח בדפדפן",
+   "test": "tests/features_check.py"
+  },
+  {
+   "id": "tools.typed-notes",
+   "dept": "tools",
+   "name": "הערות שהוקלדו ביד: סימנים כמו (א) בטקסט ורשימה בהמשך הופכים להערות אמיתיות במקומן",
+   "status": "יש",
+   "size": null,
+   "evidence": "מרושם אופיס 0.13 (features/typed-notes). features_check.py: (א) בטקסט ורשימה אחריו, וגם ספרות עיליות – כל סימן הופך להערה במקומו, במערכת שנבחרה, דרך Edits ו־wordcraft-cli; הרשימה יורדת, וכל שאר הטקסט אות באות; החלון (על דף מדומה) שולח את אותו שינוי. לא נפתח בדפדפן",
+   "test": "tests/features_check.py"
+  },
+  {
+   "id": "tools.split-notes",
+   "dept": "tools",
+   "name": "הפרדת ההערות של מסמך Word רגיל למערכות, לפי ציון, צבע, גופן או תחילת ההערה",
+   "status": "יש",
+   "size": null,
+   "evidence": "מרושם אופיס 0.13 (features/split-notes, החלק של החלון; הפעולה במסמך נכתבה מחדש בגשר: Edits.split). features_check.py: הערות בצבע אחר במסמך Word רגיל עוברות למערכת חדשה (\"רושם – ...\" בצבע שלה) או לקיימת, השאר נשארות, ושום אות לא השתנתה; החלון מציע ושולח את אותה חלוקה. הציון לא נצבע בצבע המערכת (כמו בהערה של מערכת מ־WordCraft עצמו). לא נפתח בדפדפן",
+   "test": "tests/features_check.py"
+  },
+  {
+   "id": "tools.help",
+   "dept": "tools",
+   "name": "מדריך בסרגל הצד, עם חיפוש (F1)",
+   "status": "יש",
+   "size": null,
+   "evidence": "מרושם אופיס 0.13 (features/help: החלונית והחיפוש); הנושאים נכתבו מחדש לכפתורים של רושם בתוך WordCraft. features_check.py: חיפוש מוצא נושאים, אותו דבר עם ניקוד, שתי מילים – רק נושאים שיש בהם את שתיהן; כל שם של כפתור שבמרכאות קיים בסרגל הצד או בממשק העברי של WordCraft, וכל מקש שמוזכר קיים; החלונית (על דף מדומה) מציגה הכול, ואחרי חיפוש רק מה שנמצא. לא נפתח בדפדפן",
+   "test": "tests/features_check.py"
+  },
+  {
+   "id": "tools.notes-desk",
+   "dept": "tools",
+   "name": "שולחן ההערות: כל ההערות ברצף עם המילים שהן עליהן, עריכה במקום, שינוי מקום, והעברה של כמה למערכת אחרת",
+   "status": "יש",
+   "size": null,
+   "evidence": "מרושם אופיס 0.13 (features/notes-desk, החלון; השינויים עוברים בגשר: Edits.change, Edits.move_note דרך references.moveNote, Edits.split). features_check.py: שורה לכל הערה במספר שלה במערכת, עם הפרק והמילים שלפני הציון ואחריו; עריכה במקום משנה רק את ההערה; הציון עובר אל אחרי המילה שנבחרה וההערה שומרת טקסט ומערכת; כמה הערות עוברות יחד למערכת אחרת; החלון (על דף מדומה) – כתיבה בשדה ולחיצה על מילה שולחות את אותם שינויים. לא נפתח בדפדפן; גלילה ומקשים (Ctrl+חץ) לא נבדקו",
+   "test": "tests/features_check.py"
+  },
+  {
+   "id": "method.check",
+   "dept": "method",
+   "name": "פקודת בדיקה אחת: python3 tools/check.py",
+   "status": "יש",
+   "evidence": "tools/check.py (29.12); ok / FAIL / SKIP עם סיבה",
+   "test": "tools/check.py"
+  },
+  {
+   "id": "method.catalog",
+   "dept": "method",
+   "name": "קטלוג תכונות וטבלת כיסוי",
+   "status": "יש",
+   "evidence": "docs/catalog.json ← tools/catalog.py ← docs/catalog.md",
+   "test": "tools/catalog.py"
+  },
+  {
+   "id": "method.stress",
+   "dept": "method",
+   "name": "מסמך עומס: מילים ארוכות, מיושר, עם הערות",
+   "status": "יש",
+   "evidence": "samples/מילים-ארוכות.docx מ־tests/stress_make.py",
+   "test": "tests/stress_check.py"
+  },
+  {
+   "id": "method.gui-tests",
+   "dept": "method",
+   "name": "בדיקות החלון (Windows) רצות אוטומטית",
+   "status": "חסר",
+   "size": "M",
+   "evidence": "inside_check, windows_check, hebrew_ui, embed_try, channel, notecost, focus_check, pane.cjs – רק ידנית ב־Windows",
+   "test": null
+  },
+  {
+   "id": "method.chrome-tests",
+   "dept": "method",
+   "name": "בדיקות Chrome בלי חלון (shell.cjs) על כל מחשב",
+   "status": "חלקי",
+   "size": "S",
+   "evidence": "צריך CHROME ו־puppeteer-core; כאן לא הותקנו",
+   "test": "tests/shell.cjs"
+  },
+  {
+   "id": "method.real-use",
+   "dept": "method",
+   "name": "הקלדה ועכבר ביד, הדפסה מהחלון, מסמכים אמיתיים",
+   "status": "לא נבדק",
+   "evidence": "WORDCRAFT-TRY.md 29.12: לא נבדק",
+   "test": null
+  },
+  {
+   "id": "method.page-compare",
+   "dept": "method",
+   "name": "השוואת עמודים מ־PDF (ציון <n> מול הערה #n)",
+   "status": "חלקי",
+   "size": "S",
+   "evidence": "compare_pages.py: ציון בסוף שורה לפני הערה בשורה הבאה נקרא כהערה (n\\s*# בולע שורה חדשה); stress_check.py עוקף",
+   "test": null
+  },
+  {
+   "id": "method.license",
+   "dept": "method",
+   "name": "החלטת רישיון לחלק של רושם אופיס לפני הפצה",
+   "status": "חסר",
+   "size": "S",
+   "evidence": "WORDCRAFT-TRY.md 29.12: לפני הפצה; office-0.13/README.md ו־NOTICE.md: הקבצים של YYA_STAR ברישיון AGPL-3.0, כמו ברושם אופיס",
+   "test": null
+  },
+  {
+   "id": "layout.note-ref-glued",
+   "dept": "layout",
+   "name": "ציון הערה לא נפרד מהמילה או מהסימן שהוא צמוד אליהם בסוף שורה",
+   "status": "יש",
+   "size": null,
+   "evidence": "roshem.patch (29.12): הציון נספר כספרה בחיפוש מקומות שבירה; 300 הערות בשני טורים: מ־1 שגויה ל־0",
+   "test": "rust:a_reference_inside_a_word_wraps_with_it"
+  },
+  {
+   "id": "layout.footnote-columns",
+   "dept": "layout",
+   "name": "הערות שוליים בכמה טורים (ספר קלאסי בשני טורים), מימין לשמאל",
+   "status": "יש",
+   "size": null,
+   "evidence": "roshem.patch (29.12): footnoteColumns מעומד בטורים מאוזנים, הראשון מימין בעברית; פקודה references.footnoteColumns ובחירה בחלון \"הערות שוליים וסיום\". ברירת המחדל (בלי הגדרה) – רוחב מלא, כמו קודם",
+   "test": "rust:footnotes_in_two_right_to_left_columns_under_one_text_column"
+  },
+  {
+   "id": "layout.rtl-separator",
+   "dept": "layout",
+   "name": "קו ההפרדה של ההערות מתחיל מימין בטקסט עברי",
+   "status": "יש",
+   "size": null,
+   "evidence": "roshem.patch (29.12): גם קו ההפרדה שבקובץ עצמו. נבדק בציור הדוגמה",
+   "test": "rust:right_to_left_footnote_separator_starts_at_the_right_edge"
+  },
+  {
+   "id": "files.manual-save-safe",
+   "dept": "files",
+   "name": "שמירה ידנית (וגם מהחלונית) שואלת לפני שהיא כותבת מעל קובץ שתוכנה אחרת שינתה",
+   "status": "יש",
+   "size": null,
+   "evidence": "roshem.patch (29.12): Ctrl+S, \"שמור\" בשאלה שבסגירה וביציאה, ושמירה מהחלונית (ui.save) – שואלים לפני שכותבים מעל קובץ ששונה: החלפה, שמירה בשם או ביטול (ביטול גם עוצר את הסגירה). file.close {save:true} מאוטומציה מסרב. לא נוסה ביד בחלון",
+   "test": "tests/save_check.py"
+  }
+ ]
+}

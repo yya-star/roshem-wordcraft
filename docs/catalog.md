@@ -1,0 +1,151 @@
+# קטלוג התכונות: רושם בתוך WordCraft
+
+נוצר מ־`docs/catalog.json` בעזרת `python3 tools/catalog.py` – לא לערוך ביד. עודכן: 2026-12-29.
+
+**57 מתוך 83 תכונות קיימות ונבדקו (68.7%); 54 מהן שמורות בבדיקה.**
+
+| מחלקה | יש | חלקי | חסר | לא נבדק | סה״כ | עם בדיקה |
+|---|---|---|---|---|---|---|
+| עימוד WordCraft | 13 | 0 | 0 | 0 | 13 | 11 |
+| קבצים ושמירה | 7 | 0 | 1 | 2 | 10 | 7 |
+| עברית וממשק | 6 | 3 | 0 | 0 | 9 | 8 |
+| הגשר | 7 | 2 | 0 | 0 | 9 | 9 |
+| חלונית העימוד | 9 | 3 | 2 | 4 | 18 | 13 |
+| כלים | 12 | 4 | 0 | 0 | 16 | 16 |
+| בדיקות ושיטה | 3 | 2 | 2 | 1 | 8 | 4 |
+
+מצב: **יש** – עובד ויש עדות; **חלקי** – עובד בחלקו; **חסר** – אין; **לא נבדק** – קיים בקוד, אין עדות שעובד.
+גודל לפער: S – שעות, M – יום–יומיים, L – שבוע ויותר. `rust:` – בדיקה ב־`wordcraft/roshem.patch`.
+
+## עימוד WordCraft
+
+איפה: WordCraft, Rust: crates/layout, crates/doc, crates/engine (wordcraft/roshem.patch)
+
+| מזהה | תכונה | מצב | גודל | עדות | בדיקה |
+|---|---|---|---|---|---|
+| `layout.notes-one-column` | הערה מתחילה בעמוד של הציון שלה (טור אחד) | יש |  | WORDCRAFT-TRY.md, 300 הערות: 281 הציונים שזוהו באותו עמוד כמו ב־Word; מסמך העומס: 14 מ־14 | `tests/stress_check.py` |
+| `layout.notes-two-columns` | הערות בטקסט של שני טורים באותו עמוד של הציון | יש |  | roshem.patch (29.12): מקום להערות נשמר בכל הטורים, והעמוד מעומד שוב כשצריך. cols.docx: מ־98 הערות בעמוד אחר ל־0; 300 הערות בשני טורים: 0. ב־0.22.0 הרשמי עדיין 4 מ־14 במסמך העומס. גם tests/stress_check.py --cols 2 | `rust:footnotes_in_two_right_to_left_columns_start_on_their_reference_s_page` |
+| `layout.notes-many-columns` | בעמוד של כמה טורים, אזור ההערות בתוך השוליים ולא עולה על הטקסט | יש |  | roshem.patch (29.12): במסמך העומס בשישה טורים אין מילה מחוץ לשוליים וכל הערה בעמוד של הציון | `tests/stress_check.py --cols 6` |
+| `layout.long-notes` | הערה ארוכה שממשיכה לעמוד הבא | יש |  | WORDCRAFT-TRY.md: הערות ארוכות, 18 עמודים, כל 281 הציונים באותו עמוד כמו ב־Word; מסמך העומס: הערה 14 ממשיכה לעמוד 9 | `tests/stress_check.py` |
+| `layout.long-words` | מילים ארוכות מהשורה, מיושר לשני הצדדים, מימין לשמאל | יש |  | מסמך העומס: כל אות מודפסת ואף מילה לא יוצאת מהשוליים (29.12) | `tests/stress_check.py` |
+| `layout.bidi` | עברית ולועזית באותה שורה: מקף, סוגריים, מספרים, ניקוד | יש |  | WORDCRAFT-TRY.md: 20 מ־20 כמו ב־Chrome, 19 מ־20 כמו ב־Word | `rust:visual_shaping_draws_hebrew_right_to_left` |
+| `layout.page-count` | מספר העמודים כמו ב־Word | יש |  | WORDCRAFT-TRY.md, 27.12: זהה ב־8 מ־8 מסמכים; 948 מ־1,052 שורות זהות ובאותו עמוד | – |
+| `layout.hebrew-numbering` | מספור באותיות עבריות ברשימות, בהערות ובמספרי עמודים | יש |  | WORDCRAFT-TRY.md, תוקן בקוד (hebrew1, hebrew2); בדיקות Rust של doc עברו (26.12) | `rust:hebrew_numbers_read_as_in_word` |
+| `layout.rtl-table` | טבלה מימין לשמאל | יש |  | WORDCRAFT-TRY.md, ליקויים: "תקין" מול Word | – |
+| `layout.note-speed` | הוספת הערה במסמך גדול בלי קיפאון | יש |  | roshem.patch (29.12, סבב 5): בספר של מיליון תווים ו־3,810 הערות, הוספת הערה בהתחלה: עימוד מ־1.5–2.1 שניות ל־0.2–0.24; באמצע מ־0.75–0.9 ל־0.14–0.21; העמודים זהים לעימוד מאפס. נשאר: מספור באותיות (hebrew1) עדיין כ־0.9 שנייה בהתחלה, וציור העמודים מוסיף כ־0.13 | `rust:a_new_note_draws_new_numbers_into_the_layouts_after_it` |
+| `layout.note-ref-glued` | ציון הערה לא נפרד מהמילה או מהסימן שהוא צמוד אליהם בסוף שורה | יש |  | roshem.patch (29.12): הציון נספר כספרה בחיפוש מקומות שבירה; 300 הערות בשני טורים: מ־1 שגויה ל־0 | `rust:a_reference_inside_a_word_wraps_with_it` |
+| `layout.footnote-columns` | הערות שוליים בכמה טורים (ספר קלאסי בשני טורים), מימין לשמאל | יש |  | roshem.patch (29.12): footnoteColumns מעומד בטורים מאוזנים, הראשון מימין בעברית; פקודה references.footnoteColumns ובחירה בחלון "הערות שוליים וסיום". ברירת המחדל (בלי הגדרה) – רוחב מלא, כמו קודם | `rust:footnotes_in_two_right_to_left_columns_under_one_text_column` |
+| `layout.rtl-separator` | קו ההפרדה של ההערות מתחיל מימין בטקסט עברי | יש |  | roshem.patch (29.12): גם קו ההפרדה שבקובץ עצמו. נבדק בציור הדוגמה | `rust:right_to_left_footnote_separator_starts_at_the_right_edge` |
+
+## קבצים ושמירה
+
+איפה: WordCraft: crates/docx, file.save; bridge/edits.py
+
+| מזהה | תכונה | מצב | גודל | עדות | בדיקה |
+|---|---|---|---|---|---|
+| `files.docx-roundtrip` | פתיחה ושמירה של docx בלי לאבד סגנונות, כיוון והערות | יש |  | WORDCRAFT-TRY.md: 864 מ־864 שורות זהות; 27.12: 8 מ־8 מסמכים נפתחים, שום טקסט או מבנה לא אבד | `tests/stress_check.py` |
+| `files.json-copy` | עותק JSON של כל המסמך, עם סגנונות ההערות, בלי לגעת בקובץ | יש |  | WORDCRAFT-TRY.md: file.save עם copy; 0.2 שנ' למסמך שלם | `tests/edits_check.py` |
+| `files.polish-kept` | ליטוש (סימנייה _roshem_) נשמר אחרי שמירה | יש |  | edits_check.py: polish after a save | `tests/edits_check.py` |
+| `files.index-kept` | ערכי מפתח (XE) נשמרים ונמחקים בלי לפגוע בטקסט | יש |  | edits_check.py: index entries, and without them | `tests/edits_check.py` |
+| `files.settings-in-doc` | הגדרות העימוד בתוך המסמך (urn:roshem:layout) | יש |  | WORDCRAFT-TRY.md 29.12: roshem.rs settings; pane.cjs בודק את החלק ב־customXml | `tests/pane.cjs` |
+| `files.autosave-overwrite` | שמירה אוטומטית שלא דורסת שינוי של תוכנה אחרת | יש |  | כבר ב־0.22.0: השמירה האוטומטית בודקת גודל ותאריך ולא כותבת מעל קובץ ששונה. roshem.patch (29.12): הודעה משלה בעברית, 20 שניות | `rust:autosave_says_in_its_own_message_that_it_left_a_changed_file` |
+| `files.backup` | עותק גיבוי לפני הפתיחה (backups) | לא נבדק |  | WORDCRAFT-TRY.md: start.cmd שומר עותק; אין בדיקה שבודקת את העותק | – |
+| `files.versions` | גרסאות קודמות של המסמך | חסר | M | WORDCRAFT-TRY.md 29.12, חסר | – |
+| `files.rtf-odt` | קריאת RTF ו־OpenDocument | לא נבדק |  | WORDCRAFT-TRY.md 27.12: מועמד, לא נבדק | – |
+| `files.manual-save-safe` | שמירה ידנית (וגם מהחלונית) שואלת לפני שהיא כותבת מעל קובץ שתוכנה אחרת שינתה | יש |  | roshem.patch (29.12): Ctrl+S, "שמור" בשאלה שבסגירה וביציאה, ושמירה מהחלונית (ui.save) – שואלים לפני שכותבים מעל קובץ ששונה: החלפה, שמירה בשם או ביטול (ביטול גם עוצר את הסגירה). file.close {save:true} מאוטומציה מסרב. לא נוסה ביד בחלון | `tests/save_check.py` |
+
+## עברית וממשק
+
+איפה: WordCraft: crates/ui-egui, wordcraft/he-*.txt, crates/engine (מרכאות, כיוון, מספור)
+
+| מזהה | תכונה | מצב | גודל | עדות | בדיקה |
+|---|---|---|---|---|---|
+| `hebrew.ui` | ממשק בעברית, מימין לשמאל: לשוניות, קובץ, חלונות גופן, פסקה וחיפוש | חלקי | S | WORDCRAFT-TRY.md: נבדק בצילומים (hebrew_ui.py); לא עברנו על כל החלונות. tools/he_coverage.py (29.12, סבב 3, מקוד המקור): 2,229 מתוך 2,230 מחרוזות שעוברות ישירות בתרגום יש להן עברית (לפני: 1,910, 85.7%), ועוד 731 מתוך 833 כיתובים שעוברים בתרגום דרך משתנה (לפני: 701); לא נבדק בחלון אחרי בנייה | `rust:hebrew_locales_and_saved_preference_work_without_changing_the_document` |
+| `hebrew.ui-leftovers` | בלי שאריות באנגלית ובלי מילים חתוכות בממשק | חלקי | S | 29.12 סבב 3: "Document background", לשונית רושם, אפשרויות, הדפסה וחלונות – תורגמו ב־he-app.txt (346 שורות חדשות); נשאר באנגלית: הודעות טכניות מהמנוע, שמות בלוקים של יוניקוד, ומילים של המסגרת (craft-libs) – he_coverage.py --framework: 23.5%. "אוטומטי" חתוך: הסיבה נמצאה (שדה המספר בגודל הממשק לא בגודל התוכן, options.rs), לא תוקן; לא נבדק בחלון | `tests/he_lint_check.py` |
+| `hebrew.straight-quotes` | מרכאות ישרות בטקסט עברי (רש"י, 1/2) | יש |  | WORDCRAFT-TRY.md, תוקן; בדיקות Rust של engine עברו | `rust:hebrew_text_keeps_straight_quotes_and_fractions` |
+| `hebrew.note-direction` | הערה חדשה בכיוון של הפסקה שלה | יש |  | WORDCRAFT-TRY.md, תוקן | `rust:a_new_note_takes_the_direction_of_its_text` |
+| `hebrew.direction-key` | קיצור לכיוון פסקה: Ctrl עם Shift ימני או שמאלי | חלקי | S | WORDCRAFT-TRY.md: בדיקת Rust עברה; לא נוסה בחלון | `rust:ctrl_and_a_shift_ask_for_a_direction_only_alone` |
+| `hebrew.letter-list` | "א. " ו"א) " פותחים רשימה | יש |  | WORDCRAFT-TRY.md, תוקן | `rust:a_typed_hebrew_letter_starts_a_list` |
+| `hebrew.dictionary` | בדיקת איות בעברית | יש |  | תוסף נפרד addons/hebrew-spelling (מילון Hspell, AGPL): מותקן לתיקיית המילונים של WordCraft. roshem.patch: עברית במסמך Word (w:lang="en-US" w:bidi="he-IL") נבדקת בשפת הכתב המורכב, וראשי תיבות (רש"י, חז״ל, צה”ל) נבדקים כמילה אחת. חסר: במסמך חדש צריך לבחור עברית כברירת מחדל פעם אחת; לא נבדק בחלון ב־Windows. סבב 5: מסמך חדש בממשק עברי מקבל עברית כשפת הגהה, ושורת המצב ו"סקירה › שפה" לפי סוג הטקסט | `addons/hebrew-spelling/test_install.py` |
+| `hebrew.roshem-tab` | לשונית "רושם" והחלונית בתוך חלון אחד | יש |  | WORDCRAFT-TRY.md 29.12: inside_check.py – גודל, תפריטים, מזעור, סגירה וזכירה (Windows) | `tests/inside_check.py` |
+| `hebrew.no-discord-update` | בלי Discord ובלי עדכון עצמי בממשק | יש |  | WORDCRAFT-TRY.md: הוסרו (נשארו פקודה פנימית וקישור באודות של Nightly) | – |
+
+## הגשר
+
+איפה: bridge/*.py
+
+| מזהה | תכונה | מצב | גודל | עדות | בדיקה |
+|---|---|---|---|---|---|
+| `bridge.read` | המסמך של WordCraft ← הנתונים של החלונית, בלי לאבד אות או הערה | יש |  | stress_check.py: הגוף וכל 14 ההערות זהים, לפי הסדר; edits_check.py על 3 מסמכים | `tests/stress_check.py` |
+| `bridge.only-changed` | רק מה שהשתנה נשלח; הקלדה בפסקה אחת שולחת רק אותה | יש |  | WORDCRAFT-TRY.md: pane.cjs – אות בעימוד אחרי 0.16 שנ' (חציון) | `tests/pane.cjs` |
+| `bridge.change-notice` | הודעה יזומה מ־WordCraft על שינוי, במקום שאלה כל 0.12 שנייה | חלקי | S | roshem.patch (29.12): document.revision ו־document.waitChange בערוץ השליטה; הגשר מחכה להודעה במקום לשאול, ונופל לשאלה כל 0.12 שנייה מול 0.22.0 הרשמי. בערוץ מדומה: 0 שאלות בשקט במקום 37, שינוי נקלט אחרי 0–1 אלפיות. לא נבדק בחלון אמיתי. גם rust:wait_change_answers_in_the_frame_that_typed | `tests/notify_check.py` |
+| `bridge.caret` | מקום הסמן הלוך ושוב: בתים של UTF-8 ↔ תווים בעימוד, בגוף ובהערה | יש |  | WORDCRAFT-TRY.md 28.12: אומת הלוך ושוב; shell.cjs: click; nested_check.py: כל מקום בגוף, בתאים, בטבלה שבתוך תא, בהערות ובהערה בתוך הערה – הגשר ובחזרה, והחלונית (Book) ובחזרה | `tests/nested_check.py` |
+| `bridge.edits` | שינויים מהחלונית: החלפה במכה, עיצוב, מחיקה, ליטוש, מפתח | יש |  | edits_check.py: 4,864 החלפות בדוגמה, 532 במסמך העומס; nested_check.py: בתאים, בטבלה שבתוך תא ובהערה בתוך הערה; tools_check.py: הכלים עצמם עד WordCraft | `tests/edits_check.py` |
+| `bridge.inner-notes-read` | קריאת הערה בתוך הערה (סגנון "רושם בתוך הערה – ") | יש |  | nested_check.py: הערות בתוך הערות של שתי מערכות, גם בתחילת הערה, בהערה של שתי פסקאות ובהערה שבתא – הקורא מסמן כל קטע במערכת שלו, ובחלונית (Book) כל אחד הוא הערה של המערכת שלו בתוך ההערה החיצונית; הסמן הלוך ושוב בכל מקום, בגשר ובחלונית, גם בתצוגה הרציפה; החלפה והדגשה בתוכה והיא נשארת פנימית; נשמרת אחרי שמירה | `tests/nested_check.py` |
+| `bridge.table-paras` | פסקאות בתוך טבלה, עם מזהה לכל אחת | יש |  | nested_check.py: מזהה לכל פסקה בתא, גם בטבלה שבתוך תא, והחלונית מכירה אותו; הסמן הלוך ושוב בכל מקום, בגשר (spot/place) ובחלונית (Book.toNode/toEditor), בעמודים ובתצוגה הרציפה; הקלדה בתא (Reader.one) שולחת רק את הטבלה, כמו קריאה מלאה; המזהים נשארים אחרי שינוי; החלפה, הדגשה, מחיקה בין שתי פסקאות של תא, הערה מסוגריים בתא, ושינויים רבים יחד בגוף, בתאים ובהערות. תוקן 29.12: הפסקה של הסמן בתא, ושל הציון של הערה שבתא, היא הפסקה שבתא (Reader.id_at). עיצוב התאים – pane.table-cells | `tests/nested_check.py` |
+| `bridge.covered-window` | חלון ממוזער או מכוסה: הגשר ממתין ולא נתקע | חלקי | M | WORDCRAFT-TRY.md 29.12: החלון לא עונה לפקודות; הגשר ממתין בשקט – עדכון העימוד נעצר עד אז | `tests/inside_check.py` |
+| `bridge.local-only` | שרת מקומי בלבד, עם מפתח לכל הפעלה | יש |  | bridge/main.py; WORDCRAFT-TRY.md 24.12 | `tests/pane.cjs` |
+
+## חלונית העימוד
+
+איפה: office-0.13/src/pane, office-0.13/src/features/*/pane (עותק מרושם אופיס 0.13), shell-src/, build-pane.py
+
+| מזהה | תכונה | מצב | גודל | עדות | בדיקה |
+|---|---|---|---|---|---|
+| `pane.templates` | שבע תבניות, עמודים או רציף | יש |  | shell.cjs: כל התבניות, ואין אחת שנכשלת; flow | `tests/shell.cjs` |
+| `pane.design-form` | טופס העיצוב ותבניות שמורות בתיקייה המשותפת | יש |  | shell.cjs: design form, settings kept | `tests/shell.cjs` |
+| `pane.print` | הדפסה וחוברת | חלקי | S | WORDCRAFT-TRY.md 29.12: יש; הדפסה מתוך החלון לא נבדקה | – |
+| `pane.click-caret` | לחיצה בעימוד מעבירה את הסמן לאותה מילה, והמקלדת חוזרת לכתיבה | חלקי | S | focus_check.cjs: הלחיצה מדומה; חזרת המקלדת אחרי עכבר אמיתי לא הוכחה | `tests/focus_check.cjs` |
+| `pane.speed` | עימוד תוך כדי כתיבה, גם במסמך של מיליון תווים | יש |  | WORDCRAFT-TRY.md 29.12: pane.cjs – דוגמה 0.16 שנ'; מיליון תווים, 299 עמודים: 0.2 שנ' | `tests/pane.cjs` |
+| `pane.page-from-doc` | גודל הדף והשוליים מהמסמך | יש |  | reader_check.py: מידות, שוליים, מרווח לכריכה, שוליים במראה, מרחק הכותרות, מספור עמודים (התחלה ואותיות), טורים ומקטעים – מהמסמך, ומגיעים ל־buildMeta של החלונית (pane_node.mjs). כשבוחרים שוליים בטופס, הם גוברים | `tests/reader_check.py` |
+| `pane.write-in-page` | כתיבה בתוך העמוד המעומד (שלב 4ב) | חסר | L | SHARED-TEMPLATES-PLAN.md: 4ב אחר כך, רק אם המשתמש ירצה; דורש הודעה יזומה (bridge.change-notice) | – |
+| `pane.shapes` | צורות ותרשימים (היום: "פריט לא מוצג") | יש | M | 29.12 ערב: פקודה חדשה ב־WordCraft, object.png, מציירת צורה, תיבת טקסט, קבוצה, תרשים, דיאגרמה או דיו כתמונה (9 בדיקות במנוע). הגשר מבקש אותה במקום "פריט לא מוצג" (object/ בחלונית). נבדק ב־wordcraft-cli; בחלון לא נבדק | `tests/page_edit_check.py` |
+| `pane.pictures` | תמונות בעימוד | יש |  | reader_check.py: התמונה עצמה (media), גודל במ״מ וביחס לרוחב הטקסט, חיתוך בכל צד בצד שלו (תוקן 29.12), בתוך השורה, צפה ובתא – והחלונית מבקשת ומציגה אותן (pane_node.mjs). חוץ מ־EMF, WMF ו־TIFF ומתמונות בכותרות: pane.pictures-more | `tests/reader_check.py` |
+| `pane.pictures-more` | תמונות EMF, WMF ו־TIFF, ותמונות בכותרת העליונה והתחתונה | חלקי | M | 29.12 ערב: תמונות EMF, WMF ו־TIFF בגוף ובהערות מצוירות עכשיו ב־WordCraft (object.png) ומגיעות לחלונית; בדיקה במנוע ל־EMF. תמונות בכותרות עדיין לא (bridge/pages.py מעביר מהכותרות רק טקסט) | – |
+| `pane.table-cells` | עיצוב תאי טבלה (רקע, גבולות, יישור) | יש |  | 29.12: הגשר שולח, ו־src/pane/book.js (שינוי קטן בעותק, רשום ב־office-0.13/README.md) מעביר לחלונית רקע, יישור אנכי, רוחב, שורת כותרת, מיזוג לגובה, גבולות ויישור טבלה. מ־0.13 הרוחב הופך לאלפיות מרוחב השורה, ולכל רוחב יש כלל עיצוב (features/page-edit/pane/columns.js), כך שהעמודות מוצגות ברוחב שלהן. נבדק ב־node בלי דפדפן | `tests/reader_check.py` |
+| `pane.find-highlight` | הדגשת תוצאות החיפוש בדפי הכתיבה | חסר | S | WORDCRAFT-TRY.md 29.12, חסר | – |
+| `pane.engine-0.3.87` | מנוע העימוד של רושם v0.3.87 (מרושם אופיס 0.13, במקום v0.3.84) | לא נבדק |  | 29.12: נבנה (build-pane.py), ומה שמגיע ל־Book ול־buildMeta זהה לקודם בשתי הדוגמאות (דף, גוף, הערות; ברציף פחות צמתים כי הביאורים סגורים). שינויים במנוע לפי מה חדש: מדידת פסקאות בטורים, גמרא ושולחן ערוך לא נכשלים כשמשהו משתנה באמצע החישוב, הסרת הגדרה מסגנון מעדכנת מיד. העמודים עצמם צריכים דפדפן: shell.cjs ו־pane.cjs לא הורצו כאן | `tests/shell.cjs` |
+| `pane.flow-folds` | רציף: ביאורים סגורים, נפתחים בלחיצה על הציון, וכפתור "ביאורים פתוחים" בסרגל | לא נבדק |  | 29.12: מרושם אופיס 0.13 (features/view-switch/pane/folds.js); הכפתור ב־shell-src/shell.js. nested_check.py: סמן שנכנס להערה ברציף פותח אותה ועובר הלוך ושוב. הכפתור עצמו – shell.cjs, צריך דפדפן | `tests/nested_check.py` |
+| `pane.col-grid` | שורות הטורים זו מול זו (בטופס העיצוב, כשיש כמה טורים) | לא נבדק |  | 29.12: מרושם אופיס 0.13 (form.js, settings.colGrid ← userPrefs.colGrid של המנוע). לא נבדק בדפדפן | – |
+| `pane.sources-index` | מפתח מקורות בסוף העימוד, עם מספרי העמודים | יש |  | 29.12 ערב: Book של החלונית (ב־node, על מה שהגשר שולח) מוסיף בסוף מעבר עמוד, כותרת ושורה לכל ספר לפי הסדר, גם ממקומות שבהערות; מספרי העמודים נכנסים בבנייה השנייה. המספרים עצמם ניתנו בבדיקה במקום העימוד של המנוע, שלא רץ כאן | `tests/features_check.py` |
+| `pane.page-edit` | עריכה בעמוד המעומד: גודל תמונה ועמודות בגרירה, גרירת ציון, כותרת בלחיצה כפולה | יש | M | 29.12 ערב: הגשר מבצע את מה שהחלונית של 0.13 שולחת. resize-image הופך ל־picture.size באחוזים, resize-columns ל־table.columnWidth לשתי העמודות שליד הקו (רוחב הטבלה נשאר), move-mark ל־references.moveNote, ו־header פותח את עריכת הכותרת או השוליים התחתונים. נבדק ב־wordcraft-cli; בחלון עצמו לא נבדק | `tests/page_edit_check.py` |
+| `pane.prefs` | העדפות החלונית והכלים נשמרות יחד (גופנים אחרונים, הגדרות, חיפוש) | לא נבדק |  | 29.12: src/shared/prefs.js של 0.13; shell-src/shell.js שומר אותן ב־localStorage של המעטפת ושולח לחלונית ב־prefs. shell.cjs: pane prefs kept by the shell – צריך דפדפן | `tests/shell.cjs` |
+
+## כלים
+
+איפה: office-0.13/src/features/*/window, shell-src/checks.js, bridge/edits.py, bridge/marks.py
+
+| מזהה | תכונה | מצב | גודל | עדות | בדיקה |
+|---|---|---|---|---|---|
+| `tools.find-replace` | חיפוש והחלפה | יש |  | shell.cjs: panel find; edits_check.py: replace | `tests/edits_check.py` |
+| `tools.clean` | ניקוי הטקסט | יש |  | tools_check.py: כל כללי הניקוי (tools.js) רצים ב־node על מה שהגשר שולח, ועוברים ב־Edits וב־wordcraft-cli – הטקסט שיוצא הוא בדיוק מה שהכלי התכוון אליו, בגוף, בתאים, בהערות ובהערה בתוך הערה, כולל פסקאות ריקות ברצף (בגוף ובתא); מסמך מלוכלך, הדוגמה (100 תיקונים) ומסמך העומס. החלון עצמו: shell.cjs | `tests/tools_check.py` |
+| `tools.brackets-notes` | סוגריים להערה ובחזרה, עם עיצוב | יש |  | edits_check.py: text to a note, its system and bold, a note to text | `tests/edits_check.py` |
+| `tools.polish` | ליטוש פסקה | יש |  | edits_check.py: polish; shell.cjs: polish sent | `tests/edits_check.py` |
+| `tools.index` | ערכים למפתח העניינים | יש |  | edits_check.py: index entries | `tests/edits_check.py` |
+| `tools.notes-list` | רשימת הערות | חלקי | S | shell.cjs: החלונית נפתחת ויש בה טקסט; התוכן לא נבדק | `tests/shell.cjs` |
+| `tools.small` | מילים ראשונות, תווים מיוחדים, תאריך עברי | חלקי | S | tools_check.py: מילים ראשונות – שתי מילים מודגשות בכל פסקה שבגוף, עד WordCraft, והטקסט לא השתנה (3 מסמכים); shell.cjs: החלונות נפתחים, התאריך נשלח בעברית; תווים מיוחדים – לא נבדקו לפי תוצאה | `tests/tools_check.py` |
+| `tools.print-check` | בדיקה לפני הדפסה: שמות קדושים במלואם, גרש וגרשיים בשתי צורות | חלקי | S | tools_check.py: התיקון של גרש וגרשיים בשתי צורות (checks.js) מגיע ל־WordCraft ולא נוגע בשום דבר אחר. שמות קדושים לא נבדקו – אין במסמכי הבדיקה שמות כאלה בכתיב מלא, בכוונה; shell.cjs פותח את החלונית בלבד | `tests/tools_check.py` |
+| `tools.inner-note-create` | יצירת הערה בתוך הערה מהלשונית | יש |  | roshem.patch (29.12): references.innerNote וכפתור "הערה בתוך הערה" בלשונית רושם; הגשר קורא את התוצאה כהערה פנימית של המערכת. לא נוסה ביד בחלון | `tests/inner_note_check.py` |
+| `tools.move-mark` | הזזת ציון של הערה למקום אחר | יש |  | roshem.patch (29.12): references.moveNote ו"לקיחת הציון" / "הצבת הציון כאן" בלשונית רושם; ההערה שומרת טקסט ומערכת, ביטול אחד. לא נוסה ביד בחלון | `tests/inner_note_check.py` |
+| `tools.sources` | מראי מקומות: הפסוקים, הדפים והסימנים שכתובים בחיבור, לפי סדר הספרים, ומעבר לכל אחד | חלקי | M | מרושם אופיס 0.13 (shared/sources.js, ובחלונית "נתוני החיבור" של stats). features_check.py: פסוקים, דפים וסימנים לפי סדר הספרים, גם מההערות; מקום שכתוב פעמיים – פעם אחת עם שני המופעים; כל מעבר מסמן ב־WordCraft בדיוק את המקור; החלונית (על דף מדומה) – כפתור לכל מקום, ולחיצה שולחת אותו. חסר: מפתח המקורות בסוף העימוד עם מספרי העמודים – צריך את החלונית של 0.13 (sourceindex). לא נפתח בדפדפן | `tests/features_check.py` |
+| `tools.stats` | נתוני החיבור: מילים, אותיות והערות, לפי מערכת ולפי פרק | יש |  | מרושם אופיס 0.13 (features/stats). features_check.py: מילים ואותיות של הטקסט ושל כל מערכת והערות לכל מערכת – כמו בספירה עצמאית; פרקים לפי כותרות, ההערות של כל פרק, והפרקים יחד הם כל הטקסט; החלונית (על דף מדומה) – שורה לכל מערכת ולכל פרק. לא נפתח בדפדפן | `tests/features_check.py` |
+| `tools.typed-notes` | הערות שהוקלדו ביד: סימנים כמו (א) בטקסט ורשימה בהמשך הופכים להערות אמיתיות במקומן | יש |  | מרושם אופיס 0.13 (features/typed-notes). features_check.py: (א) בטקסט ורשימה אחריו, וגם ספרות עיליות – כל סימן הופך להערה במקומו, במערכת שנבחרה, דרך Edits ו־wordcraft-cli; הרשימה יורדת, וכל שאר הטקסט אות באות; החלון (על דף מדומה) שולח את אותו שינוי. לא נפתח בדפדפן | `tests/features_check.py` |
+| `tools.split-notes` | הפרדת ההערות של מסמך Word רגיל למערכות, לפי ציון, צבע, גופן או תחילת ההערה | יש |  | מרושם אופיס 0.13 (features/split-notes, החלק של החלון; הפעולה במסמך נכתבה מחדש בגשר: Edits.split). features_check.py: הערות בצבע אחר במסמך Word רגיל עוברות למערכת חדשה ("רושם – ..." בצבע שלה) או לקיימת, השאר נשארות, ושום אות לא השתנתה; החלון מציע ושולח את אותה חלוקה. הציון לא נצבע בצבע המערכת (כמו בהערה של מערכת מ־WordCraft עצמו). לא נפתח בדפדפן | `tests/features_check.py` |
+| `tools.help` | מדריך בסרגל הצד, עם חיפוש (F1) | יש |  | מרושם אופיס 0.13 (features/help: החלונית והחיפוש); הנושאים נכתבו מחדש לכפתורים של רושם בתוך WordCraft. features_check.py: חיפוש מוצא נושאים, אותו דבר עם ניקוד, שתי מילים – רק נושאים שיש בהם את שתיהן; כל שם של כפתור שבמרכאות קיים בסרגל הצד או בממשק העברי של WordCraft, וכל מקש שמוזכר קיים; החלונית (על דף מדומה) מציגה הכול, ואחרי חיפוש רק מה שנמצא. לא נפתח בדפדפן | `tests/features_check.py` |
+| `tools.notes-desk` | שולחן ההערות: כל ההערות ברצף עם המילים שהן עליהן, עריכה במקום, שינוי מקום, והעברה של כמה למערכת אחרת | יש |  | מרושם אופיס 0.13 (features/notes-desk, החלון; השינויים עוברים בגשר: Edits.change, Edits.move_note דרך references.moveNote, Edits.split). features_check.py: שורה לכל הערה במספר שלה במערכת, עם הפרק והמילים שלפני הציון ואחריו; עריכה במקום משנה רק את ההערה; הציון עובר אל אחרי המילה שנבחרה וההערה שומרת טקסט ומערכת; כמה הערות עוברות יחד למערכת אחרת; החלון (על דף מדומה) – כתיבה בשדה ולחיצה על מילה שולחות את אותם שינויים. לא נפתח בדפדפן; גלילה ומקשים (Ctrl+חץ) לא נבדקו | `tests/features_check.py` |
+
+## בדיקות ושיטה
+
+איפה: tests/, tools/, docs/, AGENTS.md
+
+| מזהה | תכונה | מצב | גודל | עדות | בדיקה |
+|---|---|---|---|---|---|
+| `method.check` | פקודת בדיקה אחת: python3 tools/check.py | יש |  | tools/check.py (29.12); ok / FAIL / SKIP עם סיבה | `tools/check.py` |
+| `method.catalog` | קטלוג תכונות וטבלת כיסוי | יש |  | docs/catalog.json ← tools/catalog.py ← docs/catalog.md | `tools/catalog.py` |
+| `method.stress` | מסמך עומס: מילים ארוכות, מיושר, עם הערות | יש |  | samples/מילים-ארוכות.docx מ־tests/stress_make.py | `tests/stress_check.py` |
+| `method.gui-tests` | בדיקות החלון (Windows) רצות אוטומטית | חסר | M | inside_check, windows_check, hebrew_ui, embed_try, channel, notecost, focus_check, pane.cjs – רק ידנית ב־Windows | – |
+| `method.chrome-tests` | בדיקות Chrome בלי חלון (shell.cjs) על כל מחשב | חלקי | S | צריך CHROME ו־puppeteer-core; כאן לא הותקנו | `tests/shell.cjs` |
+| `method.real-use` | הקלדה ועכבר ביד, הדפסה מהחלון, מסמכים אמיתיים | לא נבדק |  | WORDCRAFT-TRY.md 29.12: לא נבדק | – |
+| `method.page-compare` | השוואת עמודים מ־PDF (ציון <n> מול הערה #n) | חלקי | S | compare_pages.py: ציון בסוף שורה לפני הערה בשורה הבאה נקרא כהערה (n\s*# בולע שורה חדשה); stress_check.py עוקף | – |
+| `method.license` | החלטת רישיון לחלק של רושם אופיס לפני הפצה | חסר | S | WORDCRAFT-TRY.md 29.12: לפני הפצה; office-0.13/README.md ו־NOTICE.md: הקבצים של YYA_STAR ברישיון AGPL-3.0, כמו ברושם אופיס | – |
+
