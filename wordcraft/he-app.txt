@@ -1,0 +1,173 @@
+Update Generated Lists⇒עדכון הרשימות שנוצרו
+Save Embedded File As⇒שמירת הקובץ המוטבע בשם
+Only you can change these settings: a click or key an automation client sends doesn't count.⇒רק אתם יכולים לשנות את ההגדרות האלה: לחיצה או הקשה ששולחת תוכנת אוטומציה אינה נחשבת.
+Let AI agents use this window⇒לאפשר לסוכני בינה מלאכותית להשתמש בחלון הזה
+Error! Bookmark not defined.⇒שגיאה! הסימנייה אינה מוגדרת.
+Error! Reference source not found.⇒שגיאה! מקור ההפניה לא נמצא.
+Continue Insert Object…⇒המשך הוספת אובייקט…
+Personal templates⇒תבניות אישיות
+Restore⇒שחזור
+Reclaim temporary save backups⇒פינוי גיבויי שמירה זמניים
+Comment on: {text}⇒הערה על: {text}
+Grid⇒רשת
+Highlighter off: {error}⇒המדגיש כבוי: {error}
+Highlighter off⇒המדגיש כבוי
+This link is not a valid web or email address⇒הקישור הזה אינו כתובת אינטרנט או דואר תקינה
+Reading metrics⇒מדדי קריאה
+Rulers⇒סרגלים
+Radio choice⇒בחירה מתוך אפשרויות
+Text wrapping⇒גלישת טקסט
+Around⇒מסביב
+Radio choices will become locked labels in the Word copy.⇒אפשרויות הבחירה יהפכו לתוויות נעולות בעותק ה־Word.
+Export radio choices⇒ייצוא אפשרויות בחירה
+Save as ODT to keep the radio groups editable.⇒שמרו כ־ODT כדי שקבוצות הבחירה יישארו ניתנות לעריכה.
+Export copy⇒ייצוא עותק
+Reclaim temporary save backups?⇒לפנות גיבויי שמירה זמניים?
+{count} previous versions kept beside your documents will be deleted permanently. The saved documents themselves are not touched.⇒{count} גרסאות קודמות שנשמרו ליד המסמכים יימחקו לצמיתות. המסמכים השמורים עצמם לא ישתנו.
+Reclaim⇒פינוי
+This object holds {name}.⇒האובייקט הזה מכיל את {name}.
+Embedded file⇒קובץ מוטבע
+Opening embedded files isn't available on this system yet. You can save a copy.⇒פתיחת קבצים מוטבעים אינה זמינה עדיין במערכת הזאת. אפשר לשמור עותק.
+Opening embedded files isn't available on this system yet. Save a copy instead.⇒פתיחת קבצים מוטבעים אינה זמינה עדיין במערכת הזאת. שמרו עותק במקום זאת.
+This kind of file can only be saved, not opened from the document.⇒קובץ מסוג זה ניתן רק לשמירה, ולא לפתיחה מתוך המסמך.
+Open With shows your system's list of apps to choose from. Save As saves a copy.⇒"פתיחה באמצעות" מציג את רשימת התוכנות במחשב לבחירה. "שמירה בשם" שומר עותק.
+Open With…⇒פתיחה באמצעות…
+{name} (embedded)⇒{name} (מוטבע)
+The document changed while the file dialog was open.⇒המסמך השתנה בזמן שחלון הקובץ היה פתוח.
+That is an open document. Choose another name for the embedded file.⇒זהו מסמך פתוח. בחרו שם אחר לקובץ המוטבע.
+Saved {path}⇒נשמר: {path}
+The document changed. Choose Export again to confirm the current document.⇒המסמך השתנה. בחרו שוב בייצוא כדי לאשר את המסמך הנוכחי.
+An export is still in progress. Try again when it finishes.⇒ייצוא עדיין מתבצע. נסו שוב כשיסתיים.
+The selection changed before the embedded file could be saved. Select the object and try again.⇒הבחירה השתנתה לפני שהקובץ המוטבע נשמר. בחרו את האובייקט ונסו שוב.
+Downloading {name}⇒מתבצעת הורדה של {name}
+Check your browser for the font download page.⇒דף ההורדה של הגופן נפתח בדפדפן.
+Ink to Math⇒דיו למשוואה
+Block Authors⇒חסימת מחברים
+Community Discord⇒קהילת Discord
+Status⇒מצב
+Actions⇒פעולות
+Couldn't make a copy to open: {error}⇒לא ניתן היה ליצור עותק לפתיחה: {error}
+Choose an app to open the file with.⇒בחרו תוכנה לפתיחת הקובץ.
+Couldn't show the app chooser ({error}). Use Save As instead.⇒לא ניתן היה להציג את בחירת התוכנה ({error}). השתמשו ב"שמירה בשם" במקום זאת.
+Default local file location:⇒מיקום ברירת המחדל לקבצים:
+Open, and Save As for a document you have not saved yet, start in this folder.⇒פתיחה, ושמירה בשם של מסמך שעוד לא נשמר, מתחילות בתיקייה הזאת.
+Adjust spaces when pasting after punctuation⇒התאמת רווחים בהדבקה אחרי סימן פיסוק
+On: words pasted right after . ! or ? get the missing space in front of them. Turn it off to paste code, addresses or data exactly as copied.⇒כשהאפשרות פעילה, מילים שמודבקות מיד אחרי . ! או ? מקבלות לפניהן את הרווח החסר. כבו אותה כדי להדביק קוד, כתובות או נתונים בדיוק כפי שהועתקו.
+Not set: the system's choice⇒לא נקבע: לפי המערכת
+{n} pt and above⇒{n} נק' ומעלה
+{n} characters⇒{n} תווים
+Contextual⇒לפי הקשר
+Historical⇒היסטורי
+Discretionary⇒לפי בחירה
+Printer Properties…⇒מאפייני מדפסת…
+The driver did not return settings for the selected printer.⇒מנהל המדפסת לא החזיר הגדרות למדפסת שנבחרה.
+Could not open printer properties: {error}⇒לא ניתן היה לפתוח את מאפייני המדפסת: {error}
+Choose a paper size from the selected printer.⇒בחרו גודל נייר מהמדפסת שנבחרה.
+Expand Selection⇒הרחבת הבחירה
+Link Text Box⇒קישור תיבת טקסט
+Add Note⇒הוספת הערה
+Document Preferences⇒העדפות מסמך
+Unlink Citations⇒ניתוק הציטוטים
+Collapse the Ribbon⇒כיווץ רצועת הכלים
+Reset Interface Size⇒איפוס גודל הממשק
+Text Highlight Color is not available here⇒צבע הדגשת טקסט אינו זמין כאן
+Back⇒חזרה
+Open Embedded File With…⇒פתיחת הקובץ המוטבע באמצעות…
+Save Embedded File As…⇒שמירת הקובץ המוטבע בשם…
+Highlight Colors⇒צבעי הדגשה
+Report a problem⇒דיווח על תקלה
+Update automatically⇒עדכון אוטומטי
+Comments from the document properties⇒ההערות ממאפייני המסמך
+Keywords from the document properties⇒מילות המפתח ממאפייני המסמך
+Who last saved the document⇒מי ששמר את המסמך לאחרונה
+How many characters the document holds⇒מספר התווים במסמך
+How many times the document has been saved⇒מספר הפעמים שהמסמך נשמר
+Subject from the document properties⇒הנושא ממאפייני המסמך
+Ordinal⇒סודר
+Uppercase⇒אותיות גדולות
+Lowercase⇒אותיות קטנות
+First capital⇒אות ראשונה גדולה
+Title case⇒אות גדולה בכל מילה
+Merge fields:⇒שדות מיזוג:
+Top left⇒למעלה משמאל
+Top right⇒למעלה מימין
+Bottom left⇒למטה משמאל
+Bottom right⇒למטה מימין
+Borders:⇒גבולות:
+Table style preview⇒תצוגה מקדימה של סגנון הטבלה
+Merge to Printer⇒מיזוג למדפסת
+Merge to New Document⇒מיזוג למסמך חדש
+Common⇒נפוצים
+No file dialog can open: {cause}⇒לא ניתן לפתוח חלון קבצים: {cause}
+Solid⇒רציף
+Round Dot⇒נקודה עגולה
+Square Dot⇒נקודה מרובעת
+Dash⇒מקף
+Dash Dot⇒מקף נקודה
+Long Dash⇒מקף ארוך
+Long Dash Dot⇒מקף ארוך נקודה
+Long Dash Dot Dot⇒מקף ארוך נקודה נקודה
+System Dash⇒מקף מערכת
+System Dash Dot⇒מקף מערכת נקודה
+System Dash Dot Dot⇒מקף מערכת נקודה נקודה
+Flat⇒שטוח
+Round⇒עגול
+East Asian font⇒גופן מזרח אסייתי
+Kerning for fonts⇒קירוב אותיות בגופנים
+Emphasis mark⇒סימן הדגשה
+Ligatures⇒ליגטורות
+Snap to grid⇒הצמדה לרשת
+Symbol font⇒גופן סמלים
+Character border⇒גבול תו
+Hidden in web view⇒מוסתר בתצוגת אינטרנט
+Complex script⇒כתב מורכב
+East Asian language⇒שפה מזרח אסייתית
+East Asian theme font⇒גופן ערכת נושא מזרח אסייתי
+East Asian typography⇒טיפוגרפיה מזרח אסייתית
+Text effects⇒אפקטי טקסט
+Linked style⇒סגנון מקושר
+Left indent (characters)⇒כניסה משמאל (תווים)
+Right indent (characters)⇒כניסה מימין (תווים)
+First line (characters)⇒שורה ראשונה (תווים)
+Space before (lines)⇒ריווח לפני (שורות)
+Space after (lines)⇒ריווח אחרי (שורות)
+Automatic space before⇒ריווח אוטומטי לפני
+Automatic space after⇒ריווח אוטומטי אחרי
+Adjust right indent for document grid⇒התאמת הכניסה מימין לרשת המסמך
+Text alignment⇒יישור טקסט
+Kinsoku line breaking⇒מעבר שורה לפי כללי קינסוקו
+Break Latin words at line end⇒שבירת מילים לטיניות בסוף שורה
+Hanging punctuation⇒פיסוק תלוי
+Compress punctuation at line start⇒צמצום פיסוק בתחילת שורה
+Space between East Asian and Latin text⇒רווח בין טקסט מזרח אסייתי ללטיני
+Space between East Asian text and numbers⇒רווח בין טקסט מזרח אסייתי למספרים
+List item level⇒רמת פריט ברשימה
+Dot above⇒נקודה מעל
+Comma above⇒פסיק מעל
+Circle above⇒עיגול מעל
+Dot below⇒נקודה מתחת
+Booklet (left binding)⇒חוברת (כריכה משמאל)
+Booklet (right binding)⇒חוברת (כריכה מימין)
+Grammar⇒דקדוק
+Style set: {name}⇒ערכת סגנונות: {name}
+Split Lines into Paragraphs⇒פיצול שורות לפסקאות
+Add Blank Paragraphs Between⇒הוספת פסקאות ריקות ביניהן
+Indent Leading Spaces⇒המרת רווחים בתחילת שורה לכניסה
+Indents to Leading Spaces⇒המרת כניסות לרווחים בתחילת שורה
+Join Lines⇒איחוד שורות
+Delete Blank Paragraphs in the Whole Document⇒מחיקת פסקאות ריקות בכל המסמך
+Remove Leading Spaces in the Whole Document⇒הסרת רווחים בתחילת שורה בכל המסמך
+Remove Extra Spaces in the Whole Document⇒הסרת רווחים מיותרים בכל המסמך
+Level {l}⇒רמה {l}
+Word Document⇒מסמך Word
+Word Macro-Enabled Document⇒מסמך Word עם פקודות מאקרו
+Word Template⇒תבנית Word
+Word Macro-Enabled Template⇒תבנית Word עם פקודות מאקרו
+Plain Text⇒טקסט רגיל
+Web Page⇒דף אינטרנט
+Rich Text Format⇒תבנית טקסט עשיר (RTF)
+Flat OpenDocument Text⇒OpenDocument Text שטוח
+Slow⇒איטי
+Zotero works with the WordCraft desktop app⇒Zotero פועל עם יישום שולחן העבודה של WordCraft
+Zotero isn't asking anything⇒Zotero אינו ממתין לתשובה
+{n} match⇒התאמה {n}

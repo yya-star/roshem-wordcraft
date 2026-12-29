@@ -1,0 +1,23 @@
+html, body { height: 100%; margin: 0; overflow: hidden; font: 14px 'Segoe UI', Arial, sans-serif; color: #222; background: #e9ebee; }
+[hidden] { display: none !important; }
+/* סדר קבוע משמאל לימין: סרגל, חלונית, עימוד */
+body { display: flex; direction: ltr; position: relative; }
+#pane { flex: 1; min-width: 0; height: 100%; border: 0; }
+#strip { flex: none; width: 42px; height: 100%; box-sizing: border-box; padding: 6px 0; display: flex; flex-direction: column; align-items: center; gap: 2px; background: #f7f8fa; border-inline-end: 1px solid #dfe2e6; overflow: hidden auto; scrollbar-width: none; }
+#strip button { flex: none; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 5px; background: none; color: #3a4450; cursor: pointer; display: grid; place-items: center; }
+#strip button:hover { background: #e3e9f1; }
+#strip button:is([aria-pressed=true], [aria-expanded=true]) { background: #2b4a6f; color: #fff; }
+#strip button:is([aria-pressed=true], [aria-expanded=true]) [fill] { fill: transparent; }
+#strip button:focus-visible { outline: 2px solid #2b4a6f; outline-offset: -2px; }
+#strip svg { width: 22px; height: 22px; display: block; }
+#strip hr { width: 24px; border: 0; border-top: 1px solid #d5d9df; margin: 4px 0; }
+#side { flex: none; width: 262px; height: 100%; direction: rtl; border-inline-start: 1px solid #dfe2e6; background: #fff; }
+/* בחלונית צרה הרשימה נפתחת מעל העמודים, ולא דוחסת אותם */
+body.narrow #side { position: absolute; left: 42px; top: 0; z-index: 3; width: min(262px, calc(100% - 42px)); box-shadow: 4px 0 14px #0003; }
+#toast { pointer-events: none; position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); direction: rtl; z-index: 9; background: #333; color: #fff; padding: 9px 18px; border-radius: 5px; max-width: 80%; text-align: center; }
+dialog { direction: rtl; max-width: calc(100vw - 24px); }
+.menu { display: flex; flex-direction: column; gap: 4px; }
+.menu button { font: inherit; text-align: start; padding: 8px 12px; border: 1px solid #dfe2e6; border-radius: 5px; background: #fff; cursor: pointer; }
+.menu button:hover { background: #eef2f7; }
+.menu small { display: block; color: #777; }
+.rf-fix { float: inline-end; margin-inline-start: 6px; }

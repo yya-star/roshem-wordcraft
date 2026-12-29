@@ -1,0 +1,12 @@
+__pycache__/
+*.log
+/pane/
+/pane-data/
+/pane-profile/
+/profile*/
+/backups/
+/app/
+/app-hebrew/
+/hebrew/
+/tests/out/
+node_modules/

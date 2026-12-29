@@ -1,0 +1,72 @@
+/* חלוניות וחלונות של רושם אופיס 0.11.1 (ui/extras.js, ui/host.css) */
+.roshem-icon { display: inline-flex; width: 20px; height: 20px; }
+.roshem-panel { height: 100%; display: flex; flex-direction: column; box-sizing: border-box; padding: 10px; gap: 7px; font: 13px 'Segoe UI', Arial, sans-serif; color: #222; background: #fff; }
+.roshem-panel [hidden] { display: none !important; }
+.roshem-panel h3 { margin: 0; font-size: 14px; }
+.roshem-panel input:not([type=checkbox]), .roshem-panel select, .roshem-panel .rf-btn { font: inherit; height: 28px; box-sizing: border-box; border: 1px solid #c8ccd2; border-radius: 4px; background: #fff; color: inherit; padding: 2px 7px; min-width: 0; }
+.roshem-panel input:focus-visible, .roshem-panel select:focus-visible, .roshem-panel button:focus-visible { outline: 2px solid #2b4a6f; outline-offset: -1px; }
+.roshem-panel .rf-btn { cursor: pointer; }
+.roshem-panel .rf-btn:hover { background: #eef2f7; }
+.rf-head { display: flex; justify-content: space-between; align-items: center; }
+.rf-tab { font: 600 13px 'Segoe UI', Arial, sans-serif; border: 0; border-bottom: 2px solid transparent; background: none; padding: 5px 10px; cursor: pointer; color: #666; }
+.rf-tab[aria-selected=true] { color: #2b4a6f; border-color: #2b4a6f; }
+.roshem-panel .rf-close { border: 0; }
+.rf-row { display: flex; gap: 5px; align-items: center; }
+.rf-row > .rf-input, .rf-row > select { flex: 1; }
+.rf-row > .rf-special { flex: 0 0 72px; color: #555; }
+.rf-input[aria-invalid=true] { border-color: #a4262c; }
+.rf-replace { display: flex; flex-direction: column; gap: 5px; }
+.rf-toggle.on { background: #dfe8f3; border-color: #2b4a6f; }
+.rf-format { display: flex; flex-direction: column; gap: 5px; padding: 8px; background: #f5f7fa; border-radius: 5px; }
+.rf-format small { color: #666; }
+.rf-format .rf-row > select { flex: 1 1 0; padding: 2px 3px; }
+.rf-form { display: flex; flex-direction: column; gap: 6px; }
+.rf-form h4 { margin: 6px 0 0; font-size: 12px; color: #555; border-bottom: 1px solid #e6e8eb; padding-bottom: 3px; }
+.rf-scope { margin: 0; padding: 5px 8px; background: #f3f5f8; border-radius: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rf-name { flex: 1; }
+.rf-value { min-width: 26px; text-align: center; }
+.rf-form .rf-row { margin: 0; font-weight: normal; }
+.rf-form .rf-row > select { flex: 0 0 112px; }
+.rf-form .rf-row > .rf-btn:only-of-type, .rf-form .rf-row:not(:has(.rf-name)) > .rf-btn { flex: 1; }
+.roshem-panel .rf-btn:disabled { color: #aaa; cursor: default; background: #fafafa; }
+.rf-section.rf-row .rf-btn { height: 22px; font-weight: normal; }
+.rf-ticks { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 8px; }
+.rf-tick { display: flex; align-items: center; gap: 5px; margin: 0; font-weight: normal; cursor: pointer; }
+.rf-tick input { margin: 0; }
+.rf-bar { border-top: 1px solid #e6e8eb; padding-top: 7px; }
+.rf-count { flex: 1; color: #555; }
+.rf-list { flex: 1; min-height: 60px; overflow-y: auto; margin: 0 -10px -10px; padding: 0 6px 8px; user-select: text; }
+.rf-section { position: sticky; top: 0; background: #f3f5f8; color: #555; font-size: 12px; font-weight: 600; padding: 4px 8px; margin: 0; }
+.rf-hit { display: block; width: 100%; text-align: right; font: inherit; line-height: 1.45; border: 0; border-bottom: 1px solid #eef0f2; background: none; padding: 6px 8px; cursor: pointer; overflow-wrap: anywhere; }
+.rf-hit:hover { background: #f0f4f9; }
+.rf-hit.cur { background: #dfe8f3; }
+.rf-hit mark { background: #ffe58a; color: inherit; padding: 0; }
+.rf-hit small { color: #777; }
+.rf-list p { padding: 5px 8px; margin: 0; }
+dialog { border: 1px solid #c8ccd2; border-radius: 8px; padding: 18px 22px; box-shadow: 0 8px 30px #0003; }
+dialog::backdrop { background: #0002; }
+dialog h2 { font-size: 17px; margin: 0 0 12px; }
+dialog label { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin: 9px 0; }
+dialog input:not([type=checkbox]), dialog select { font: inherit; padding: 4px 8px; width: 190px; box-sizing: border-box; }
+dialog input[type=color] { padding: 1px; height: 30px; width: 60px; }
+dialog .ends { display: flex; gap: 8px; margin-top: 16px; }
+dialog .ends button { font: inherit; padding: 6px 20px; border: 1px solid #c8ccd2; border-radius: 4px; background: #fff; cursor: pointer; }
+dialog .ends button:is([value=ok], [value=save]) { background: #2b4a6f; border-color: #2b4a6f; color: #fff; }
+dialog.tool { width: 460px; box-sizing: border-box; max-height: 88vh; overflow: auto; }
+dialog.tool label.tick { justify-content: flex-start; gap: 9px; margin: 7px 0; cursor: pointer; }
+dialog.tool label.tick span { flex: 1; }
+dialog.tool label.tick small { display: block; color: #777; }
+dialog.tool label.tick b { color: #2b4a6f; min-width: 30px; text-align: end; }
+dialog.tool select, dialog.tool .fp-field { width: 240px; }
+dialog.tool hr { border: 0; border-top: 1px solid #e6e8eb; margin: 10px 0; }
+dialog.tool p { margin: 8px 0; }
+dialog.tool .scope { color: #666; font-size: 13px; }
+.chars { margin: 0 0 10px; }
+.chars > div { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.chars button { font: 17px FrankRuehl, 'Frank Ruhl Libre', 'Segoe UI', serif; min-width: 38px; height: 36px; padding: 0 9px; border: 1px solid #c8ccd2; border-radius: 4px; background: #fff; cursor: pointer; }
+.chars button:hover { background: #eef2f7; }
+dialog.tool:has(pre) { width: min(860px, 92vw); }
+dialog.tool pre { white-space: pre-wrap; max-height: 66vh; overflow: auto; margin: 0; }
+dialog.tool .terms { max-height: 30vh; overflow: auto; }
+dialog.tool .terms div { display: flex; justify-content: space-between; align-items: center; padding: 3px 0; border-top: 1px solid #e6e8eb; }
+dialog.tool .terms button { padding: 1px 10px; }

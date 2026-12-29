@@ -1,0 +1,2891 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 1cf2ba3..abe5528 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -200,7 +200,7 @@ dependencies = [
+  "android-properties",
+  "bitflags 2.13.2",
+  "cc",
+- "jni",
++ "jni 0.22.4",
+  "libc",
+  "log",
+  "ndk",
+@@ -316,7 +316,7 @@ dependencies = [
+  "objc2-foundation 0.3.2",
+  "parking_lot",
+  "percent-encoding",
+- "windows-sys 0.52.0",
++ "windows-sys 0.61.2",
+  "wl-clipboard-rs",
+  "x11rb",
+ ]
+@@ -876,6 +876,12 @@ dependencies = [
+  "shlex 2.0.1",
+ ]
+ 
++[[package]]
++name = "cesu8"
++version = "1.1.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "6d43a04d8753f35258c91f8ec639f792891f748a1edbd759cf1dcea3382ad83c"
++
+ [[package]]
+ name = "cexpr"
+ version = "0.6.0"
+@@ -1142,6 +1148,16 @@ dependencies = [
+  "rustversion",
+ ]
+ 
++[[package]]
++name = "cookie"
++version = "0.18.4"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "6d1051564d50bd034562c2205b1757823903e6bdf5f9cc4b0bb1d3d757889010"
++dependencies = [
++ "time",
++ "version_check",
++]
++
+ [[package]]
+ name = "cookie-factory"
+ version = "0.3.3"
+@@ -2852,6 +2868,29 @@ dependencies = [
+  "hybrid-array",
+ ]
+ 
++[[package]]
++name = "cssparser"
++version = "0.38.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "11119743ad110e8c1bdccd930d7f5c30c99e5fc76a7b63ec9807e84eef0c5f59"
++dependencies = [
++ "cssparser-macros",
++ "dtoa-short",
++ "itoa",
++ "phf 0.14.0",
++ "smallvec",
++]
++
++[[package]]
++name = "cssparser-macros"
++version = "0.7.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "d045de693cb712d0b22c6a64be5b953f67b3ce00ab5ad3dd5d8b441886ab8e1a"
++dependencies = [
++ "quote",
++ "syn 3.0.6",
++]
++
+ [[package]]
+ name = "ctutils"
+ version = "0.4.7"
+@@ -2928,6 +2967,27 @@ dependencies = [
+  "syn 3.0.6",
+ ]
+ 
++[[package]]
++name = "derive_more"
++version = "2.1.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "d751e9e49156b02b44f9c1815bcb94b984cdcc4396ecc32521c739452808b134"
++dependencies = [
++ "derive_more-impl",
++]
++
++[[package]]
++name = "derive_more-impl"
++version = "2.1.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "799a97264921d8623a957f6c3b9011f3b5492f557bbb7a5a19b7fa6d06ba8dcb"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "rustc_version",
++ "syn 2.0.119",
++]
++
+ [[package]]
+ name = "dify"
+ version = "0.8.0"
+@@ -2982,7 +3042,7 @@ dependencies = [
+  "libc",
+  "option-ext",
+  "redox_users",
+- "windows-sys 0.59.0",
++ "windows-sys 0.61.2",
+ ]
+ 
+ [[package]]
+@@ -3032,6 +3092,21 @@ dependencies = [
+  "litrs",
+ ]
+ 
++[[package]]
++name = "dom_query"
++version = "0.30.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "8e6286eca0cd183d236fad42b846e59e925d6cba6e948173d0b2335531346c94"
++dependencies = [
++ "bit-set 0.11.1",
++ "cssparser",
++ "foldhash 0.2.0",
++ "html5ever",
++ "precomputed-hash",
++ "selectors",
++ "tendril",
++]
++
+ [[package]]
+ name = "downcast-rs"
+ version = "1.2.1"
+@@ -3099,6 +3174,21 @@ dependencies = [
+  "linux-raw-sys 0.9.4",
+ ]
+ 
++[[package]]
++name = "dtoa"
++version = "1.0.11"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "4c3cf4824e2d5f025c7b531afcb2325364084a16806f6d47fbc1f5fbd9960590"
++
++[[package]]
++name = "dtoa-short"
++version = "0.3.5"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "cd1511a7b6a56299bd043a9c167a6d2bfb37bf84a6dfceaba651168adfb43c87"
++dependencies = [
++ "dtoa",
++]
++
+ [[package]]
+ name = "dunce"
+ version = "1.0.5"
+@@ -3419,7 +3509,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
+ dependencies = [
+  "libc",
+- "windows-sys 0.52.0",
++ "windows-sys 0.61.2",
+ ]
+ 
+ [[package]]
+@@ -4193,6 +4283,17 @@ dependencies = [
+  "digest 0.11.3",
+ ]
+ 
++[[package]]
++name = "html5ever"
++version = "0.40.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "456a1a377e608e555d22ddab27ac0114bc7a7b4199078108e34c2aeae6c9b130"
++dependencies = [
++ "log",
++ "markup5ever",
++ "memchr",
++]
++
+ [[package]]
+ name = "http"
+ version = "1.5.0"
+@@ -4683,6 +4784,22 @@ version = "1.0.18"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "8f42a60cbdf9a97f5d2305f08a87dc4e09308d1276d28c869c684d7777685682"
+ 
++[[package]]
++name = "jni"
++version = "0.21.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "1a87aa2bb7d2af34197c04845522473242e1aa17c12f4935d5856491a7fb8c97"
++dependencies = [
++ "cesu8",
++ "cfg-if",
++ "combine",
++ "jni-sys 0.3.1",
++ "log",
++ "thiserror 1.0.69",
++ "walkdir",
++ "windows-sys 0.45.0",
++]
++
+ [[package]]
+ name = "jni"
+ version = "0.22.4"
+@@ -5024,6 +5141,17 @@ version = "0.4.34"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "f9f8bd3e56ce4dfc153cf470fffbfa98c7620958b312ca5c3a4b8d5181fd13c6"
+ 
++[[package]]
++name = "markup5ever"
++version = "0.40.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "0ab3dc68ac4a0f5719e560136778c1ee716e296030d75dbd4484e37e39e3a842"
++dependencies = [
++ "log",
++ "tendril",
++ "web_atoms",
++]
++
+ [[package]]
+ name = "maybe-owned"
+ version = "0.3.4"
+@@ -5245,6 +5373,12 @@ dependencies = [
+  "jni-sys 0.3.1",
+ ]
+ 
++[[package]]
++name = "new_debug_unreachable"
++version = "1.0.6"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "650eef8c711430f1a879fdd01d4745a7deea475becfb90269c06775983bbf086"
++
+ [[package]]
+ name = "nix"
+ version = "0.32.0"
+@@ -5381,6 +5515,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "08849bbd4767dfae9457696856ae1c84fe4e0281bbe4a7abff2d0e06fb7981f8"
+ dependencies = [
+  "objc2-encode",
++ "objc2-exception-helper",
+ ]
+ 
+ [[package]]
+@@ -5654,6 +5789,15 @@ version = "4.1.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "ef25abbcd74fb2609453eb695bd2f860d389e457f67dc17cafc8b8cbc89d0c33"
+ 
++[[package]]
++name = "objc2-exception-helper"
++version = "0.1.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "c7a1c5fbb72d7735b076bb47b578523aedc40f3c439bea6dfd595c089d79d98a"
++dependencies = [
++ "cc",
++]
++
+ [[package]]
+ name = "objc2-foundation"
+ version = "0.2.2"
+@@ -5854,6 +5998,20 @@ dependencies = [
+  "objc2-foundation 0.2.2",
+ ]
+ 
++[[package]]
++name = "objc2-web-kit"
++version = "0.3.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b2e5aaab980c433cf470df9d7af96a7b46a9d892d521a2cbbb2f8a4c16751e7f"
++dependencies = [
++ "bitflags 2.13.2",
++ "block2 0.6.2",
++ "objc2 0.6.5",
++ "objc2-app-kit 0.3.2",
++ "objc2-core-foundation",
++ "objc2-foundation 0.3.2",
++]
++
+ [[package]]
+ name = "once_cell"
+ version = "1.21.4"
+@@ -5933,7 +6091,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "7d8fae84b431384b68627d0f9b3b1245fcf9f46f6c0e3dc902e9dce64edd1967"
+ dependencies = [
+  "libc",
+- "windows-sys 0.52.0",
++ "windows-sys 0.61.2",
+ ]
+ 
+ [[package]]
+@@ -6043,6 +6201,16 @@ dependencies = [
+  "serde",
+ ]
+ 
++[[package]]
++name = "phf_codegen"
++version = "0.14.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "41b585a510fb76fdebead6897982ef2a03a21d8e6cbcca904999742a4afc6ffe"
++dependencies = [
++ "phf_generator 0.14.0",
++ "phf_shared 0.14.0",
++]
++
+ [[package]]
+ name = "phf_generator"
+ version = "0.13.1"
+@@ -6315,6 +6483,12 @@ version = "0.2.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "4a6394b9e965e73d0a289ee54f589087e2c676aedf60885baf52c76b771e4958"
+ 
++[[package]]
++name = "precomputed-hash"
++version = "0.1.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "925383efa346730478fb4838dbe9137d2a47675ad789c546d150a6e1dd4ab31c"
++
+ [[package]]
+ name = "presser"
+ version = "0.3.1"
+@@ -6736,6 +6910,14 @@ version = "1.1.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "323c417e1d9665a65b263ec744ba09030cfb277e9daa0b018a4ab62e57bc8189"
+ 
++[[package]]
++name = "roshem-pane"
++version = "0.1.0"
++dependencies = [
++ "raw-window-handle",
++ "wry",
++]
++
+ [[package]]
+ name = "roxmltree"
+ version = "0.21.2"
+@@ -6789,7 +6971,7 @@ dependencies = [
+  "errno",
+  "libc",
+  "linux-raw-sys 0.12.1",
+- "windows-sys 0.52.0",
++ "windows-sys 0.61.2",
+ ]
+ 
+ [[package]]
+@@ -6846,7 +7028,7 @@ checksum = "1167586491e2b18b8bfbb293e8180ec17c201c4f076d7cb3070ca964e7598f98"
+ dependencies = [
+  "core-foundation 0.10.1",
+  "core-foundation-sys",
+- "jni",
++ "jni 0.22.4",
+  "log",
+  "once_cell",
+  "rustls",
+@@ -6856,7 +7038,7 @@ dependencies = [
+  "security-framework",
+  "security-framework-sys",
+  "webpki-root-certs",
+- "windows-sys 0.52.0",
++ "windows-sys 0.61.2",
+ ]
+ 
+ [[package]]
+@@ -6970,6 +7152,23 @@ dependencies = [
+  "libc",
+ ]
+ 
++[[package]]
++name = "selectors"
++version = "0.41.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "8322aebea94a6cc288ff884e8a49bdbceef60206c400c6c46d22e62fc4fd91a6"
++dependencies = [
++ "bitflags 2.13.2",
++ "cssparser",
++ "derive_more",
++ "log",
++ "new_debug_unreachable",
++ "precomputed-hash",
++ "rustc-hash 2.1.3",
++ "servo_arc",
++ "smallvec",
++]
++
+ [[package]]
+ name = "self_cell"
+ version = "1.3.0"
+@@ -7055,6 +7254,15 @@ dependencies = [
+  "serde_core",
+ ]
+ 
++[[package]]
++name = "servo_arc"
++version = "0.5.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b4eceb519ec34d8290aaf6e46f435102f2bfa63f22b05a144fb16ab266d3b198"
++dependencies = [
++ "stable_deref_trait",
++]
++
+ [[package]]
+ name = "sha1"
+ version = "0.10.7"
+@@ -7343,6 +7551,30 @@ dependencies = [
+  "float-cmp",
+ ]
+ 
++[[package]]
++name = "string_cache"
++version = "0.11.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "ffa8a5dbe8b3f0bbe29d4c3225daafaeead63afdc1b65fc4c01a1384166038e6"
++dependencies = [
++ "new_debug_unreachable",
++ "parking_lot",
++ "phf_shared 0.14.0",
++ "precomputed-hash",
++]
++
++[[package]]
++name = "string_cache_codegen"
++version = "0.11.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "928dcdf75e47626b3617a976ec205d9f057584c371c1f23b782129268d0e6edc"
++dependencies = [
++ "phf_generator 0.14.0",
++ "phf_shared 0.14.0",
++ "proc-macro2",
++ "quote",
++]
++
+ [[package]]
+ name = "stringprep"
+ version = "0.1.5"
+@@ -7491,6 +7723,17 @@ dependencies = [
+  "version-compare",
+ ]
+ 
++[[package]]
++name = "tao-macros"
++version = "0.1.4"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "5f7eeb6d99155545da6150a1795945f16ac9c178deb2a5f2e74d776107bd5849"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "syn 2.0.119",
++]
++
+ [[package]]
+ name = "tar"
+ version = "0.4.46"
+@@ -7520,10 +7763,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
+ dependencies = [
+  "fastrand",
+- "getrandom 0.3.4",
++ "getrandom 0.4.3",
+  "once_cell",
+  "rustix 1.1.6",
+- "windows-sys 0.52.0",
++ "windows-sys 0.61.2",
++]
++
++[[package]]
++name = "tendril"
++version = "0.5.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "5fed54709c5b3a53d09bb1c113ea4f5ceafd1e772ddcb0030a82e1d56c087b08"
++dependencies = [
++ "new_debug_unreachable",
+ ]
+ 
+ [[package]]
+@@ -8313,13 +8565,25 @@ dependencies = [
+  "wasm-bindgen",
+ ]
+ 
++[[package]]
++name = "web_atoms"
++version = "0.3.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "7572660c8890448ba236b7376f27e389c6a7e1c70195622faced601f855c0ada"
++dependencies = [
++ "phf 0.14.0",
++ "phf_codegen",
++ "string_cache",
++ "string_cache_codegen",
++]
++
+ [[package]]
+ name = "webbrowser"
+ version = "1.2.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "fe8d20d0214027baf11b8b0cc307c1da7657d8f4db9aa956f7de27a6fb1acbd5"
+ dependencies = [
+- "jni",
++ "jni 0.22.4",
+  "log",
+  "ndk-context",
+  "objc2 0.6.5",
+@@ -8347,6 +8611,40 @@ dependencies = [
+  "rustls-pki-types",
+ ]
+ 
++[[package]]
++name = "webview2-com"
++version = "0.39.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "3f89fca7a704cee10dcb3654c1dbb8941d1783132f1917358af75bec37a7d7e6"
++dependencies = [
++ "webview2-com-macros",
++ "webview2-com-sys",
++ "windows",
++ "windows-core",
++]
++
++[[package]]
++name = "webview2-com-macros"
++version = "0.8.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "67a921c1b6914c367b2b823cd4cde6f96beec77d30a939c8199bb377cf9b9b54"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "syn 2.0.119",
++]
++
++[[package]]
++name = "webview2-com-sys"
++version = "0.39.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b3a07132775117d6065853d9d1178157b8c90e228de47129d6bce2c7edebedfb"
++dependencies = [
++ "thiserror 2.0.21",
++ "windows",
++ "windows-core",
++]
++
+ [[package]]
+ name = "weezl"
+ version = "0.1.12"
+@@ -8564,7 +8862,7 @@ version = "0.1.11"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
+ dependencies = [
+- "windows-sys 0.52.0",
++ "windows-sys 0.61.2",
+ ]
+ 
+ [[package]]
+@@ -8685,13 +8983,22 @@ dependencies = [
+  "windows-link",
+ ]
+ 
++[[package]]
++name = "windows-sys"
++version = "0.45.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "75283be5efb2831d37ea142365f009c02ec203cd29a3ebecbc093d52315b66d0"
++dependencies = [
++ "windows-targets 0.42.2",
++]
++
+ [[package]]
+ name = "windows-sys"
+ version = "0.52.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "282be5f36a8ce781fad8c8ae18fa3f9beff57ec1b52cb3de0789201425d9a33d"
+ dependencies = [
+- "windows-targets",
++ "windows-targets 0.52.6",
+ ]
+ 
+ [[package]]
+@@ -8700,7 +9007,7 @@ version = "0.59.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "1e38bc4d79ed67fd075bcc251a1c39b32a1776bbe92e5bef1f0bf1f8c531853b"
+ dependencies = [
+- "windows-targets",
++ "windows-targets 0.52.6",
+ ]
+ 
+ [[package]]
+@@ -8712,20 +9019,35 @@ dependencies = [
+  "windows-link",
+ ]
+ 
++[[package]]
++name = "windows-targets"
++version = "0.42.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "8e5180c00cd44c9b1c88adb3693291f1cd93605ded80c250a75d472756b4d071"
++dependencies = [
++ "windows_aarch64_gnullvm 0.42.2",
++ "windows_aarch64_msvc 0.42.2",
++ "windows_i686_gnu 0.42.2",
++ "windows_i686_msvc 0.42.2",
++ "windows_x86_64_gnu 0.42.2",
++ "windows_x86_64_gnullvm 0.42.2",
++ "windows_x86_64_msvc 0.42.2",
++]
++
+ [[package]]
+ name = "windows-targets"
+ version = "0.52.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "9b724f72796e036ab90c1021d4780d4d3d648aca59e491e6b98e725b84e99973"
+ dependencies = [
+- "windows_aarch64_gnullvm",
+- "windows_aarch64_msvc",
+- "windows_i686_gnu",
++ "windows_aarch64_gnullvm 0.52.6",
++ "windows_aarch64_msvc 0.52.6",
++ "windows_i686_gnu 0.52.6",
+  "windows_i686_gnullvm",
+- "windows_i686_msvc",
+- "windows_x86_64_gnu",
+- "windows_x86_64_gnullvm",
+- "windows_x86_64_msvc",
++ "windows_i686_msvc 0.52.6",
++ "windows_x86_64_gnu 0.52.6",
++ "windows_x86_64_gnullvm 0.52.6",
++ "windows_x86_64_msvc 0.52.6",
+ ]
+ 
+ [[package]]
+@@ -8737,18 +9059,45 @@ dependencies = [
+  "windows-link",
+ ]
+ 
++[[package]]
++name = "windows-version"
++version = "0.1.7"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "e4060a1da109b9d0326b7262c8e12c84df67cc0dbc9e33cf49e01ccc2eb63631"
++dependencies = [
++ "windows-link",
++]
++
++[[package]]
++name = "windows_aarch64_gnullvm"
++version = "0.42.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "597a5118570b68bc08d8d59125332c54f1ba9d9adeedeef5b99b02ba2b0698f8"
++
+ [[package]]
+ name = "windows_aarch64_gnullvm"
+ version = "0.52.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "32a4622180e7a0ec044bb555404c800bc9fd9ec262ec147edd5989ccd0c02cd3"
+ 
++[[package]]
++name = "windows_aarch64_msvc"
++version = "0.42.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "e08e8864a60f06ef0d0ff4ba04124db8b0fb3be5776a5cd47641e942e58c4d43"
++
+ [[package]]
+ name = "windows_aarch64_msvc"
+ version = "0.52.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "09ec2a7bb152e2252b53fa7803150007879548bc709c039df7627cabbd05d469"
+ 
++[[package]]
++name = "windows_i686_gnu"
++version = "0.42.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "c61d927d8da41da96a81f029489353e68739737d3beca43145c8afec9a31a84f"
++
+ [[package]]
+ name = "windows_i686_gnu"
+ version = "0.52.6"
+@@ -8761,24 +9110,48 @@ version = "0.52.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "0eee52d38c090b3caa76c563b86c3a4bd71ef1a819287c19d586d7334ae8ed66"
+ 
++[[package]]
++name = "windows_i686_msvc"
++version = "0.42.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "44d840b6ec649f480a41c8d80f9c65108b92d89345dd94027bfe06ac444d1060"
++
+ [[package]]
+ name = "windows_i686_msvc"
+ version = "0.52.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "240948bc05c5e7c6dabba28bf89d89ffce3e303022809e73deaefe4f6ec56c66"
+ 
++[[package]]
++name = "windows_x86_64_gnu"
++version = "0.42.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "8de912b8b8feb55c064867cf047dda097f92d51efad5b491dfb98f6bbb70cb36"
++
+ [[package]]
+ name = "windows_x86_64_gnu"
+ version = "0.52.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "147a5c80aabfbf0c7d901cb5895d1de30ef2907eb21fbbab29ca94c5b08b1a78"
+ 
++[[package]]
++name = "windows_x86_64_gnullvm"
++version = "0.42.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "26d41b46a36d453748aedef1486d5c7a85db22e56aff34643984ea85514e94a3"
++
+ [[package]]
+ name = "windows_x86_64_gnullvm"
+ version = "0.52.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "24d5b23dc417412679681396f2b49f3de8c1473deb516bd34410872eff51ed0d"
+ 
++[[package]]
++name = "windows_x86_64_msvc"
++version = "0.42.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "9aec5da331524158c6d1a4ac0ab1541149c0b9505fde06423b02f5ef0106b9f0"
++
+ [[package]]
+ name = "windows_x86_64_msvc"
+ version = "0.52.6"
+@@ -9209,6 +9582,7 @@ dependencies = [
+  "image",
+  "js-sys",
+  "log",
++ "roshem-pane",
+  "serde",
+  "serde_json",
+  "sys-locale",
+@@ -9317,6 +9691,42 @@ dependencies = [
+  "either",
+ ]
+ 
++[[package]]
++name = "wry"
++version = "0.58.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "a9fadb3ce0a4ec6f7acddf364af8bbf14f5a1e532e5d5eed3b8141cdd3b3a774"
++dependencies = [
++ "base64 0.23.1",
++ "block2 0.6.2",
++ "cookie",
++ "crossbeam-channel",
++ "dirs",
++ "dom_query",
++ "dpi",
++ "dunce",
++ "http",
++ "jni 0.21.1",
++ "libc",
++ "ndk",
++ "objc2 0.6.5",
++ "objc2-app-kit 0.3.2",
++ "objc2-core-foundation",
++ "objc2-foundation 0.3.2",
++ "objc2-ui-kit 0.3.2",
++ "objc2-web-kit",
++ "percent-encoding",
++ "raw-window-handle",
++ "sha2 0.11.1",
++ "tao-macros",
++ "thiserror 2.0.21",
++ "url",
++ "webview2-com",
++ "windows",
++ "windows-core",
++ "windows-version",
++]
++
+ [[package]]
+ name = "wuff"
+ version = "0.2.9"
+diff --git a/apps/wordcraft/src/main.rs b/apps/wordcraft/src/main.rs
+index 0c5041f..642af82 100644
+--- a/apps/wordcraft/src/main.rs
++++ b/apps/wordcraft/src/main.rs
+@@ -995,11 +995,10 @@ fn main() -> eframe::Result {
+             // The Launcher installs Nightly; Help › Check for Updates says so instead.
+             app.use_launcher_updates();
+         } else {
+-            app.set_startup_update_check(true);
+-            // After the preferences, so the reason it gives is in the interface language.
+-            if updates_unsafe {
+-                app.disable_self_update();
+-            }
++            // The official release has neither the Hebrew interface nor the layout window beside it, so
++            // this build is replaced only by its own installer.
++            let _ = updates_unsafe;
++            app.disable_self_update();
+         }
+         // Language packs from the suite's font store; an Install click is the person's own.
+         // Nightly keeps its own store in the profile, so a pack installed there is not a
+diff --git a/crates/doc/src/bidi.rs b/crates/doc/src/bidi.rs
+index aa4a847..c0b5174 100644
+--- a/crates/doc/src/bidi.rs
++++ b/crates/doc/src/bidi.rs
+@@ -16,6 +16,11 @@ pub fn is_rtl_script(c: char) -> bool {
+         | 0x1E800..=0x1EFFF)
+ }
+ 
++/// A character of the Hebrew script, with its points and presentation forms.
++pub fn is_hebrew(c: char) -> bool {
++    matches!(u32::from(c), 0x0590..=0x05FF | 0xFB1D..=0xFB4F)
++}
++
+ /// A character Word formats with the complex-script properties (`w:cs` font, `w:szCs`, `w:bCs`,
+ /// `w:iCs`): right-to-left scripts, the Indic scripts, Thai and Lao.
+ pub fn is_complex_script(c: char) -> bool {
+diff --git a/crates/doc/src/numbering.rs b/crates/doc/src/numbering.rs
+index 4644d55..8d078af 100644
+--- a/crates/doc/src/numbering.rs
++++ b/crates/doc/src/numbering.rs
+@@ -184,6 +184,10 @@ pub enum ListKind {
+     LowerLetterDot,
+     /// i. ii. iii.
+     LowerRoman,
++    /// א. ב. ג.
++    HebrewLetter,
++    /// א) ב) ג)
++    HebrewLetterParen,
+     /// 1. 1.1. 1.1.1.
+     Legal,
+ }
+@@ -199,6 +203,8 @@ impl ListKind {
+             "lowerLetter" => ListKind::LowerLetter,
+             "lowerLetterDot" => ListKind::LowerLetterDot,
+             "lowerRoman" => ListKind::LowerRoman,
++            "hebrewLetter" => ListKind::HebrewLetter,
++            "hebrewLetterParen" => ListKind::HebrewLetterParen,
+             "legal" | "multilevel" => ListKind::Legal,
+             s if s.chars().count() == 1 => ListKind::BulletChar(s.chars().next()?),
+             _ => return None,
+@@ -254,6 +260,8 @@ pub fn levels_for(kind: ListKind) -> Vec<Level> {
+                 ListKind::LowerLetter => lvl(cyc(NumFormat::LowerLetter, NumFormat::LowerRoman, NumFormat::Decimal), format!("%{n})")),
+                 ListKind::LowerLetterDot => lvl(cyc(NumFormat::LowerLetter, NumFormat::LowerRoman, NumFormat::Decimal), format!("%{n}.")),
+                 ListKind::LowerRoman => lvl(cyc(NumFormat::LowerRoman, NumFormat::LowerLetter, NumFormat::Decimal), format!("%{n}.")),
++                ListKind::HebrewLetter => lvl(cyc(NumFormat::Hebrew1, NumFormat::Decimal, NumFormat::Hebrew1), format!("%{n}.")),
++                ListKind::HebrewLetterParen => lvl(cyc(NumFormat::Hebrew1, NumFormat::Decimal, NumFormat::Hebrew1), format!("%{n})")),
+                 ListKind::Outline => {
+                     let f = [NumFormat::UpperRoman, NumFormat::UpperLetter, NumFormat::Decimal, NumFormat::LowerLetter, NumFormat::LowerRoman]
+                         .get(i)
+diff --git a/crates/doc/src/section.rs b/crates/doc/src/section.rs
+index 67f1bcb..bfebed8 100644
+--- a/crates/doc/src/section.rs
++++ b/crates/doc/src/section.rs
+@@ -289,7 +289,7 @@ impl NumFormat {
+     pub fn from_ooxml(s: &str) -> NumFormat {
+         NumFormat::ALL.into_iter().find(|f| f.ooxml() == s).unwrap_or(NumFormat::Decimal)
+     }
+-    /// Format `n` (1-based). Formats WordCraft doesn't draw yet (Hebrew, Hindi, Thai letters
++    /// Format `n` (1-based). Formats WordCraft doesn't draw yet (Hindi, Thai letters
+     /// and counting, Vietnamese, text amounts) show decimal, as do values past a sequence's end
+     /// (the 21st item of ①…⑳). Cardinal and ordinal text keep decimal digits above 999,999,
+     /// as field results do; list labels apply their own omission rule. Thai numbers are the
+@@ -300,6 +300,8 @@ impl NumFormat {
+             NumFormat::DecimalZero => format!("{n:02}"),
+             NumFormat::Hex => format!("{n:X}"),
+             NumFormat::ThaiNumbers => thai_digits(n),
++            NumFormat::Hebrew1 => hebrew_numeral(n),
++            NumFormat::Hebrew2 => hebrew_letters(n),
+             NumFormat::UpperRoman => roman(n).to_uppercase(),
+             NumFormat::LowerRoman => roman(n),
+             NumFormat::UpperLetter => letters(n).to_uppercase(),
+@@ -346,8 +348,6 @@ impl NumFormat {
+             NumFormat::Decimal
+             | NumFormat::DecimalHalfWidth
+             | NumFormat::VietnameseCounting
+-            | NumFormat::Hebrew1
+-            | NumFormat::Hebrew2
+             | NumFormat::HindiVowels
+             | NumFormat::HindiConsonants
+             | NumFormat::HindiNumbers
+@@ -365,6 +365,42 @@ fn thai_digits(n: u32) -> String {
+     n.to_string().chars().filter_map(|c| c.to_digit(10).and_then(|d| char::from_u32(0x0E50 + d))).collect()
+ }
+ 
++/// The last number of a Hebrew sequence: Word starts again at א after 392 (שצב).
++const HEBREW_CYCLE: u32 = 392;
++
++/// `hebrew1`: letters by their value, א, ב … יא, with 15 and 16 as טו and טז.
++fn hebrew_numeral(n: u32) -> String {
++    const VALUES: [(u32, char); 21] = [
++        (300, 'ש'), (200, 'ר'), (100, 'ק'), (90, 'צ'), (80, 'פ'), (70, 'ע'), (60, 'ס'), (50, 'נ'), (40, 'מ'), (30, 'ל'), (20, 'כ'),
++        (10, 'י'), (9, 'ט'), (8, 'ח'), (7, 'ז'), (6, 'ו'), (5, 'ה'), (4, 'ד'), (3, 'ג'), (2, 'ב'), (1, 'א'),
++    ];
++    if n == 0 {
++        return String::new();
++    }
++    let mut left = (n - 1) % HEBREW_CYCLE + 1;
++    let mut s = String::new();
++    for (value, letter) in VALUES {
++        // 15 and 16 are written 9 + 6 and 9 + 7.
++        if left >= value && !(value == 10 && matches!(left, 15 | 16)) {
++            s.push(letter);
++            left -= value;
++        }
++    }
++    s
++}
++
++/// `hebrew2`: the 22 letters in order, א … ת, then תא, תב …, one more ת on each pass.
++fn hebrew_letters(n: u32) -> String {
++    const LETTERS: [char; 22] =
++        ['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט', 'י', 'כ', 'ל', 'מ', 'נ', 'ס', 'ע', 'פ', 'צ', 'ק', 'ר', 'ש', 'ת'];
++    if n == 0 {
++        return String::new();
++    }
++    let i = ((n - 1) % HEBREW_CYCLE) as usize;
++    let last = LETTERS.get(i % LETTERS.len()).copied();
++    std::iter::repeat_n('ת', i / LETTERS.len()).chain(last).collect()
++}
++
+ /// Chicago Manual of Style note marks: *, †, ‡, §, then doubled (**, ††, …) and so on.
+ fn chicago(n: u32) -> String {
+     const MARKS: [char; 4] = ['*', '\u{2020}', '\u{2021}', '\u{a7}'];
+@@ -1013,7 +1049,7 @@ mod tests {
+         assert_eq!(NumFormat::ChineseCounting.format(11), "十一");
+         assert_eq!(NumFormat::ChineseCountingThousand.format(101), "一百零一");
+         assert_eq!(NumFormat::DecimalEnclosedCircle.format(3), "③");
+-        assert_eq!(NumFormat::Hebrew1.format(3), "3", "formats not drawn yet show decimal");
++        assert_eq!(NumFormat::HindiVowels.format(3), "3", "formats not drawn yet show decimal");
+         assert_eq!(NumFormat::RussianLower.format(0), "");
+         assert_eq!(NumFormat::RussianUpper.format(u32::MAX).chars().count(), 30);
+         for f in NumFormat::ALL {
+@@ -1056,6 +1092,23 @@ mod tests {
+         assert_eq!(NumFormat::ThaiLetters.format(3), "3");
+     }
+ 
++    /// The labels Word gives the same numbers, with its restart after 392.
++    #[test]
++    fn hebrew_numbers_read_as_in_word() {
++        let by_value = [
++            (1, "א"), (10, "י"), (15, "טו"), (16, "טז"), (24, "כד"), (115, "קטו"), (116, "קטז"), (270, "רע"), (304, "שד"), (392, "שצב"),
++            (393, "א"), (500, "קח"), (999, "רטו"), (1000, "רטז"), (5787, "רצט"),
++        ];
++        for (n, label) in by_value {
++            assert_eq!(NumFormat::Hebrew1.format(n), label, "{n}");
++        }
++        for (n, label) in [(1, "א"), (22, "ת"), (23, "תא"), (44, "תת"), (45, "תתא"), (116, "תתתתתו"), (393, "א"), (2000, "תצ")] {
++            assert_eq!(NumFormat::Hebrew2.format(n), label, "{n}");
++        }
++        assert_eq!(NumFormat::Hebrew1.format(0), "");
++        assert!(NumFormat::Hebrew2.format(u32::MAX).chars().count() < 20);
++    }
++
+     #[test]
+     fn russian_letters_follow_word() {
+         // Word's own labels for a russianLower list: no ё, й, ъ or ь, then doubled letters.
+diff --git a/crates/engine/src/cmd/para.rs b/crates/engine/src/cmd/para.rs
+index 2fa63dc..73b3949 100644
+--- a/crates/engine/src/cmd/para.rs
++++ b/crates/engine/src/cmd/para.rs
+@@ -170,7 +170,7 @@ pub fn specs() -> Vec<CommandSpec> {
+         CommandSpec::new("para.heading3", "Heading 3", "Home › Styles", |s, _| apply_paragraph_style(s, "Heading3")).key("Mod+Alt+3"),
+         CommandSpec::new("para.bullets", "Bullets", "Home › Paragraph", |s, v| list(s, v, ListKind::Bullet)).params(r#"{"kind"?: "bullet" | single char, "off"?: bool}"#).key("Mod+Shift+L"),
+         CommandSpec::new("para.numbering", "Numbering", "Home › Paragraph", |s, v| list(s, v, ListKind::Numbered))
+-            .params(r#"{"kind"?: "numbered|numberedParen|outline|upperLetter|lowerLetter|lowerLetterDot|lowerRoman", "off"?: bool}"#),
++            .params(r#"{"kind"?: "numbered|numberedParen|outline|upperLetter|lowerLetter|lowerLetterDot|lowerRoman|hebrewLetter|hebrewLetterParen", "off"?: bool}"#),
+         CommandSpec::new("para.multilevel", "Multilevel List", "Home › Paragraph", |s, v| list(s, v, ListKind::Legal)).params(r#"{"kind"?: "legal|outline"}"#),
+         CommandSpec::new("para.listLevel", "Change List Level", "Home › Paragraph › Bullets", |s, v| {
+             let lvl = p::u64(v, "level").unwrap_or(0).min(8) as u8;
+diff --git a/crates/engine/src/cmd/references.rs b/crates/engine/src/cmd/references.rs
+index 50bc0d2..b338a79 100644
+--- a/crates/engine/src/cmd/references.rs
++++ b/crates/engine/src/cmd/references.rs
+@@ -56,7 +56,7 @@ pub fn specs() -> Vec<CommandSpec> {
+         .params(r#"{"level": 0 (do not show) | 1-9}"#),
+         CommandSpec::new("references.footnote", "Insert Footnote", "References › Footnotes", |s, v| note(s, v, NoteKind::Footnote))
+             .key("Mod+Alt+F")
+-            .params(r#"{"text"?: string, "mark"?: string (a custom mark instead of the number)}"#),
++            .params(r#"{"text"?: string, "mark"?: string (a custom mark instead of the number), "style"?: string (paragraph style of its text)}"#),
+         CommandSpec::new("references.endnote", "Insert Endnote", "References › Footnotes", |s, v| note(s, v, NoteKind::Endnote))
+             // macOS takes ⌘⌥D to show and hide the Dock; Word for Mac uses ⌘⌥E.
+             .key(super::mac_or("Mod+Alt+E", "Mod+Alt+D"))
+diff --git a/crates/engine/src/cmd/references/notes.rs b/crates/engine/src/cmd/references/notes.rs
+index 19defd3..92c26db 100644
+--- a/crates/engine/src/cmd/references/notes.rs
++++ b/crates/engine/src/cmd/references/notes.rs
+@@ -11,7 +11,16 @@ pub(super) fn note(s: &mut Session, v: &Value, kind: NoteKind) -> CmdResult {
+         NoteKind::Footnote => (PartKind::Footnote, "FootnoteText", "FootnoteReference"),
+         NoteKind::Endnote => (PartKind::Endnote, "EndnoteText", "EndnoteReference"),
+     };
+-    let mut para = Paragraph::new().styled(style);
++    let style = match p::str(v, "style") {
++        Some(own) => s.doc.styles.find(own).map(|st| st.id.clone()).ok_or_else(|| CmdError::Params(format!("no style {own:?}")))?,
++        None => style.to_string(),
++    };
++    leave_note(s);
++    let mut para = Paragraph::new().styled(&style);
++    // The note reads in the direction of the text it belongs to, before its first letter is typed.
++    if s.doc.para_at(&s.sel.focus).is_some_and(|p| s.doc.styles.resolve_para(&p.props).bidi) {
++        para.props.bidi = Some(true);
++    }
+     let id = s.doc.try_add_part(pk, Vec::new())?;
+     para.insert_object(
+         0,
+@@ -28,6 +37,18 @@ pub(super) fn note(s: &mut Session, v: &Value, kind: NoteKind) -> CmdResult {
+     Ok(json!({"id": id}))
+ }
+ 
++/// A note can't hold another: from inside one, the caret goes after its reference in the text.
++fn leave_note(s: &mut Session) {
++    let StoryRef::Part(inside) = s.sel.focus.story else { return };
++    let reference = note_refs(s, None).into_iter().find(|at| {
++        s.doc.para_at(at).and_then(|p| p.object_at(at.off)).is_some_and(|o| matches!(o, InlineObject::NoteRef { id, .. } if *id == inside))
++    });
++    if let Some(mut at) = reference {
++        at.off += wordcraft_doc::para::OBJ.len_utf8();
++        s.sel = Selection::caret(at);
++    }
++}
++
+ /// `references.noteOptions`: footnote or endnote placement, number format, start and restart,
+ /// for the whole document (each section then follows it) or the selection's sections.
+ pub(in crate::cmd) fn note_options(s: &mut Session, v: &Value) -> CmdResult {
+diff --git a/crates/engine/src/cmd/references/tests.rs b/crates/engine/src/cmd/references/tests.rs
+index 4937ca9..667c6f1 100644
+--- a/crates/engine/src/cmd/references/tests.rs
++++ b/crates/engine/src/cmd/references/tests.rs
+@@ -1737,3 +1737,25 @@ fn a_field_refused_in_a_header_leaves_no_layout_with_it() {
+     let page = format!("{:?}", s.layout().pages[0]);
+     assert!(page.contains("Head") && !page.contains("Refused"), "{page}");
+ }
++
++#[test]
++fn a_footnote_takes_the_style_asked_for() {
++    let mut s = Session::new(Document::new());
++    s.run("styles.create", &json!({"name": "רושם – מקורות", "basedOn": "FootnoteText", "fromSelection": false})).unwrap();
++    let id = s.run("references.footnote", &json!({"style": "רושם – מקורות"})).unwrap()["id"].as_u64().unwrap() as u32;
++    let own = s.doc.styles.find("רושם – מקורות").unwrap().id.clone();
++    let at = s.doc.start_of(StoryRef::Part(id));
++    assert_eq!(s.doc.para_at(&at).unwrap().props.style.as_deref(), Some(own.as_str()));
++    assert!(s.run("references.footnote", &json!({"style": "no such style"})).is_err());
++}
++
++#[test]
++fn a_footnote_asked_for_inside_a_note_goes_after_it_in_the_text() {
++    let mut s = Session::new(Document::new());
++    s.run("text.insert", &json!({"text": "ab"})).unwrap();
++    let first = s.run("references.footnote", &json!({"text": "one"})).unwrap()["id"].as_u64().unwrap() as u32;
++    assert_eq!(s.sel.focus.story, StoryRef::Part(first));
++    s.run("references.footnote", &json!({"text": "two"})).unwrap();
++    let body = s.doc.para_at(&s.doc.start_of(StoryRef::Body)).unwrap();
++    assert_eq!(body.object_offsets().len(), 2, "both references are in the text");
++}
+diff --git a/crates/engine/src/cmd/text/autoformat.rs b/crates/engine/src/cmd/text/autoformat.rs
+index e2127ff..decf7d5 100644
+--- a/crates/engine/src/cmd/text/autoformat.rs
++++ b/crates/engine/src/cmd/text/autoformat.rs
+@@ -19,13 +19,37 @@ fn autoformat(s: &mut Session, text: &str) -> Option<String> {
+     let f = &s.sel.focus;
+     let para = s.doc.para_at(f)?;
+     let before = para.text.get(..f.off)?;
++    if keeps_straight_quotes(before, c, s.doc.styles.resolve_para(&para.props).bidi) {
++        // Outside a Hebrew interface a quote typed before the first word is curly, so its pair closes it alike.
++        let open = before.matches('\u{201C}').count() > before.matches('\u{201D}').count();
++        return (c == '"' && open && !crate::locale::hebrew_interface()).then(|| "\u{201D}".to_string());
++    }
+     smart_quote(before.chars().next_back(), c).map(String::from)
+ }
+ 
++/// Does a quote typed after `before` stay straight? Hebrew uses the straight marks, also inside a
++/// word (רש"י, עמ'), so they stay in Hebrew text; `rtl` is the paragraph's direction. Later quotes
++/// of a paragraph follow its first one, so a pair around a Latin word matches.
++fn keeps_straight_quotes(before: &str, c: char, rtl: bool) -> bool {
++    use wordcraft_doc::bidi::is_hebrew;
++    if !matches!(c, '"' | '\'') {
++        return false;
++    }
++    let mut letters = before.chars().filter(|c| c.is_alphabetic()).peekable();
++    let Some(first) = letters.peek().copied() else { return crate::locale::hebrew_interface() || before.contains(c) };
++    before.chars().next_back().is_some_and(is_hebrew)
++        || is_hebrew(first)
++        || (rtl && letters.any(is_hebrew))
++        || (before.contains(c) && !before.contains(['\u{201C}', '\u{2018}']))
++}
++
+ /// The curly form of a straight quote `c` that follows `prev` (`None` at a paragraph's start):
+ /// opening after a space, an opening bracket, a dash or the other opening quote, else closing.
+ /// A quote typed in Replace with goes in by the same rule (#7307).
+ pub(crate) fn smart_quote(prev: Option<char>, c: char) -> Option<&'static str> {
++    if prev.is_some_and(wordcraft_doc::bidi::is_hebrew) {
++        return None;
++    }
+     let opening = prev.is_none_or(|p| {
+         p.is_whitespace()
+             || "([{<\u{2014}\u{2013}\u{00AB}\u{2039}\u{201E}\u{201A}".contains(p)
+@@ -242,6 +266,8 @@ fn list_autoformat(s: &mut Session) -> Result<bool, CmdError> {
+         "A. " => ListKind::UpperLetter,
+         "i. " => ListKind::LowerRoman,
+         "I. " => ListKind::Outline,
++        "א. " => ListKind::HebrewLetter,
++        "א) " => ListKind::HebrewLetterParen,
+         _ => return Ok(false),
+     };
+     let ac = &s.prefs.autocorrect;
+diff --git a/crates/engine/src/cmd/tools/autocorrect.rs b/crates/engine/src/cmd/tools/autocorrect.rs
+index c32562f..b059082 100644
+--- a/crates/engine/src/cmd/tools/autocorrect.rs
++++ b/crates/engine/src/cmd/tools/autocorrect.rs
+@@ -163,7 +163,7 @@ const MAX_TO: usize = 2000;
+ const MAX_ENTRIES: usize = 10_000;
+ 
+ /// Built-in fractions: AutoFormat's (Fractions), not the replacement list's.
+-const FRACTIONS: [&str; 3] = ["1/2", "1/4", "3/4"];
++pub(super) const FRACTIONS: [&str; 3] = ["1/2", "1/4", "3/4"];
+ 
+ impl AutoCorrectPrefs {
+     /// Drop what a damaged or hostile saved value could hold: empty or overlong entries,
+diff --git a/crates/engine/src/cmd/tools/typing.rs b/crates/engine/src/cmd/tools/typing.rs
+index 7e0b7fd..cbd4eb3 100644
+--- a/crates/engine/src/cmd/tools/typing.rs
++++ b/crates/engine/src/cmd/tools/typing.rs
+@@ -87,7 +87,10 @@ pub fn autocorrect_word(s: &mut Session, on_enter: bool) -> Result<(), CmdError>
+     let english = s.doc.para_at(&f).is_none_or(|_| wordcraft_proof::ProofLang::from_tag(lang.as_deref()).is_english());
+     // A rejected pronoun is kept at this occurrence only, including at the start of a sentence.
+     let keep_i = AutoCap::take_backspaced_pronoun(&mut s.autocap, english, &word, &f, start);
+-    let found = if ac.replace_text && !keep_i { ac.replacement_in(&word, english) } else { None };
++    // In Hebrew text 1/2 is as often a page or a part as a half.
++    let hebrew = super::autocorrect::FRACTIONS.contains(&word.as_str())
++        && s.doc.para_at(&f).is_some_and(|p| p.text.chars().any(wordcraft_doc::bidi::is_hebrew));
++    let found = if ac.replace_text && !keep_i && !hebrew { ac.replacement_in(&word, english) } else { None };
+     let (from, rep) = match found {
+         Some(r) => (start, Some(r)),
+         None if ac.replace_text && word.len() > 3 && word.ends_with("...") => (start + word.len() - 3, Some("…".to_string())),
+diff --git a/crates/engine/src/lib.rs b/crates/engine/src/lib.rs
+index 288aa66..f2581c1 100644
+--- a/crates/engine/src/lib.rs
++++ b/crates/engine/src/lib.rs
+@@ -36,7 +36,7 @@ use std::collections::HashMap;
+ use serde_json::Value;
+ 
+ pub use io::Password;
+-pub use locale::{set_bookmark_error, set_reference_error, system_locale};
++pub use locale::{set_bookmark_error, set_hebrew_interface, set_reference_error, system_locale};
+ pub use ribbon::RibbonLayout;
+ pub use session::{
+     CellRange, ColumnBlock, DocInfo, DocState, EditSnapshot, FindState, MathEdit, Prefs, Selection, Session, StylesPaneDock, UNDO_LIST_MAX,
+diff --git a/crates/engine/src/locale.rs b/crates/engine/src/locale.rs
+index 7e13c40..c855379 100644
+--- a/crates/engine/src/locale.rs
++++ b/crates/engine/src/locale.rs
+@@ -14,6 +14,19 @@ pub fn system_locale() -> Option<&'static str> {
+     SYSTEM_LOCALE.get().map(String::as_str)
+ }
+ 
++/// The interface is in Hebrew ([`set_hebrew_interface`]).
++static HEBREW_INTERFACE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
++
++/// Tell the engine whether the interface is in Hebrew: a paragraph without letters yet is then
++/// taken to be Hebrew, so a quote typed before its first word stays straight like the one after it.
++pub fn set_hebrew_interface(on: bool) {
++    HEBREW_INTERFACE.store(on, std::sync::atomic::Ordering::Relaxed);
++}
++
++pub(crate) fn hebrew_interface() -> bool {
++    HEBREW_INTERFACE.load(std::sync::atomic::Ordering::Relaxed)
++}
++
+ /// What output prints for a page reference to a missing bookmark, in the interface language
+ /// ([`set_bookmark_error`]); `None` until the shell sets it (English).
+ static BOOKMARK_ERROR: RwLock<Option<Arc<str>>> = RwLock::new(None);
+diff --git a/crates/engine/src/ribbon.rs b/crates/engine/src/ribbon.rs
+index b0d94d2..9a7db9b 100644
+--- a/crates/engine/src/ribbon.rs
++++ b/crates/engine/src/ribbon.rs
+@@ -15,8 +15,8 @@ use crate::Registry;
+ 
+ /// The ribbon's tabs in their default order. `File` opens Backstage: it is always first and
+ /// isn't part of the customizable list.
+-pub const TABS: [&str; 13] =
+-    ["File", "Home", "Insert", "Draw", "Design", "Layout", "References", "Mailings", "Review", "View", "Developer", "Citations", "Help"];
++pub const TABS: [&str; 14] =
++    ["File", "Home", "Roshem", "Insert", "Draw", "Design", "Layout", "References", "Mailings", "Review", "View", "Developer", "Citations", "Help"];
+ /// Tabs that come up with the selection; custom tabs can't take their names.
+ pub const CONTEXTUAL_TABS: [&str; 7] =
+     ["Table Design", "Table Layout", "Picture Format", "Shape Format", "Equation", "Chart Design", "SmartArt Design"];
+diff --git a/crates/engine/src/tests/bidi.rs b/crates/engine/src/tests/bidi.rs
+index d4e108f..10abd08 100644
+--- a/crates/engine/src/tests/bidi.rs
++++ b/crates/engine/src/tests/bidi.rs
+@@ -436,3 +436,43 @@ fn arabic_table_header_row_and_modified_styles_carry_complex_script_bold_and_ita
+     let normal = s.doc.styles.get("Normal").unwrap();
+     assert_eq!(normal.chr.italic_cs, None, "style keeps inheriting document default's distinct complex-script override");
+ }
++
++fn typed_text(text: &str) -> String {
++    let mut s = Session::new(wordcraft_doc::Document::new());
++    for c in text.chars() {
++        run(&mut s, "text.insert", json!({"text": c.to_string()}));
++    }
++    s.doc.plain_text(StoryRef::Body)
++}
++
++/// Hebrew keeps the straight marks, in a word and around one; other text still gets curly quotes.
++#[test]
++fn hebrew_text_keeps_straight_quotes_and_fractions() {
++    for text in ["אמר \"שלום\" לרש\"י בשו\"ע עמ' 12. ", "ספר \"Word\" חדש ", "חלק 1/2 מתוך ", "About רש\"י here "] {
++        assert_eq!(typed_text(text), text);
++    }
++    assert_eq!(typed_text("The \"word\" 1/2 "), "The \u{201C}word\u{201D} ½ ");
++}
++
++/// "א. " starts a list in Hebrew letters.
++#[test]
++fn a_typed_hebrew_letter_starts_a_list() {
++    let mut s = Session::new(wordcraft_doc::Document::new());
++    for c in "א. ".chars() {
++        run(&mut s, "text.insert", json!({"text": c.to_string()}));
++    }
++    let list = s.doc.para_at(&s.sel.focus).and_then(|p| p.props.numbering).expect("a list");
++    assert_eq!(s.doc.numbering.level(list.num, 0).map(|l| l.format), Some(wordcraft_doc::section::NumFormat::Hebrew1));
++}
++
++/// A new note reads in the direction of its paragraph before anything is typed in it.
++#[test]
++fn a_new_note_takes_the_direction_of_its_text() {
++    for (text, rtl) in [("שלום", true), ("hello", false)] {
++        let mut s = Session::new(wordcraft_doc::Document::new());
++        run(&mut s, "text.insert", json!({"text": text}));
++        run(&mut s, "references.footnote", json!({}));
++        let note = s.doc.para_at(&s.sel.focus).expect("the caret is in the note");
++        assert_eq!(s.doc.styles.resolve_para(&note.props).bidi, rtl, "{text}");
++    }
++}
+diff --git a/crates/engine/src/tests/typing.rs b/crates/engine/src/tests/typing.rs
+index 361e3d2..36c436e 100644
+--- a/crates/engine/src/tests/typing.rs
++++ b/crates/engine/src/tests/typing.rs
+@@ -4129,21 +4129,20 @@ fn backspace_on_one_selected_cell_of_a_one_row_or_one_column_table_clears_it() {
+     }
+ }
+ 
+-/// #1670: smart quotes in Hebrew follow the characters around the quote in logical order, as
+-/// Word does (Word for Mac 16.113.4): an opening “ after a space or at the start, a closing ”
+-/// after a letter, and ” inside an acronym (צה"ל), not gershayim; ' after a letter is ’.
++/// Quotes in Hebrew stay straight, also inside an acronym (צה"ל). One typed before the first word
++/// is curly outside a Hebrew interface, and the one that closes it matches.
+ #[test]
+ fn smart_quotes_in_hebrew_use_logical_order() {
+     let bidi = |s: &Session| s.doc.body.iter().filter_map(|b| b.as_para()).next().and_then(|p| p.props.bidi);
+     let s = typed("הוא אמר \"שלום\" לי");
+     assert_eq!(bidi(&s), Some(true), "a right-to-left paragraph");
+-    assert_eq!(s.doc.plain_text(StoryRef::Body), "הוא אמר “שלום” לי");
++    assert_eq!(s.doc.plain_text(StoryRef::Body), "הוא אמר \"שלום\" לי");
+     let s = typed("\"שלום\"");
+     assert_eq!(s.doc.plain_text(StoryRef::Body), "“שלום”");
+     let s = typed("צה\"ל ");
+-    assert_eq!(s.doc.plain_text(StoryRef::Body), "צה”ל ");
++    assert_eq!(s.doc.plain_text(StoryRef::Body), "צה\"ל ");
+     let s = typed("ג'ירפה 'כן'");
+-    assert_eq!(s.doc.plain_text(StoryRef::Body), "ג’ירפה ‘כן’");
++    assert_eq!(s.doc.plain_text(StoryRef::Body), "ג'ירפה 'כן'");
+ }
+ 
+ /// #1923: Turkish and Azerbaijani case mapping (i↔İ, ı↔I) in AutoCorrect, checked against Word
+diff --git a/crates/fonts/src/lib.rs b/crates/fonts/src/lib.rs
+index d128309..6a8585b 100644
+--- a/crates/fonts/src/lib.rs
++++ b/crates/fonts/src/lib.rs
+@@ -161,6 +161,35 @@ pub fn shape_in(face: &FontFace, text: &str, features: &[Feature], map: impl Fn(
+     out
+ }
+ 
++/// [`shape`] in visual order for a one-line, left-to-right label drawn without the line layout
++/// (a font list entry): direction runs left to right, a right-to-left run's glyphs in the order
++/// they're drawn, so a Hebrew name doesn't come out backwards. The runs are the Unicode bidi
++/// algorithm's for a left-to-right line, so numbers in a Hebrew name keep their digits in order.
++pub fn shape_visual(face: &FontFace, text: &str, features: &[Feature], map: impl Fn(char) -> char) -> Vec<ShapedGlyph> {
++    let mut out = Vec::with_capacity(text.len());
++    let info = unicode_bidi::BidiInfo::new(text, Some(unicode_bidi::Level::ltr()));
++    for para in &info.paragraphs {
++        let (levels, runs) = info.visual_runs(para, para.range.clone());
++        for r in runs {
++            let Some(sub) = text.get(r.clone()) else { continue };
++            let rtl = levels[r.start].is_rtl();
++            let mut g = shape_dir(face, sub, features, &map, rtl, ShapeContext::default());
++            for x in &mut g {
++                x.cluster += r.start;
++            }
++            if rtl {
++                // Drawn last character first: each script run comes back that way from the
++                // shaper, but the runs themselves (a Hebrew word, then an Arabic one) in text order.
++                let mut groups = cluster_groups(g);
++                groups.sort_by_key(|grp| std::cmp::Reverse(grp.first().map_or(0, |f| f.cluster)));
++                g = groups.into_iter().flatten().collect();
++            }
++            out.extend(g);
++        }
++    }
++    out
++}
++
+ /// Shape `text` as one run in a known direction (the caller ran the bidi algorithm: `rtl` is an
+ /// odd embedding level). Right-to-left runs get Arabic joining, mirrored brackets and right-to-left
+ /// mark positioning. Glyphs come back in logical order like [`shape`]: clusters in text order,
+@@ -183,6 +212,13 @@ pub fn shape_run_in(
+         return g;
+     }
+     // Visual (clusters descending) → logical, cluster by cluster.
++    let mut groups = cluster_groups(g);
++    groups.sort_by_key(|grp| grp.first().map_or(0, |f| f.cluster));
++    groups.into_iter().flatten().collect()
++}
++
++/// `g` split into its clusters, each cluster's glyphs kept in the shaper's order.
++fn cluster_groups(g: Vec<ShapedGlyph>) -> Vec<Vec<ShapedGlyph>> {
+     let mut groups: Vec<Vec<ShapedGlyph>> = Vec::new();
+     for x in g {
+         match groups.last_mut() {
+@@ -190,8 +226,7 @@ pub fn shape_run_in(
+             _ => groups.push(vec![x]),
+         }
+     }
+-    groups.sort_by_key(|grp| grp.first().map_or(0, |f| f.cluster));
+-    groups.into_iter().flatten().collect()
++    groups
+ }
+ 
+ fn shape_dir(
+@@ -439,6 +474,21 @@ mod tests {
+         assert_eq!(off.len(), 6);
+     }
+ 
++    /// A one-line label is drawn in the order `shape_visual` returns: a Hebrew run comes back
++    /// right to left (last letter first), Latin around it left to right.
++    #[test]
++    fn visual_shaping_draws_hebrew_right_to_left() {
++        let face = FontDb::global().face(DEFAULT_FAMILY, "Regular");
++        let clusters = |t: &str| shape_visual(&face, t, &[], |c| c).iter().map(|g| g.cluster).collect::<Vec<_>>();
++        assert_eq!(clusters("Ab"), vec![0, 1]);
++        assert_eq!(clusters("אבג"), vec![4, 2, 0]);
++        assert_eq!(clusters("A אב"), vec![0, 1, 4, 2]);
++        // A number in a Hebrew name keeps its digits in order, at the left of the letters.
++        assert_eq!(clusters("אב 12"), vec![5, 6, 4, 2, 0]);
++        // Hebrew then Arabic, one right-to-left run in two scripts: the Hebrew word at the right.
++        assert_eq!(clusters("אב عرب"), vec![9, 7, 5, 4, 2, 0]);
++    }
++
+     #[test]
+     fn mapping_keeps_clusters() {
+         let face = FontDb::global().face(DEFAULT_FAMILY, "Regular");
+diff --git a/crates/layout/src/ctx.rs b/crates/layout/src/ctx.rs
+index 53de8ee..6f6e4c5 100644
+--- a/crates/layout/src/ctx.rs
++++ b/crates/layout/src/ctx.rs
+@@ -41,7 +41,6 @@ pub(crate) struct Ctx<'a> {
+     /// List `num` ids touched while laying out a turned cell, to keep only their counter state.
+     pub(crate) num_log: Option<Vec<u32>>,
+     pub(crate) fields: FieldCtx,
+-    pub(crate) notes_hash: u64,
+     pub(crate) numbers: HashMap<u32, Arc<ParaLayout>>,
+     /// Automatic equation numbers so far.
+     pub(crate) eq_count: u32,
+@@ -526,7 +525,7 @@ impl Ctx<'_> {
+             page_from: if page.is_some() && !self.fields.page_from.is_empty() { hash_of(&self.fields.page_from) } else { 0 },
+             page,
+             table: table.map(|t| self.table_key(t)).unwrap_or(0),
+-            notes: if p.objects.iter().any(|o| matches!(o, InlineObject::NoteRef { .. })) { self.notes_hash } else { 0 },
++            notes: self.fields.notes_key(p),
+             excl: if exclusions.is_empty() { 0 } else { hash_of(&format!("{exclusions:?}")) },
+             space_before: space_before.to_bits(),
+             eq: if eq_here > 0 { eq_number } else { 0 },
+@@ -650,7 +649,6 @@ mod tests {
+             chain_table: None,
+             num_log: None,
+             fields: FieldCtx::default(),
+-            notes_hash: 0,
+             numbers: Default::default(),
+             eq_count: 0,
+             boxes: Default::default(),
+diff --git a/crates/layout/src/fields.rs b/crates/layout/src/fields.rs
+index 9e49df7..7c321ea 100644
+--- a/crates/layout/src/fields.rs
++++ b/crates/layout/src/fields.rs
+@@ -70,6 +70,19 @@ impl FieldCtx {
+             None => fmt.format(1),
+         }
+     }
++    /// A key for caches: the numbers of the notes paragraph `p` refers to (0 without notes), so a note
++    /// added elsewhere leaves the paragraphs whose own numbers stay as they were cached.
++    pub fn notes_key(&self, p: &wordcraft_doc::Paragraph) -> u64 {
++        let mut h = std::collections::hash_map::DefaultHasher::new();
++        let mut any = false;
++        for o in &p.objects {
++            if let wordcraft_doc::para::InlineObject::NoteRef { id, .. } = o {
++                any = true;
++                std::hash::Hash::hash(&(id, self.notes.get(id).map(|n| (n.n, n.fmt))), &mut h);
++            }
++        }
++        if any { std::hash::Hasher::finish(&h).max(1) } else { 0 }
++    }
+     /// The page a field at text offset `off` of the paragraph being laid out is on.
+     pub fn page_at(&self, off: usize) -> u32 {
+         self.page_from.iter().rev().find(|(from, _)| *from <= off).map_or(self.page, |(_, page)| *page)
+diff --git a/crates/layout/src/pass.rs b/crates/layout/src/pass.rs
+index a14da56..e38c07a 100644
+--- a/crates/layout/src/pass.rs
++++ b/crates/layout/src/pass.rs
+@@ -1,6 +1,6 @@
+ use std::collections::VecDeque;
+ 
+-use super::cache::{LayoutCache, Totals, env_hash, hash_of};
++use super::cache::{LayoutCache, Totals, env_hash};
+ use super::ctx::{Ctx, Pass, with_pct_base};
+ use super::fields::{BOOKMARK_NOT_DEFINED, BookmarkPages};
+ use super::floats::{EarlyFloats, WrapArea, early_covered, left_out_objects};
+@@ -72,11 +72,6 @@ fn new_ctx<'a>(
+     (note_pages, marks, totals): (&HashMap<u32, usize>, Option<&Arc<BookmarkPages>>, &Totals),
+ ) -> Ctx<'a> {
+     let notes = note_info(doc, opts.hides_deleted(StoryRef::Body), note_pages);
+-    let notes_hash = hash_of(&{
+-        let mut v: Vec<_> = notes.iter().map(|(a, b)| (*a, b.n, b.fmt)).collect();
+-        v.sort_by_key(|(a, ..)| *a);
+-        v
+-    });
+     Ctx {
+         doc,
+         numbering: wordcraft_doc::numbering::NumberingIndex::new(&doc.numbering),
+@@ -104,7 +99,6 @@ fn new_ctx<'a>(
+             bookmark_error: opts.bookmark_error.clone().unwrap_or_else(|| BOOKMARK_NOT_DEFINED.into()),
+             ..Default::default()
+         },
+-        notes_hash,
+         numbers: HashMap::new(),
+         eq_count: 0,
+         boxes: wordcraft_doc::BoxBudget::default(),
+diff --git a/crates/layout/src/tests.rs b/crates/layout/src/tests.rs
+index b591124..eb95aef 100644
+--- a/crates/layout/src/tests.rs
++++ b/crates/layout/src/tests.rs
+@@ -5980,6 +5980,27 @@ fn cache_reuses_unchanged_paragraphs() {
+     assert_eq!(c.misses, misses + 1);
+ }
+ 
++/// A new note lays out again only the paragraphs whose own note numbers changed: here its own and
++/// the ones after it, not the ones before.
++#[test]
++fn a_new_note_keeps_paragraphs_with_unchanged_numbers_cached() {
++    crate::test_fonts();
++    let mut d = Document::from_text(&"some text here\n".repeat(40));
++    for i in 0..40 {
++        footnote(&mut d, &Pos::body(i, 4), "a note");
++    }
++    let mut c = LayoutCache::new();
++    layout(&d, &mut c, &LayoutOptions::default());
++    let misses = c.misses;
++    footnote(&mut d, &Pos::body(37, 9), "a new note");
++    let warm = layout(&d, &mut c, &LayoutOptions::default());
++    // Paragraphs 37 to 39 and their notes, and the new note.
++    let again = c.misses - misses;
++    assert!((3..=12).contains(&again), "{again} paragraphs laid out again");
++    let cold = layout(&d, &mut LayoutCache::new(), &LayoutOptions::default());
++    assert_eq!(format!("{:?}", warm.pages), format!("{:?}", cold.pages));
++}
++
+ /// The paragraph after a heading kept with it is measured before the heading is placed. That
+ /// layout goes into the cache under the key it is placed with, so it is laid out once, with
+ /// proofing off or on, and proofing moves nothing.
+diff --git a/crates/render/src/lib.rs b/crates/render/src/lib.rs
+index cd5e39f..40b0d62 100644
+--- a/crates/render/src/lib.rs
++++ b/crates/render/src/lib.rs
+@@ -517,7 +517,7 @@ pub fn render_text_line(face: &wordcraft_fonts::FontFace, text: &str, size: f32,
+     let baseline = (h as f64 + cap * k) / 2.0;
+     let mut x = margin;
+     let colour = face.has_color_glyphs();
+-    for g in wordcraft_fonts::shape(face, text, &[], |c| c) {
++    for g in wordcraft_fonts::shape_visual(face, text, &[], |c| c) {
+         let at = view * Affine::translate((x + g.x_offset as f64 * k, baseline - g.y_offset as f64 * k)) * Affine::scale(k);
+         if colour && let Some(d) = color_glyph::drawable(face, g.gid, size * scale as f64, false) {
+             color_glyph::draw(&mut ctx, &d, at, upem, color(Rgb(0, 0, 0), 1.0), 1.0);
+@@ -540,6 +540,13 @@ pub fn render_text_line(face: &wordcraft_fonts::FontFace, text: &str, size: f32,
+     Rendered { width: w16 as u32, height: h16 as u32, pixels }
+ }
+ 
++/// How wide [`render_text_line`] draws `text` in `face` at `size` points, in points.
++pub fn text_line_width(face: &wordcraft_fonts::FontFace, text: &str, size: f32) -> f32 {
++    let upem = if face.upem.is_finite() && face.upem > 0.0 { face.upem } else { 1000.0 };
++    let units: f64 = wordcraft_fonts::shape_visual(face, text, &[], |c| c).iter().map(|g| f64::from(g.x_advance)).sum();
++    (units * f64::from(size) / upem) as f32
++}
++
+ fn draw_watermark(ctx: &mut RenderContext, view: Affine, page: &Page, wm: &wordcraft_doc::Watermark, opts: &RenderOptions) {
+     let Some((face, _, glyphs)) = wordcraft_layout::watermark_run(wm, usize::MAX) else { return };
+     let upem = face.upem.max(1.0);
+diff --git a/crates/roshem-pane/Cargo.toml b/crates/roshem-pane/Cargo.toml
+new file mode 100644
+index 0000000..845f3fb
+--- /dev/null
++++ b/crates/roshem-pane/Cargo.toml
+@@ -0,0 +1,10 @@
++[package]
++name = "roshem-pane"
++version = "0.1.0"
++edition.workspace = true
++license.workspace = true
++description = "A web page (WebView2) shown inside one of the app's windows; the one crate here that hands out a window handle"
++
++[target.'cfg(windows)'.dependencies]
++wry = { version = "0.58.2", default-features = false }
++raw-window-handle = "0.6"
+diff --git a/crates/roshem-pane/src/lib.rs b/crates/roshem-pane/src/lib.rs
+new file mode 100644
+index 0000000..7138256
+--- /dev/null
++++ b/crates/roshem-pane/src/lib.rs
+@@ -0,0 +1,97 @@
++//! A web page shown inside a window of the app, over the place a task pane leaves for it.
++//! Windows only: it is drawn by WebView2, which Windows 10 and 11 come with.
++#![cfg(windows)]
++
++use std::num::NonZeroIsize;
++use std::path::{Path, PathBuf};
++use std::sync::mpsc::{Receiver, channel};
++
++use raw_window_handle::{HandleError, HasWindowHandle, RawWindowHandle, Win32WindowHandle, WindowHandle};
++use wry::dpi::{PhysicalPosition, PhysicalSize};
++use wry::{NewWindowResponse, Rect, WebContext, WebView, WebViewBuilder, WebViewBuilderExtWindows, WebViewExtWindows};
++
++struct Owner(NonZeroIsize);
++
++impl HasWindowHandle for Owner {
++    fn window_handle(&self) -> Result<WindowHandle<'_>, HandleError> {
++        // SAFETY: the caller of `Pane::open` passes the handle of a window it is drawing at that moment.
++        Ok(unsafe { WindowHandle::borrow_raw(RawWindowHandle::Win32(Win32WindowHandle::new(self.0))) })
++    }
++}
++
++/// `[left, top, width, height]` in the window's own pixels.
++pub type Place = [i32; 4];
++
++fn rect([x, y, w, h]: Place) -> Rect {
++    Rect { position: PhysicalPosition::new(x, y).into(), size: PhysicalSize::new(w, h).into() }
++}
++
++pub struct Pane {
++    // Dropped in this order: the page before the profile it uses.
++    view: WebView,
++    _profile: WebContext,
++    owner: NonZeroIsize,
++    place: Place,
++    shown: bool,
++    said: Receiver<String>,
++}
++
++impl Pane {
++    /// Opens `url` inside the window `owner`. The page may go only to addresses that start with `url`'s folder.
++    /// `wake` runs when the page posts a message ([`Pane::said`]).
++    pub fn open(owner: NonZeroIsize, url: &str, profile: &Path, place: Place, wake: impl Fn() + 'static) -> Result<Pane, String> {
++        let (say, said) = channel();
++        let home = url.rsplit_once('/').map_or(url, |(folder, _)| folder).to_string();
++        let mut context = WebContext::new(Some(PathBuf::from(profile)));
++        let view = WebViewBuilder::new_with_web_context(&mut context)
++            .with_url(url)
++            .with_bounds(rect(place))
++            .with_focused(false)
++            .with_hotkeys_zoom(false)
++            .with_browser_accelerator_keys(false)
++            .with_navigation_handler(move |to| to.starts_with(&home) || to == "about:blank")
++            .with_new_window_req_handler(|_, _| NewWindowResponse::Deny)
++            .with_ipc_handler(move |request| {
++                let _ = say.send(request.into_body());
++                wake();
++            })
++            .build_as_child(&Owner(owner))
++            .map_err(|e| e.to_string())?;
++        Ok(Pane { view, _profile: context, owner, place, shown: true, said })
++    }
++
++    /// Shows the page at `place` of the window `owner`, moving it there from another window.
++    pub fn show(&mut self, owner: NonZeroIsize, place: Place) {
++        if owner != self.owner && self.view.reparent(owner.get()).is_ok() {
++            self.owner = owner;
++        }
++        if place != self.place && self.view.set_bounds(rect(place)).is_ok() {
++            self.place = place;
++        }
++        self.set_shown(true);
++    }
++
++    pub fn hide(&mut self) {
++        self.set_shown(false);
++    }
++
++    fn set_shown(&mut self, shown: bool) {
++        if shown != self.shown && self.view.set_visible(shown).is_ok() {
++            self.shown = shown;
++        }
++    }
++
++    /// Gives the keyboard back to the window.
++    pub fn leave(&self) {
++        let _ = self.view.focus_parent();
++    }
++
++    /// The page's next message, if one waits.
++    pub fn said(&self) -> Option<String> {
++        self.said.try_recv().ok()
++    }
++
++    pub fn run(&self, script: &str) {
++        let _ = self.view.evaluate_script(script);
++    }
++}
+diff --git a/crates/ui-egui/Cargo.toml b/crates/ui-egui/Cargo.toml
+index 3a71b1d..39b791c 100644
+--- a/crates/ui-egui/Cargo.toml
++++ b/crates/ui-egui/Cargo.toml
+@@ -57,6 +57,10 @@ chrono = { version = "0.4.45", default-features = false, features = ["clock"] }
+ # The native file dialogs (rfd) and the self-updater (ureq, ring) do not build for wasm32.
+ craft = { workspace = true, features = ["dialogs", "update"] }
+ 
++# The Roshem layout page inside the window (`roshem.rs`).
++[target.'cfg(windows)'.dependencies]
++roshem-pane = { path = "../roshem-pane" }
++
+ [target.'cfg(target_arch = "wasm32")'.dependencies]
+ # The browser clock (`SystemTime::now()`/`Instant::now()` panic on wasm32).
+ js-sys = "0.3"
+diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
+index 6295a55..c4029d5 100644
+--- a/crates/ui-egui/src/app.rs
++++ b/crates/ui-egui/src/app.rs
+@@ -371,6 +371,7 @@ impl WordApp {
+         crate::language_packs::tick(self);
+         // PDFs and prints show a page reference or a REF to a missing bookmark in the
+         // interface's language, as Word prints them in its own.
++        wordcraft_engine::set_hebrew_interface(lang.code() == "he");
+         wordcraft_engine::set_bookmark_error(i18n::tr(lang, "Error! Bookmark not defined."));
+         wordcraft_engine::set_reference_error(i18n::tr(lang, "Error! Reference source not found."));
+         // New documents are written in the interface's language when WordCraft can proof it
+@@ -518,6 +519,7 @@ impl WordApp {
+             // Typing and formatting land here, after `logic` has reported.
+             self.report_dirty();
+         }
++        crate::roshem::place(self, &ctx);
+         // The synthetic step this frame took is done even when drawing ended early.
+         self.control_ui(&ctx);
+     }
+diff --git a/crates/ui-egui/src/app/commands.rs b/crates/ui-egui/src/app/commands.rs
+index f9c5ba3..ab186fd 100644
+--- a/crates/ui-egui/src/app/commands.rs
++++ b/crates/ui-egui/src/app/commands.rs
+@@ -923,6 +923,11 @@ impl WordApp {
+                 json!({"pending": "contextMenu"})
+             }
+             "ui.paneDock" => return Some(panes::dock_command(self, p)),
++            "ui.roshem" => return Some(crate::roshem::command(self, p)),
++            "ui.roshemPane" => {
++                self.ui.roshem_pane = p.get("value").and_then(Value::as_bool).unwrap_or(!self.ui.roshem_pane);
++                json!({"shown": self.ui.roshem_pane})
++            }
+             "ui.collapseRibbon" => {
+                 self.ui.ribbon_collapsed = !self.ui.ribbon_collapsed;
+                 json!({"collapsed": self.ui.ribbon_collapsed})
+@@ -1649,6 +1654,7 @@ pub(crate) fn works_without_document(id: &str) -> bool {
+             | "ui.fileBrowser"
+             | "ui.makeDefaultApp"
+             | "ui.discord"
++            | "ui.roshemPane"
+             | "ui.caretAnimation"
+             | "ui.startScreen"
+             | "ui.citations.provider"
+diff --git a/crates/ui-egui/src/backstage.rs b/crates/ui-egui/src/backstage.rs
+index 281650b..fecd694 100644
+--- a/crates/ui-egui/src/backstage.rs
++++ b/crates/ui-egui/src/backstage.rs
+@@ -162,7 +162,6 @@ fn activated<K, E>(events: Vec<CollectionEvent<K, E>>) -> Vec<K> {
+ #[derive(Default)]
+ struct MenuChoice {
+     about: Cell<bool>,
+-    discord: Cell<bool>,
+ }
+ 
+ /// The File page, shown in the shell's page slot: the side menu and the active page. Without a
+@@ -192,10 +191,9 @@ pub(crate) fn show(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut WordApp) {
+     let page_band = (band - craft::ui::contract::pad_of(&craft::ui::runtime::env::Env::of(ui).tokens, Pad::Page)).max(0.0);
+     let choice = MenuChoice::default();
+     let current = app.ui.backstage_page.clone();
+-    let show_discord = app.ui.show_discord;
+     // The row starts at the reading start, so the side menu is at the right in a mirrored interface.
+     let _ = Row::new().fill().show(ui, |ui, _| {
+-        side_menu(ui, band, &current, has_document, show_discord, &choice);
++        side_menu(ui, band, &current, has_document, &choice);
+         let print = current == "print";
+         // Stacked rows' spacing between a page's controls, as production's (Browse… over Browse in WordCraft…).
+         // The page stands on the window's background (production's `t.ribbon`, #f9f9f9 light), not the white panel,
+@@ -213,9 +211,6 @@ pub(crate) fn show(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut WordApp) {
+     if choice.about.get() {
+         let _ = crate::dialogs::open(app, "about", &json!({}));
+     }
+-    if choice.discord.get() {
+-        let _ = app.run("ui.discord", json!({}));
+-    }
+ }
+ 
+ /// The active page's body.
+@@ -284,9 +279,8 @@ fn back_button(ui: &mut Ui) {
+ }
+ 
+ /// The side menu: Back, one button per page (the page buttons are one inspected region, from which
+-/// the keytips take their rects), then About and the community link unless the user turned the
+-/// community button off, as the title bar's pill does.
+-fn side_menu(ui: &mut Ui, band: f32, current: &str, has_document: bool, show_discord: bool, choice: &MenuChoice) {
++/// the keytips take their rects), then About.
++fn side_menu(ui: &mut Ui, band: f32, current: &str, has_document: bool, choice: &MenuChoice) {
+     // At least the side menu's width and as tall as the window, About at its foot (production's 200 pt full-height
+     // rail); its rows are the side menu place's (production's 38 pt rows of 14 pt names).
+     let _ = Stack::new()
+@@ -301,7 +295,7 @@ fn side_menu(ui: &mut Ui, band: f32, current: &str, has_document: bool, show_dis
+             ui.add_space(band);
+             back_button(ui);
+         })
+-        // The community link above About, both at the reading start, as production's bottom links: rows of the side
++        // About and Exit at the reading start, as production's bottom links: rows of the side
+         // menu place too, so they read in the rail's white ink over the brand colour, not a panel button's dark ink.
+         .footer(move |ui, _| {
+             with_env(
+@@ -309,7 +303,7 @@ fn side_menu(ui: &mut Ui, band: f32, current: &str, has_document: bool, show_dis
+                 |overrides| {
+                     overrides.values.set(ControlPlace::SideMenu);
+                 },
+-                |ui| footer_links(ui, show_discord, choice),
++                |ui| footer_links(ui, choice),
+             );
+         })
+         .show(ui, |ui, _| {
+@@ -326,15 +320,8 @@ fn side_menu(ui: &mut Ui, band: f32, current: &str, has_document: bool, show_dis
+         });
+ }
+ 
+-/// The side menu's foot: the community link (unless the user turned it off) above About.
+-fn footer_links(ui: &mut Ui, show_discord: bool, choice: &MenuChoice) {
+-    if show_discord {
+-        // The face paints the translated name, which is also the accessible name, so it starts with what is seen.
+-        let button = menu_button("Discord community", crate::icons::id("discordPill")).id_salt("backstage-discord");
+-        if clicked(&button.show(ui)) {
+-            choice.discord.set(true);
+-        }
+-    }
++/// The side menu's foot: About and Exit.
++fn footer_links(ui: &mut Ui, choice: &MenuChoice) {
+     if clicked(&menu_button("About", IconId::new("railAbout")).id_salt("backstage-about").show(ui)) {
+         choice.about.set(true);
+     }
+diff --git a/crates/ui-egui/src/canvas.rs b/crates/ui-egui/src/canvas.rs
+index f1c52e7..a13ea74 100644
+--- a/crates/ui-egui/src/canvas.rs
++++ b/crates/ui-egui/src/canvas.rs
+@@ -298,6 +298,8 @@ pub struct CanvasState {
+     pub(crate) paste_event_consumed_same_frame: bool,
+     /// Mod+Shift+V was pressed in this frame, before `run_fired` runs in the next frame (#8547).
+     pub(crate) mod_shift_v_pressed: bool,
++    /// Ctrl and the right (`true`) or left Shift are held and nothing else was pressed since.
++    pub(crate) direction_keys: Option<bool>,
+ }
+ 
+ type PreviewPage = (wordcraft_doc::Document, wordcraft_engine::Selection, Arc<DocLayout>);
+@@ -547,6 +549,7 @@ impl Default for CanvasState {
+             paste_event_follows_chord: cfg!(target_arch = "wasm32"),
+             paste_event_consumed_same_frame: false,
+             mod_shift_v_pressed: false,
++            direction_keys: None,
+         }
+     }
+ }
+@@ -817,6 +820,7 @@ fn overshoot(target: (f32, f32), view: (f32, f32)) -> f64 {
+ fn run_page_tool(app: &mut WordApp, ui: &Ui, layout: &Arc<DocLayout>, body: &PageBody<'_>, pass: &ToolPass) -> ToolHostResponse {
+     // Page keys reach the page in every tool mode, once per pass, before the host runs.
+     // PLAN: assumed `keys::page_input(app: &mut WordApp, input: &[EditorInput], pass: &ToolPass, ctx: &egui::Context)` (canvas-w10).
++    crate::keys::direction_keys(app, ui.ctx());
+     crate::keys::page_input(app, &pass.editor_input, pass, ui.ctx());
+     let host = ToolHost::new().enabled(!app.modal_open());
+     if let Some(mut tool) = crate::ink::active_tool(app, body) {
+diff --git a/crates/ui-egui/src/chrome.rs b/crates/ui-egui/src/chrome.rs
+index b1d1eb5..4604c16 100644
+--- a/crates/ui-egui/src/chrome.rs
++++ b/crates/ui-egui/src/chrome.rs
+@@ -327,6 +327,7 @@ impl WordApp {
+         self.ui.language.hash(&mut h);
+         self.ui.quick_access_toolbar.hash(&mut h);
+         self.ui.show_discord.hash(&mut h);
++        self.ui.roshem_pane.hash(&mut h);
+         self.ui.backstage.hash(&mut h);
+         self.chrome.title_fit.step().hash(&mut h);
+         self.chrome.focus_tick.hash(&mut h);
+diff --git a/crates/ui-egui/src/chrome/title_bar.rs b/crates/ui-egui/src/chrome/title_bar.rs
+index 34636ad..8edf137 100644
+--- a/crates/ui-egui/src/chrome/title_bar.rs
++++ b/crates/ui-egui/src/chrome/title_bar.rs
+@@ -1,4 +1,4 @@
+-//! The title bar: AutoSave, the Quick Access Toolbar, the document title, search, community and account.
++//! The title bar: AutoSave, the Quick Access Toolbar, the document title, search and account.
+ 
+ use std::cell::RefCell;
+ 
+@@ -6,10 +6,7 @@ use craft::behavior::IconId;
+ use craft::keymap::CommandRef;
+ use craft::menu::RibbonMenuRequest;
+ use craft::review::ui::Avatar;
+-use craft::theme::variant::Tone;
+-use craft::theme::{ControlSize, CustomVariant, Emphasis, RadiusStep, Tokens, Variant, VariantLook};
+-use craft::ui::buttons::button::ButtonStyleKey;
+-use craft::ui::buttons::icon_button::IconButtonStyleKey;
++use craft::theme::ControlSize;
+ use craft::ui::buttons::{Button, IconButton};
+ use craft::ui::choice::Switch;
+ use craft::ui::contract::{AfterInk, Bind, BodyCx, Props as _, Show as _, ShowCollection as _, ShowContainer as _, TooltipSpec, Trigger};
+@@ -258,45 +255,11 @@ fn qat_menu(app: &mut WordApp, ui: &mut Ui) -> egui::Rect {
+     out.response.rect
+ }
+ 
+-/// Solid accent pill look for the full title bar Discord button (#656, #7311).
+-fn discord_pill_look(tokens: &Tokens) -> VariantLook {
+-    VariantLook::of(Emphasis::Solid, Tone::Accent, tokens).radius(RadiusStep::Pill)
+-}
+-
+-/// Solid accent look for the compact icon-only Discord button when the title bar narrows (#5886, #7311).
+-fn discord_icon_look(tokens: &Tokens) -> VariantLook {
+-    VariantLook::of(Emphasis::Solid, Tone::Accent, tokens)
+-}
+-
+-const DISCORD_PILL: CustomVariant = CustomVariant::new::<ButtonStyleKey>("wordcraft.discord-pill", discord_pill_look);
+-const DISCORD_ICON: CustomVariant = CustomVariant::new::<IconButtonStyleKey>("wordcraft.discord-icon", discord_icon_look);
+-
+-/// Search, the community button and the account, at the end of the bar; returns the rect they took. In a narrow
+-/// window they give way by `step` (#5886, as the old bar's fit): at 1 the Discord button drops its label, at 2 the
+-/// search shows its magnifier alone as well.
++/// Search and the account, at the end of the bar; returns the rect they took. In a narrow
++/// window they give way by `step` (#5886, as the old bar's fit): at 2 the
++/// search shows its magnifier alone.
+ fn trailing(app: &mut WordApp, ui: &mut Ui, step: usize) -> Option<egui::Rect> {
+     let mut rects = vec![super::search::show(app, ui, step >= 2)];
+-    if app.ui.show_discord {
+-        let tip = TooltipSpec::new(tl!("Join the ArtCraft community on Discord").to_string());
+-        let clicked = if step >= 1 {
+-            let out = IconButton::new(IconId::new("discordPill"))
+-                .label(tl!("Discord").to_string())
+-                .variant(Variant::Custom(DISCORD_ICON))
+-                .glyphs(GlyphRole::Tool)
+-                .tooltip(tip)
+-                .show(ui);
+-            rects.push(out.response.rect);
+-            out.response.clicked()
+-        } else {
+-            let out =
+-                Button::new(tl!("Discord").to_string()).icon(IconId::new("discordPill")).variant(Variant::Custom(DISCORD_PILL)).tooltip(tip).show(ui);
+-            rects.push(out.response.rect);
+-            out.clicked()
+-        };
+-        if clicked {
+-            let _ = app.run("ui.discord", json!({}));
+-        }
+-    }
+     let initials: String = app.session.user_initials().chars().take(2).collect();
+     let out = Avatar::new(app.session.author.clone())
+         .initials(initials)
+diff --git a/crates/ui-egui/src/credits.rs b/crates/ui-egui/src/credits.rs
+index a104ca9..f816421 100644
+--- a/crates/ui-egui/src/credits.rs
++++ b/crates/ui-egui/src/credits.rs
+@@ -115,7 +115,6 @@ fn about_info_for(identity: crate::os_window::LaunchIdentity, commit: Option<&st
+     AboutInfo::new(name, blurb, version)
+         .links([
+             AboutLink::new(tl!("getartcraft.com/apps/wordcraft").to_string(), "https://getartcraft.com/apps/wordcraft"),
+-            AboutLink::new(tl!("Join us on Discord: discord.gg/artcraft").to_string(), "https://discord.gg/artcraft"),
+             AboutLink::new(tl!("Source code: github.com/storytold/wordcraft").to_string(), "https://github.com/storytold/wordcraft"),
+         ])
+         .built_with(tl!("MIT OR Apache-2.0. Copyright (c) 2026 ArtCraft Team and the WordCraft contributors.").to_string())
+diff --git a/crates/ui-egui/src/dialogs.rs b/crates/ui-egui/src/dialogs.rs
+index 300deb2..032ca41 100644
+--- a/crates/ui-egui/src/dialogs.rs
++++ b/crates/ui-egui/src/dialogs.rs
+@@ -75,7 +75,7 @@ fn route(app: &mut WordApp, name: &str, params: &Value, parent: Option<DialogId>
+         "link" => link::open(app, name, params, parent),
+         "bookmark" | "icons" => bookmarks::open(app, name, params, parent),
+         "pasteSpecial" => paste_special::open(app, name, params, parent),
+-        "renameDocument" | "insertTable" | "watermark" | "fieldCode" | "editFieldCode" | "tableCellMargins" => {
++        "renameDocument" | "roshemSystem" | "insertTable" | "watermark" | "fieldCode" | "editFieldCode" | "tableCellMargins" => {
+             simple_forms::open(app, name, params, parent)
+         }
+         "wordCount" | "zoom" => dialogs_view::open(app, name, params, parent),
+diff --git a/crates/ui-egui/src/dialogs/customize_keyboard.rs b/crates/ui-egui/src/dialogs/customize_keyboard.rs
+index 4675b92..76166a6 100644
+--- a/crates/ui-egui/src/dialogs/customize_keyboard.rs
++++ b/crates/ui-egui/src/dialogs/customize_keyboard.rs
+@@ -89,6 +89,7 @@ const TAB_FILTERS: [fn(&CommandDef) -> bool; TABS.len()] = [
+     in_tab::<10>,
+     in_tab::<11>,
+     in_tab::<12>,
++    in_tab::<13>,
+ ];
+ 
+ /// Categories as Word lists them: the ribbon tabs (not the framework's menu and panel ids), the contextual tabs, the
+diff --git a/crates/ui-egui/src/dialogs/dialogs_lists.rs b/crates/ui-egui/src/dialogs/dialogs_lists.rs
+index ea487cb..c28f46b 100644
+--- a/crates/ui-egui/src/dialogs/dialogs_lists.rs
++++ b/crates/ui-egui/src/dialogs/dialogs_lists.rs
+@@ -29,8 +29,9 @@ use crate::colors::{AutoFace, ColorFieldEmpty, Palette};
+ use crate::options::lengths;
+ 
+ /// Number styles a level can have: OOXML name and a sample.
+-const STYLES: [(&str, &str); 10] = [
++const STYLES: [(&str, &str); 11] = [
+     ("decimal", "1, 2, 3, …"),
++    ("hebrew1", "א, ב, ג, …"),
+     ("lowerLetter", "a, b, c, …"),
+     ("upperLetter", "A, B, C, …"),
+     ("lowerRoman", "i, ii, iii, …"),
+diff --git a/crates/ui-egui/src/dialogs/dialogs_notes.rs b/crates/ui-egui/src/dialogs/dialogs_notes.rs
+index fe8682b..87153ed 100644
+--- a/crates/ui-egui/src/dialogs/dialogs_notes.rs
++++ b/crates/ui-egui/src/dialogs/dialogs_notes.rs
+@@ -24,8 +24,9 @@ use crate::dialogs::host::{Asks, WordForm, open_form};
+ 
+ /// Number formats notes offer: OOXML name and a sample (not translated). The Format Page Numbers
+ /// dialog offers the same list (#1113).
+-pub(crate) const FORMATS: [(&str, &str); 5] = [
++pub(crate) const FORMATS: [(&str, &str); 6] = [
+     ("decimal", "1, 2, 3, …"),
++    ("hebrew1", "א, ב, ג, …"),
+     ("lowerLetter", "a, b, c, …"),
+     ("upperLetter", "A, B, C, …"),
+     ("lowerRoman", "i, ii, iii, …"),
+diff --git a/crates/ui-egui/src/dialogs/simple_forms.rs b/crates/ui-egui/src/dialogs/simple_forms.rs
+index 1e8c027..8447b2c 100644
+--- a/crates/ui-egui/src/dialogs/simple_forms.rs
++++ b/crates/ui-egui/src/dialogs/simple_forms.rs
+@@ -21,6 +21,7 @@ pub(crate) fn open(app: &mut WordApp, name: &str, _params: &Value, parent: Optio
+     let ctx = app.ctx.clone().unwrap_or_default();
+     match name {
+         "renameDocument" => Some(open_rename(app, &ctx, parent)),
++        "roshemSystem" => Some(open_roshem_system(app, &ctx, parent)),
+         "insertTable" => Some(open_insert_table(app, &ctx, parent)),
+         "watermark" => Some(open_watermark(app, &ctx, parent)),
+         "fieldCode" => Some(open_field_code(app, &ctx, parent, None)),
+@@ -81,6 +82,25 @@ fn settle_rename(app: &mut WordApp, _: &Context, id: DialogId) -> Settle {
+     })
+ }
+ 
++fn open_roshem_system(app: &mut WordApp, ctx: &Context, parent: Option<DialogId>) -> DialogId {
++    let fields = DialogFields::from_pairs([("name", "")]);
++    let dialog = HostedParamDialog::new(ctx, "roshemSystem", fields, |fields| {
++        let params = vec![Param::new("name", tl!("Name of the note system").to_string(), ParamKind::text("")).max_chars(60)];
++        ParamDialog::command("roshemSystem", tl!("New Note System").to_string(), params).values(Bind::bound(fields)).alt_resets(false)
++    });
++    open_hosted(app, parent, dialog, settle_roshem_system)
++}
++
++fn settle_roshem_system(app: &mut WordApp, _: &Context, id: DialogId) -> Settle {
++    settle_with(app, id, |app, result| {
++        let name = result.fields.text("name").unwrap_or_default().trim().to_string();
++        if name.is_empty() {
++            return Err(tl!("Type a name.").to_string());
++        }
++        crate::roshem::new_system(app, &name)
++    })
++}
++
+ fn open_insert_table(app: &mut WordApp, ctx: &Context, parent: Option<DialogId>) -> DialogId {
+     let fields = DialogFields::from_pairs([("cols", 5_i64), ("rows", 2_i64)]);
+     let dialog = HostedParamDialog::new(ctx, "insertTable", fields, |fields| {
+diff --git a/crates/ui-egui/src/i18n.rs b/crates/ui-egui/src/i18n.rs
+index 6696722..599135d 100644
+--- a/crates/ui-egui/src/i18n.rs
++++ b/crates/ui-egui/src/i18n.rs
+@@ -77,7 +77,7 @@ pub struct LangInfo {
+ 
+ /// The languages WordCraft offers, when their catalogs are embedded. English first: it is the
+ /// fallback and the source language.
+-pub static LANGUAGES: [LangInfo; 30] = [
++pub static LANGUAGES: [LangInfo; 31] = [
+     LangInfo { code: "en", prefer_hans: false, editing_lang: None },
+     // Simplified Chinese; `zh`, `zh-CN`, `zh-SG` and `zh-Hans-*` resolve here (the crate's matching).
+     LangInfo { code: "zh-hans", prefer_hans: true, editing_lang: None },
+@@ -142,12 +142,16 @@ pub static LANGUAGES: [LangInfo; 30] = [
+     // Hindi, Devanagari script; `hi`, `hi-IN` and `hi_IN.UTF-8` resolve here. WordCraft doesn't proof
+     // Hindi yet, so it doesn't set the language of new documents.
+     LangInfo { code: "hi", prefer_hans: false, editing_lang: None },
++    // Hebrew; `he`, `he-IL` and `he_IL.UTF-8` resolve here. The interface fonts have no Hebrew
++    // letters: the app borrows an installed face for them (`WordApp::ensure_language_fonts`).
++    // Written right to left: see [`RTL_LANGUAGES`] and [`Lang::rtl`].
++    LangInfo { code: "he", prefer_hans: false, editing_lang: None },
+ ];
+ 
+ /// Interface languages written right to left. Their catalogs are written in typing order and
+ /// egui's text layout orders each line itself, so the lookups return them as they are; the window
+ /// is mirrored ([`crate::rtl`]).
+-const RTL_LANGUAGES: [&str; 1] = ["ar"];
++const RTL_LANGUAGES: [&str; 2] = ["ar", "he"];
+ 
+ /// A language the UI can be shown in: English, or an offered language whose catalogs are embedded.
+ #[derive(Clone, Copy)]
+@@ -208,6 +212,21 @@ impl Lang {
+         RTL_LANGUAGES.contains(&self.code())
+     }
+ 
++    /// Letters a font list entry shows after the name of a font that has them, as Word does for
++    /// the scripts it's set up to write: Hebrew in the Hebrew interface.
++    pub fn font_sample(self) -> Option<&'static str> {
++        match self.code() {
++            "he" => Some("אבגד הוז"),
++            _ => None,
++        }
++    }
++
++    /// The embedded catalogs (shared, then WordCraft's) this language reads; none for English.
++    pub fn catalog_texts(self) -> impl Iterator<Item = &'static str> {
++        let code = self.code();
++        CRAFT_I18N.iter().filter(move |(c, ..)| c.eq_ignore_ascii_case(code)).flat_map(|(_, shared, app)| [*shared, *app])
++    }
++
+     pub fn prefers_hans(self) -> bool {
+         self.info().is_some_and(|l| l.prefer_hans)
+     }
+diff --git a/crates/ui-egui/src/i18n/tests.rs b/crates/ui-egui/src/i18n/tests.rs
+index c9c6104..195123d 100644
+--- a/crates/ui-egui/src/i18n/tests.rs
++++ b/crates/ui-egui/src/i18n/tests.rs
+@@ -196,8 +196,11 @@ fn a_system_locale_and_a_saved_preference_pick_the_language_and_leave_the_docume
+     assert_eq!(lang_from_tag("sr-Latn-RS"), Some(lang("sr-latn")));
+     if let Some(ar) = Lang::from_code("ar") {
+         assert!(ar.rtl());
+-        assert!(Lang::all().filter(|l| l.rtl()).eq([ar]), "Arabic is the only right-to-left language");
+     }
++    if let Some(he) = Lang::from_code("he") {
++        assert!(he.rtl());
++    }
++    assert!(Lang::all().filter(|l| l.rtl()).all(|l| matches!(l.code(), "ar" | "he")), "Arabic and Hebrew are the right-to-left languages");
+ }
+ 
+ /// The interface language names the language of new documents where WordCraft can proof it, and
+@@ -476,3 +479,28 @@ fn diagram_tab_display_keeps_the_legacy_identity() {
+     assert_eq!(location("SmartArt Design › Diagram Styles"), "Diagram-FX › Styles-FX");
+     apply_language(Lang::EN);
+ }
++
++/// Hebrew, from the pinned catalogs: its locales and the saved setting pick it, and it shares
++/// right-to-left layout with Arabic.
++#[test]
++fn hebrew_locales_and_saved_preference_work_without_changing_the_document() {
++    needs_catalogs!();
++    let he = Lang::from_code("he").expect("the catalogs craft-i18n.rev pins have Hebrew");
++    for tag in ["he", "he-IL", "he_IL.UTF-8", "HE-il", "he-Hebr-IL"] {
++        assert_eq!(lang_from_tag(tag), Some(he), "{tag}");
++    }
++    assert_eq!(first_supported([UNSUPPORTED, "he-IL", "en-US"]), Some(he));
++    let mut app = crate::WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::new()), Default::default());
++    let before = serde_json::to_value(&app.session.doc).unwrap();
++    let result = app.run("ui.language", serde_json::json!({"value": "HE"})).unwrap();
++    assert_eq!(result["effective"], "he");
++    assert_eq!(app.ui.language, "he");
++    assert!(result["available"].as_array().unwrap().iter().any(|l| l["code"] == "he" && l["name"] == "עברית"));
++    assert_eq!(serde_json::to_value(&app.session.doc).unwrap(), before);
++    let saved = serde_json::to_string(&app.ui).unwrap();
++    let restored: crate::prefs::Prefs = serde_json::from_str(&saved).unwrap();
++    assert_eq!(Lang::from_pref(&restored.language), he);
++    assert!(he.rtl());
++    assert!(!he.uses_cjk());
++    assert!(Lang::all().filter(|l| !matches!(l.code(), "ar" | "he")).all(|l| !l.rtl()), "only Arabic and Hebrew are right-to-left");
++}
+diff --git a/crates/ui-egui/src/icons/glyphs.rs b/crates/ui-egui/src/icons/glyphs.rs
+index 4de5026..3828fb6 100644
+--- a/crates/ui-egui/src/icons/glyphs.rs
++++ b/crates/ui-egui/src/icons/glyphs.rs
+@@ -80,12 +80,16 @@ pub(super) static ICONS: &[TextIcon] = &[
+ pub(super) struct TextIcon(pub(super) &'static str);
+ 
+ impl Glyph for TextIcon {
+-    fn paint(&self, painter: &Painter, tokens: &UiTokens, rect: Rect, color: Color32, _mirrored: bool) {
++    fn directional(&self) -> bool {
++        matches!(self.0, "numbering" | "multilevel")
++    }
++
++    fn paint(&self, painter: &Painter, tokens: &UiTokens, rect: Rect, color: Color32, mirrored: bool) {
+         // The framework passes `text.disabled` as `color` to a disabled button, and a glyph has no other way
+         // to learn that; then both inks go grey (the accent ink would stay bright on a disabled button).
+         let disabled = color == rgba_color(tokens.color.text.disabled);
+         let accent = if disabled { color } else { rgba_color(tokens.color.accent.solid) };
+-        let pen = Pen { p: painter, r: rect, c: color, a: accent, w: 1.25, d: disabled };
++        let pen = Pen { p: painter, r: rect, c: color, a: accent, w: 1.25, d: disabled, m: mirrored };
+         paint(&pen, self.0);
+     }
+ }
+@@ -98,6 +102,8 @@ struct Pen<'a> {
+     w: f32,
+     /// Disabled: the fixed colours (a red bar, a green tick) go grey too, as an SVG's fixed layers do.
+     d: bool,
++    /// Mirrored in a right-to-left interface (only for [`TextIcon::directional`] icons).
++    m: bool,
+ }
+ 
+ impl Pen<'_> {
+@@ -109,6 +115,7 @@ impl Pen<'_> {
+         self.r.width().min(self.r.height()) / 20.0
+     }
+     fn pt(&self, x: f32, y: f32) -> Pos2 {
++        let x = if self.m { 20.0 - x } else { x };
+         let s = self.s();
+         let o = self.r.center() - vec2(10.0 * s, 10.0 * s);
+         pos2(o.x + x * s, o.y + y * s)
+@@ -402,8 +409,15 @@ mod tests {
+         let ctx = egui::Context::default();
+         let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+             let painter = ui.painter().clone();
+-            let pen =
+-                Pen { p: &painter, r: Rect::from_min_size(pos2(0.0, 0.0), vec2(20.0, 20.0)), c: Color32::BLACK, a: Color32::BLUE, w: 1.25, d: false };
++            let pen = Pen {
++                p: &painter,
++                r: Rect::from_min_size(pos2(0.0, 0.0), vec2(20.0, 20.0)),
++                c: Color32::BLACK,
++                a: Color32::BLUE,
++                w: 1.25,
++                d: false,
++                m: false,
++            };
+             for icon in ICONS {
+                 assert!(paint(&pen, icon.0), "{} has no drawing", icon.0);
+             }
+diff --git a/crates/ui-egui/src/keys.rs b/crates/ui-egui/src/keys.rs
+index 8fd4433..cec266a 100644
+--- a/crates/ui-egui/src/keys.rs
++++ b/crates/ui-egui/src/keys.rs
+@@ -11,7 +11,7 @@ mod canvas;
+ mod ime;
+ mod shortcuts;
+ 
+-pub(crate) use canvas::{mod_shift_v_key_pressed, page_input, tick_paste_wait, window_cancel};
++pub(crate) use canvas::{direction_keys, mod_shift_v_key_pressed, page_input, tick_paste_wait, window_cancel};
+ pub(crate) use ime::report_editor;
+ #[cfg(test)]
+ use ime::{ImeProof, MAX_IME_COMMIT_BYTES, MAX_IME_PREEDIT_BYTES, classify_ime_proof};
+diff --git a/crates/ui-egui/src/keys/canvas.rs b/crates/ui-egui/src/keys/canvas.rs
+index 76d4fa3..4688327 100644
+--- a/crates/ui-egui/src/keys/canvas.rs
++++ b/crates/ui-egui/src/keys/canvas.rs
+@@ -133,6 +133,43 @@ pub(crate) fn tick_paste_wait(app: &mut WordApp, ctx: &egui::Context) {
+     }
+ }
+ 
++/// The direction Ctrl and a Shift key ask for once they are let go, right Shift for right to left, as in
++/// Word. Any other key or a click between makes them part of a shortcut or a selection instead.
++fn direction_asked(held: &mut Option<bool>, events: &[egui::Event]) -> Option<bool> {
++    let mut asked = None;
++    for event in events {
++        match event {
++            egui::Event::Key { key: Key::ShiftLeft | Key::ShiftRight, repeat: true, .. }
++            | egui::Event::Key { key: Key::ControlLeft | Key::ControlRight, repeat: true, .. } => {}
++            egui::Event::Key { key: key @ (Key::ShiftLeft | Key::ShiftRight), pressed: true, modifiers, .. } => {
++                *held = (modifiers.ctrl && !modifiers.alt && held.is_none()).then_some(*key == Key::ShiftRight);
++            }
++            egui::Event::Key { key: Key::ShiftLeft | Key::ShiftRight | Key::ControlLeft | Key::ControlRight, pressed: false, .. } => {
++                asked = held.take().or(asked);
++            }
++            egui::Event::Key { .. } | egui::Event::Text(_) | egui::Event::PointerButton { .. } | egui::Event::WindowFocused(_) | egui::Event::MouseWheel { .. } => {
++                *held = None;
++            }
++            _ => {}
++        }
++    }
++    asked
++}
++
++/// Ctrl with the right or left Shift sets the paragraph's direction while the page has the keyboard.
++pub(crate) fn direction_keys(app: &mut WordApp, ctx: &egui::Context) {
++    if !app.canvas.focused(ctx) || app.keytips_active || app.session.view.read_mode {
++        app.canvas.direction_keys = None;
++        return;
++    }
++    let mut held = app.canvas.direction_keys;
++    let asked = ctx.input(|i| direction_asked(&mut held, &i.events));
++    app.canvas.direction_keys = held;
++    if let Some(rtl) = asked {
++        let _ = app.run(if rtl { "para.rtl" } else { "para.ltr" }, json!({}));
++    }
++}
++
+ /// Whether a Mod+Shift+V key press event arrived in `ctx` this frame.
+ pub(crate) fn mod_shift_v_key_pressed(ctx: &egui::Context) -> bool {
+     let mac = craft::ui::runtime::windows::os_of(ctx) == craft::host::target::Os::Mac;
+@@ -858,3 +895,27 @@ mod tests {
+         }
+     }
+ }
++
++#[cfg(test)]
++mod direction_tests {
++    use super::{Key, Modifiers, direction_asked};
++
++    fn key(key: Key, pressed: bool, modifiers: Modifiers) -> egui::Event {
++        egui::Event::Key { key, physical_key: None, pressed, repeat: false, modifiers }
++    }
++
++    #[test]
++    fn ctrl_and_a_shift_ask_for_a_direction_only_alone() {
++        let ctrl = Modifiers { ctrl: true, command: true, ..Default::default() };
++        let both = Modifiers { shift: true, ..ctrl };
++        for (shift, rtl) in [(Key::ShiftRight, true), (Key::ShiftLeft, false)] {
++            let mut held = None;
++            assert_eq!(direction_asked(&mut held, &[key(Key::ControlLeft, true, ctrl), key(shift, true, both)]), None);
++            assert_eq!(direction_asked(&mut held, &[key(shift, false, ctrl)]), Some(rtl));
++            assert_eq!(direction_asked(&mut held, &[key(Key::ControlLeft, false, Modifiers::NONE)]), None);
++            // Ctrl+Shift+N, and Shift without Ctrl.
++            assert_eq!(direction_asked(&mut held, &[key(shift, true, both), key(Key::N, true, both), key(shift, false, ctrl)]), None);
++            assert_eq!(direction_asked(&mut held, &[key(shift, true, Modifiers::SHIFT), key(shift, false, Modifiers::NONE)]), None);
++        }
++    }
++}
+diff --git a/crates/ui-egui/src/keytips.rs b/crates/ui-egui/src/keytips.rs
+index fcffeaa..76a863e 100644
+--- a/crates/ui-egui/src/keytips.rs
++++ b/crates/ui-egui/src/keytips.rs
+@@ -91,9 +91,10 @@ fn with_menu_commands(ctx: &egui::Context, recorded: Arc<Recorded>) -> Arc<Recor
+ 
+ /// Word's tab letters, as Word for Windows shows them after Alt (File F, Design G, References S,
+ /// Review R, View W, Help Y). File opens the Backstage.
+-const TAB_LETTERS: [(&str, &str); 11] = [
++const TAB_LETTERS: [(&str, &str); 12] = [
+     ("File", "F"),
+     ("Home", "H"),
++    ("Roshem", "X"),
+     ("Insert", "N"),
+     ("Draw", "D"),
+     ("Design", "G"),
+@@ -260,6 +261,10 @@ fn controls(tab: &str) -> Vec<Control> {
+             c("Dictate", "tools.dictate"),
+             c("Editor", "review.spelling"),
+         ],
++        "Roshem" => vec![
++            p("Plain Footnote", "ui.roshem", serde_json::json!({"action": "note"})),
++            c("Page Layout", "ui.roshemPane"),
++        ],
+         "Insert" => vec![
+             m("Cover Page", "insert.coverPage"),
+             c("Blank Page", "insert.blankPage"),
+@@ -425,7 +430,7 @@ fn controls(tab: &str) -> Vec<Control> {
+             c("Full Screen", "view.fullScreen"),
+             c("Macros", "tools.macros"),
+         ],
+-        "Help" => vec![d("Help", "about"), c("Community Discord", "ui.discord"), d("Commands", "commands")],
++        "Help" => vec![d("Help", "about"), d("Commands", "commands")],
+         "Table Design" => {
+             vec![m("Shading", "table.shading"), m("Borders", "table.borders"), c("Border Painter", "table.borderPainter")]
+         }
+diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
+index 3850691..9968a04 100644
+--- a/crates/ui-egui/src/lib.rs
++++ b/crates/ui-egui/src/lib.rs
+@@ -68,6 +68,7 @@ pub mod proofing_pane;
+ pub mod read_aloud;
+ mod restrict_pane;
+ pub mod ribbon;
++mod roshem;
+ mod save_types;
+ pub mod screen_text;
+ pub mod scroll;
+diff --git a/crates/ui-egui/src/options.rs b/crates/ui-egui/src/options.rs
+index 9b0314c..f96ee9d 100644
+--- a/crates/ui-egui/src/options.rs
++++ b/crates/ui-egui/src/options.rs
+@@ -354,7 +354,6 @@ impl PreferencesModel for OptionsModel<'_> {
+                         b("general.miniToolbar", tl!("Show the mini toolbar when text is selected"), app.ui.mini_toolbar),
+                         b("general.darkPage", tl!("Dark page (white text on black)"), app.session.view.dark_mode)
+                             .help(tl!("Show documents with their colours inverted, like View › Switch Modes. Saving, printing and PDFs are unchanged.")),
+-                        b("general.showCommunity", tl!("Show the community button in the title bar"), app.ui.show_discord),
+                         b(
+                             "general.fontDownloadNotice",
+                             tl!("Tell me when a document's missing fonts can be downloaded"),
+diff --git a/crates/ui-egui/src/panes.rs b/crates/ui-egui/src/panes.rs
+index 37c66a7..bf370bd 100644
+--- a/crates/ui-egui/src/panes.rs
++++ b/crates/ui-egui/src/panes.rs
+@@ -56,6 +56,8 @@ pub enum Pane {
+     RestrictEditing,
+     Proofing,
+     Comments,
++    /// The Roshem page layout ([`crate::roshem`]).
++    Roshem,
+ }
+ 
+ impl Pane {
+@@ -72,6 +74,7 @@ impl Pane {
+             Self::RestrictEditing => "Restrict Editing",
+             Self::Proofing => "Proofing",
+             Self::Comments => "Comments",
++            Self::Roshem => "Page Layout",
+         }
+     }
+ 
+@@ -90,6 +93,7 @@ impl Pane {
+             Self::RestrictEditing => (PaneEdge::End, 270.0),
+             Self::Proofing => (PaneEdge::End, 400.0),
+             Self::Comments => (PaneEdge::End, 290.0),
++            Self::Roshem => (PaneEdge::End, 460.0),
+         }
+     }
+ 
+@@ -123,10 +127,11 @@ impl Pane {
+             Self::RestrictEditing => "restrictEditing",
+             Self::Proofing => "proofing",
+             Self::Comments => "comments",
++            Self::Roshem => "roshem",
+         }
+     }
+ 
+-    const ALL: [Self; 11] = [
++    const ALL: [Self; 12] = [
+         Self::SmartArtText,
+         Self::Navigation,
+         Self::Clipboard,
+@@ -138,6 +143,7 @@ impl Pane {
+         Self::RestrictEditing,
+         Self::Proofing,
+         Self::Comments,
++        Self::Roshem,
+     ];
+ 
+     fn from_key(key: &str) -> Option<Self> {
+@@ -156,6 +162,7 @@ impl Pane {
+             Self::AltText => Some("view.altTextPane"),
+             Self::FormatShape => Some("view.formatShapePane"),
+             Self::Comments => Some("view.commentsPane"),
++            Self::Roshem => Some("ui.roshemPane"),
+             Self::RestrictEditing | Self::Proofing => None,
+         }
+     }
+@@ -175,6 +182,7 @@ fn pane_body(app: &mut WordApp, ui: &mut Ui, pane: Pane) {
+         Pane::RestrictEditing => crate::restrict_pane::show(app, ui),
+         Pane::Proofing => crate::proofing_pane::show(app, ui),
+         Pane::Comments => comments(app, ui),
++        Pane::Roshem => crate::roshem::body(ui),
+     }
+ }
+ 
+diff --git a/crates/ui-egui/src/panes/state.rs b/crates/ui-egui/src/panes/state.rs
+index 82cbddc..1bdf5de 100644
+--- a/crates/ui-egui/src/panes/state.rs
++++ b/crates/ui-egui/src/panes/state.rs
+@@ -58,6 +58,7 @@ pub fn open(app: &WordApp) -> Vec<Pane> {
+         (Pane::RestrictEditing, app.restrict.open),
+         (Pane::Proofing, app.spelling_review.is_some()),
+         (Pane::Comments, v.comments_pane),
++        (Pane::Roshem, app.ui.roshem_pane && app.has_document()),
+     ]
+     .into_iter()
+     .filter_map(|(pane, shown)| shown.then_some(pane))
+@@ -181,6 +182,10 @@ pub(super) fn pane_state(app: &WordApp, pane: Pane, rtl: bool) -> PaneState {
+         return styles_state(app, rtl);
+     }
+     let mut state = pane.default_state();
++    if pane == Pane::Roshem {
++        // A page beside its strip of buttons, at a size it can be read in.
++        state.size = Some(500.0);
++    }
+     let Some(saved) = app.ui.pane_places.get(pane.key()) else { return state };
+     if let Some(dock) = saved.dock {
+         state.place = dock_place(dock, rtl);
+diff --git a/crates/ui-egui/src/prefs.rs b/crates/ui-egui/src/prefs.rs
+index 7779446..65e6b54 100644
+--- a/crates/ui-egui/src/prefs.rs
++++ b/crates/ui-egui/src/prefs.rs
+@@ -94,6 +94,8 @@ pub struct Prefs {
+     #[serde(skip)]
+     pub nav_collapsed: std::collections::HashSet<wordcraft_doc::Path>,
+     pub show_discord: bool,
++    /// The Roshem layout pane is open (`roshem.rs`).
++    pub roshem_pane: bool,
+     /// User name (File › Options) for comments and tracked changes. `None` (no saved name) keeps
+     /// the default; a saved empty name stays empty (#4368).
+     #[serde(skip_serializing_if = "Option::is_none")]
+@@ -226,6 +228,7 @@ impl Default for Prefs {
+             pane_order: Vec::new(),
+             nav_collapsed: Default::default(),
+             show_discord: true,
++            roshem_pane: true,
+             author: None,
+             language: i18n::AUTO.into(),
+             editing: wordcraft_engine::Prefs::default(),
+diff --git a/crates/ui-egui/src/ribbon.rs b/crates/ui-egui/src/ribbon.rs
+index dc4c277..ea10930 100644
+--- a/crates/ui-egui/src/ribbon.rs
++++ b/crates/ui-egui/src/ribbon.rs
+@@ -29,6 +29,7 @@ mod mailings;
+ mod picture;
+ mod references;
+ mod review;
++mod roshem;
+ mod shape;
+ mod table;
+ mod tabs;
+@@ -60,6 +61,7 @@ use mailings::mailings;
+ use picture::picture_format;
+ use references::{references, zotero};
+ use review::{developer, help, review};
++use roshem::roshem;
+ use shape::shape_format;
+ use table::{table_design, table_layout};
+ use tabs::reading_toolbar;
+@@ -241,6 +243,7 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) -> RibbonOutput<String> {
+ fn tab_body(row: &mut RibbonRow<'_>, app: &mut WordApp, tab: &str) {
+     match tab {
+         "Home" => home(row, app),
++        "Roshem" => roshem(row, app),
+         "Insert" => insert(row, app),
+         "Draw" => draw(row, app),
+         "Design" => design(row, app),
+diff --git a/crates/ui-egui/src/ribbon/home.rs b/crates/ui-egui/src/ribbon/home.rs
+index 7b747ad..a9a1592 100644
+--- a/crates/ui-egui/src/ribbon/home.rs
++++ b/crates/ui-egui/src/ribbon/home.rs
+@@ -446,6 +446,8 @@ pub(super) fn home(row: &mut RibbonRow<'_>, app: &mut WordApp) {
+                             for (l, k) in [
+                                 ("1. 2. 3.", "numbered"),
+                                 ("1) 2) 3)", "numberedParen"),
++                                ("א. ב. ג.", "hebrewLetter"),
++                                ("א) ב) ג)", "hebrewLetterParen"),
+                                 ("I. II. III.", "outline"),
+                                 ("A. B. C.", "upperLetter"),
+                                 ("a) b) c)", "lowerLetter"),
+diff --git a/crates/ui-egui/src/ribbon/review.rs b/crates/ui-egui/src/ribbon/review.rs
+index 7402e25..7fe4161 100644
+--- a/crates/ui-egui/src/ribbon/review.rs
++++ b/crates/ui-egui/src/ribbon/review.rs
+@@ -239,11 +239,6 @@ pub(super) fn help(row: &mut RibbonRow<'_>, _app: &mut WordApp) {
+             .icon(IconId::new("update"))
+             .arrangement(Arrangement::Stacked)
+             .show(ui);
+-        Button::command(CommandRef::new("ui.discord"))
+-            .label(tl!("Community\nDiscord").to_string())
+-            .icon(IconId::new("discord"))
+-            .arrangement(Arrangement::Stacked)
+-            .show(ui);
+     });
+     row.group(RibbonGroup::new("help.agents", tl!("Agents").to_string(), IconId::new("macros").into()), |ui| {
+         Button::command(CommandRef::with_params("ui.dialog", json!({"name": "commands"})))
+diff --git a/crates/ui-egui/src/ribbon/roshem.rs b/crates/ui-egui/src/ribbon/roshem.rs
+new file mode 100644
+index 0000000..89ae1cd
+--- /dev/null
++++ b/crates/ui-egui/src/ribbon/roshem.rs
+@@ -0,0 +1,101 @@
++//! The Roshem tab: a button for each note system, a new system, changes to one, and the layout pane.
++
++use craft::behavior::IconId;
++use craft::keymap::CommandRef;
++use craft::menu::{RibbonGroup, RibbonRow};
++use craft::ui::buttons::{Arrangement, Button, ToggleButton};
++use craft::ui::contract::{Props as _, Show as _};
++use craft::ui::display::Divider;
++use craft::ui::menu::MenuItem;
++use craft::ui::primitives::IconSpec;
++use craft::ui::style::DataColor;
++use serde_json::json;
++
++use super::common::menu_button;
++use crate::WordApp;
++use crate::roshem::{NAMES, in_note, systems};
++
++fn act(params: serde_json::Value) -> CommandRef {
++    CommandRef::with_params("ui.roshem", params)
++}
++
++fn icon(color: Option<egui::Color32>) -> IconSpec<'static> {
++    let icon = IconSpec::svg(IconId::new("footnote"));
++    match color {
++        Some(color) => icon.badge(DataColor::new(color)),
++        None => icon,
++    }
++}
++
++pub(super) fn roshem(row: &mut RibbonRow<'_>, app: &mut WordApp) {
++    let systems = systems(app);
++    row.group(RibbonGroup::new("roshem.notes", tl!("Add a Note").to_string(), IconId::new("footnote").into()), |ui| {
++        for s in &systems {
++            Button::command(act(json!({"action": "note", "style": s.id})))
++                .label(s.name.clone())
++                .icon(icon(s.color))
++                .tooltip(crate::i18n::fmt(tl!("Add a note at the caret: {name}"), &[("name", &s.name)]))
++                .arrangement(Arrangement::Stacked)
++                .show(ui);
++        }
++        Button::command(act(json!({"action": "note"})))
++            .label(tl!("Plain\nFootnote").to_string())
++            .icon(icon(None))
++            .arrangement(Arrangement::Stacked)
++            .show(ui);
++    });
++    row.group(RibbonGroup::new("roshem.systems", tl!("Note Systems").to_string(), IconId::new("showNotes").into()), |ui| {
++        menu_button(
++            ui,
++            Button::new(tl!("New\nSystem").to_string())
++                .icon(IconId::new("newComment"))
++                .tooltip(tl!("A new note system, with its first note at the caret").to_string())
++                .arrangement(Arrangement::Stacked),
++            tl!("New System").to_string(),
++            None,
++            |ui, _| {
++                for name in NAMES.iter().filter(|name| !systems.iter().any(|s| s.name == **name)) {
++                    MenuItem::command(act(json!({"action": "system", "name": name}))).label((*name).to_string()).show(ui);
++                }
++                Divider::horizontal().show(ui);
++                MenuItem::command(CommandRef::with_params("ui.dialog", json!({"name": "roshemSystem"})))
++                    .label(tl!("Another Name…").to_string())
++                    .show(ui);
++            },
++        );
++        menu_button(
++            ui,
++            Button::new(tl!("Format\nSystem").to_string()).icon(IconId::new("styles")).arrangement(Arrangement::Stacked).enabled(!systems.is_empty()),
++            tl!("Format System").to_string(),
++            None,
++            |ui, _| {
++                for s in &systems {
++                    MenuItem::command(act(json!({"action": "edit", "style": s.id}))).label(s.name.clone()).show(ui);
++                }
++            },
++        );
++        if in_note(app) {
++            menu_button(
++                ui,
++                Button::new(tl!("Move\nNote To").to_string()).icon(IconId::new("export")).arrangement(Arrangement::Stacked),
++                tl!("Move Note To").to_string(),
++                None,
++                |ui, _| {
++                    for s in &systems {
++                        MenuItem::command(act(json!({"action": "move", "style": s.id}))).label(s.name.clone()).show(ui);
++                    }
++                    MenuItem::command(act(json!({"action": "move"}))).label(tl!("Plain Footnote").to_string()).show(ui);
++                },
++            );
++        }
++    });
++    row.group(RibbonGroup::new("roshem.layout", tl!("Page Layout").to_string(), IconId::new("printLayout").into()), |ui| {
++        ToggleButton::command(CommandRef::new("ui.roshemPane"))
++            .label(tl!("Layout\nPane").to_string())
++            .icon(IconId::new("printLayout"))
++            .tooltip(tl!("Show or hide the page layout beside the document").to_string())
++            .arrangement(Arrangement::Stacked)
++            .selected(app.ui.roshem_pane)
++            .show(ui);
++    });
++}
+diff --git a/crates/ui-egui/src/ribbon/tabs.rs b/crates/ui-egui/src/ribbon/tabs.rs
+index 547212f..91e8731 100644
+--- a/crates/ui-egui/src/ribbon/tabs.rs
++++ b/crates/ui-egui/src/ribbon/tabs.rs
+@@ -10,7 +10,7 @@ use serde_json::{Value, json};
+ 
+ use super::WordApp;
+ 
+-pub const TABS: [&str; 13] = wordcraft_engine::ribbon::TABS;
++pub const TABS: [&str; 14] = wordcraft_engine::ribbon::TABS;
+ 
+ /// True when the caret/selection touches a picture (#147).
+ pub fn has_picture_selected(s: &wordcraft_engine::Session) -> bool {
+diff --git a/crates/ui-egui/src/roshem.rs b/crates/ui-egui/src/roshem.rs
+new file mode 100644
+index 0000000..12fbded
+--- /dev/null
++++ b/crates/ui-egui/src/roshem.rs
+@@ -0,0 +1,286 @@
++//! Roshem in WordCraft: note systems and the layout pane.
++//!
++//! A note system is a paragraph style named "רושם – …"; a footnote belongs to the system of its text's style. The
++//! pane shows the page the bridge program serves (`ROSHEM_PANE_URL`), over the room [`body`] leaves for it.
++
++use std::cell::RefCell;
++
++use egui::{Color32, Rect, Ui, ViewportId, vec2};
++use serde_json::{Value, json};
++use wordcraft_doc::StoryRef;
++use wordcraft_doc::props::{CharProps, TextColor};
++
++use crate::WordApp;
++
++/// What the names of the systems' styles start with.
++pub(crate) const PREFIX: &str = "רושם – ";
++
++/// The colours new systems get, in turn.
++const COLORS: [[u8; 3]; 5] = [[0x1F, 0x4E, 0x9E], [0x9E, 0x2A, 0x1F], [0x2A, 0x7A, 0x3A], [0x7A, 0x3A, 0x8A], [0x8A, 0x5A, 0x10]];
++
++/// Names offered for a new system.
++pub(crate) const NAMES: [&str; 6] = ["מקורות", "ביאורים", "הערות", "ציונים", "הגהות", "תרגום"];
++
++/// A note system of the document.
++#[derive(Clone, Debug, PartialEq)]
++pub(crate) struct System {
++    pub(crate) id: String,
++    pub(crate) name: String,
++    pub(crate) color: Option<Color32>,
++}
++
++/// The document's note systems, in the order they were made.
++pub(crate) fn systems(app: &WordApp) -> Vec<System> {
++    let styles = &app.session.doc.styles;
++    styles
++        .styles
++        .iter()
++        .filter(|s| s.kind == wordcraft_doc::StyleKind::Paragraph)
++        .filter_map(|s| {
++            let name = s.name.strip_prefix(PREFIX)?.to_string();
++            let color = match styles.resolve_char(Some(&s.id), &CharProps::default()).color {
++                TextColor::Rgb(c) => Some(Color32::from_rgb(c.0, c.1, c.2)),
++                TextColor::Auto => None,
++            };
++            Some(System { id: s.id.clone(), name, color })
++        })
++        .collect()
++}
++
++/// Whether the caret is in a footnote, which can then move to another system.
++pub(crate) fn in_note(app: &WordApp) -> bool {
++    matches!(app.session.sel.focus.story, StoryRef::Part(id)
++        if app.session.doc.parts.get(&id).is_some_and(|part| part.kind == wordcraft_doc::PartKind::Footnote))
++}
++
++/// `ui.roshem {"action": …}`: `note` adds a footnote of the system `style` (without one, a plain footnote), `system`
++/// adds the first note of a new system `name`, `move` gives the caret's footnote to the system `style`, and `edit`
++/// opens the system's formatting. `settings` keeps the layout's settings `text` in the document, and `steps` runs
++/// `[{"command", "params"?}]` as one undo step.
++pub(crate) fn command(app: &mut WordApp, p: &Value) -> Result<Value, String> {
++    let text = |key: &str| p.get(key).and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty());
++    match text("action") {
++        Some("note") => app.run("references.footnote", text("style").map_or_else(|| json!({}), |style| json!({"style": style}))),
++        Some("system") => new_system(app, text("name").ok_or("`name` is missing")?).map(|()| json!({})),
++        Some("move") => move_note(app, text("style").unwrap_or("FootnoteText")).map(|()| json!({})),
++        Some("edit") => {
++            crate::dialogs::style_forms::modify_style(app, text("style").ok_or("`style` is missing")?).ok_or("unknown style")?;
++            Ok(json!({}))
++        }
++        Some("settings") => {
++            keep_settings(
++                app,
++                p.get("text").and_then(Value::as_str).ok_or("`text` is missing")?,
++                p.get("quiet").and_then(Value::as_bool) == Some(true),
++            );
++            Ok(json!({}))
++        }
++        Some("steps") => {
++            let steps = p.get("steps").and_then(Value::as_array).ok_or("`steps` is missing")?;
++            let steps = steps
++                .iter()
++                .map(|step| Some((step.get("command")?.as_str()?.to_string(), step.get("params").cloned().unwrap_or_else(|| json!({})))))
++                .collect::<Option<Vec<_>>>()
++                .ok_or("a step has no `command`")?;
++            crate::dialogs::host::run_as_one_step(app, steps).map(|()| json!({}))
++        }
++        _ => Err("`action` must be note, system, move, edit, settings or steps".into()),
++    }
++}
++
++/// The namespace of the custom XML part that holds the layout's settings; Roshem Office keeps them in the same one.
++const SETTINGS: &str = "urn:roshem:layout";
++
++/// Keeps the layout's settings inside the document. Not an undo step; with `quiet` the document does not count as
++/// changed, so opening a file and closing it asks nothing.
++fn keep_settings(app: &mut WordApp, text: &str, quiet: bool) {
++    let parts = &mut app.session.doc.passthrough;
++    let escaped = text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;");
++    let xml = format!("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<layout xmlns=\"{SETTINGS}\">{escaped}</layout>").into_bytes();
++    let known = parts
++        .iter()
++        .find(|(name, bytes)| {
++            name.starts_with("customXml/item") && !name.starts_with("customXml/itemProps") && String::from_utf8_lossy(bytes).contains(SETTINGS)
++        })
++        .map(|(name, _)| name.clone());
++    if let Some(name) = known {
++        if parts.get(&name).is_some_and(|old| **old == xml) {
++            return;
++        }
++        parts.insert(name, xml.into());
++    } else {
++        let free =
++            (1..).find(|n| !parts.contains_key(&format!("customXml/item{n}.xml")) && !parts.contains_key(&format!("customXml/itemProps{n}.xml")));
++        let n = free.unwrap_or(1);
++        let (item, props) = (format!("customXml/item{n}.xml"), format!("customXml/itemProps{n}.xml"));
++        let rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/customXml";
++        // The lists the DOCX writer keeps of parts it carries (`wordcraft_docx::package`).
++        let mut add = |list: &str, lines: String| {
++            let mut all = parts.get(list).map(|old| String::from_utf8_lossy(old).into_owned()).unwrap_or_default();
++            if !all.is_empty() && !all.ends_with('\n') {
++                all.push('\n');
++            }
++            all.push_str(&lines);
++            parts.insert(list.into(), all.into_bytes().into());
++        };
++        add(
++            "wordcraft:embedded.parts",
++            format!(
++                "P\t{item}\tapplication/xml\nP\t{props}\tapplication/vnd.openxmlformats-officedocument.customXmlProperties+xml\n\
++                 R\t{item}\trId1\t{rel}Props\t{props}\tI\n"
++            ),
++        );
++        add("wordcraft:customXml.roots", format!("D\t{rel}\t{item}\n"));
++        let about = format!(
++            "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n<ds:datastoreItem ds:itemID=\"{{6B0F5B0E-52A4-4B0E-9C4B-1D3C0F7A5E21}}\" \
++             xmlns:ds=\"http://schemas.openxmlformats.org/officeDocument/2006/customXml\"><ds:schemaRefs><ds:schemaRef ds:uri=\"{SETTINGS}\"/>\
++             </ds:schemaRefs></ds:datastoreItem>"
++        );
++        parts.insert(props, about.into_bytes().into());
++        parts.insert(item, xml.into());
++    }
++    if !quiet {
++        app.session.dirty = true;
++    }
++}
++
++/// Adds a footnote at the caret and makes its text the first of a new system.
++pub(crate) fn new_system(app: &mut WordApp, name: &str) -> Result<(), String> {
++    let known = systems(app);
++    if known.iter().any(|s| s.name == name) {
++        return Err(tl!("There is already a note system with this name.").to_string());
++    }
++    let style = format!("{PREFIX}{name}");
++    let color = COLORS.get(known.len() % COLORS.len()).copied().unwrap_or_default();
++    let steps = vec![
++        ("references.footnote".to_string(), json!({})),
++        ("styles.create".to_string(), json!({"name": style, "basedOn": "FootnoteText", "fromSelection": false})),
++        ("styles.modify".to_string(), json!({"style": style, "chr": {"color": {"Rgb": color}}})),
++    ];
++    crate::dialogs::host::run_as_one_step(app, steps)
++}
++
++fn move_note(app: &mut WordApp, style: &str) -> Result<(), String> {
++    if !in_note(app) {
++        return Err(tl!("Put the caret in a footnote first.").to_string());
++    }
++    // A footnote belongs to the system of its first paragraph.
++    let back = app.session.sel.clone();
++    let story = back.focus.story;
++    app.session.sel = wordcraft_engine::Selection { anchor: app.session.doc.start_of(story), focus: app.session.doc.end_of(story) };
++    let done = app.run("para.style", json!({"style": style})).map(|_| ());
++    app.session.sel = back;
++    done
++}
++
++/// The page, where this pass leaves room for it, and what went wrong opening it.
++#[derive(Default)]
++struct Shown {
++    #[cfg(windows)]
++    page: Option<roshem_pane::Pane>,
++    window: Option<ViewportId>,
++    room: Option<(Rect, egui::LayerId)>,
++    failed: bool,
++}
++
++thread_local! {
++    // The page belongs to the interface thread and to no document, so it is not a part of `WordApp`'s state.
++    static SHOWN: RefCell<Shown> = RefCell::default();
++}
++
++fn address() -> Option<&'static str> {
++    static URL: std::sync::OnceLock<Option<String>> = std::sync::OnceLock::new();
++    URL.get_or_init(|| std::env::var("ROSHEM_PANE_URL").ok().filter(|url| url.starts_with("http://127.0.0.1:"))).as_deref()
++}
++
++/// The pane's body: room for the page, or why there is none.
++pub(crate) fn body(ui: &mut Ui) {
++    let failed = SHOWN.with_borrow(|s| s.failed);
++    if address().is_none() || failed {
++        let why = if failed {
++            tl!("The layout could not be shown: the WebView2 Runtime of Windows is missing or could not start.")
++        } else {
++            tl!("The layout is shown when the program is started as Roshem.")
++        };
++        ui.label(why);
++        return;
++    }
++    let clip = ui.clip_rect();
++    // The edges stay free for the pane's resize handle.
++    let room = Rect::from_min_max(egui::pos2(clip.min.x + 4.0, ui.cursor().min.y.max(clip.min.y)), clip.max - vec2(4.0, 0.0));
++    ui.allocate_space(vec2(ui.available_width().max(1.0), 1.0));
++    if room.width() > 40.0 && room.height() > 40.0 && !ui.is_sizing_pass() {
++        SHOWN.with_borrow_mut(|s| s.room = Some((room, ui.layer_id())));
++    }
++}
++
++/// Whether a menu or a dialog lies over `room`: the page is a window above everything the app draws, so it gives way.
++fn covered(ctx: &egui::Context, room: Rect, own: egui::LayerId) -> bool {
++    ctx.memory(|m| {
++        m.areas()
++            .visible_layer_ids()
++            .into_iter()
++            .filter(|layer| *layer != own && !matches!(layer.order, egui::Order::Background | egui::Order::Tooltip | egui::Order::Debug))
++            .any(|layer| m.area_rect(layer.id).is_some_and(|r| r.intersects(room.shrink(1.0))))
++    })
++}
++
++/// Puts the page where the window drawn now left room for it, or hides it. Runs last in a window's pass.
++#[cfg(windows)]
++pub(crate) fn place(app: &mut WordApp, ctx: &egui::Context) {
++    use craft::ui::runtime::windows::WindowHost;
++    let Some(url) = address() else { return };
++    let window = ctx.viewport_id();
++    let room = SHOWN.with_borrow_mut(|s| s.room.take()).filter(|(room, own)| !app.ui.backstage && !covered(ctx, *room, *own));
++    let focused = ctx.input(|i| i.viewport().focused) != Some(false);
++    let (here, opened) = SHOWN.with_borrow(|s| (s.window == Some(window), s.page.is_some()));
++    if let Some((room, _)) = room
++        && (here || focused || !opened)
++        && let Some(owner) = WindowHost::of(ctx).native_window_handle(window)
++    {
++        let px = |v: f32| (v * ctx.pixels_per_point()).round() as i32;
++        let place = [px(room.min.x), px(room.min.y), px(room.width()), px(room.height())];
++        if !opened {
++            let profile = std::env::var_os("ROSHEM_PANE_DATA").map_or_else(|| std::env::temp_dir().join("roshem-pane"), Into::into);
++            let wake = ctx.clone();
++            // Opening runs the window's message loop, so nothing is borrowed meanwhile.
++            let page = roshem_pane::Pane::open(owner, url, &profile, place, move || wake.request_repaint());
++            SHOWN.with_borrow_mut(|s| match page {
++                Ok(page) => s.page = Some(page),
++                Err(e) => {
++                    log::error!("the layout pane: {e}");
++                    s.failed = true;
++                }
++            });
++        }
++        SHOWN.with_borrow_mut(|s| {
++            s.window = Some(window);
++            if let Some(page) = &mut s.page {
++                page.show(owner, place);
++            }
++        });
++    } else if here {
++        SHOWN.with_borrow_mut(|s| {
++            if let Some(page) = &mut s.page {
++                page.hide();
++            }
++        });
++    }
++    if !here {
++        return;
++    }
++    let pressed = ctx.input(|i| i.pointer.any_pressed());
++    let mut back = pressed;
++    SHOWN.with_borrow(|s| {
++        while let Some(message) = s.page.as_ref().and_then(roshem_pane::Pane::said) {
++            back |= message == "editor";
++        }
++        // A press in the window, or a place chosen in the layout, takes the keyboard back from the page.
++        if back && let Some(page) = &s.page {
++            page.leave();
++        }
++    });
++}
++
++#[cfg(not(windows))]
++pub(crate) fn place(_: &mut WordApp, _: &egui::Context) {}
+diff --git a/crates/ui-egui/src/rtl.rs b/crates/ui-egui/src/rtl.rs
+index ccfaf14..5821b01 100644
+--- a/crates/ui-egui/src/rtl.rs
++++ b/crates/ui-egui/src/rtl.rs
+@@ -1,4 +1,4 @@
+-//! Mirrored window layout for a right-to-left interface language (Arabic).
++//! Mirrored window layout for a right-to-left interface language (Arabic, Hebrew).
+ //!
+ //! egui has no global direction, but `ui.horizontal` runs right to left wherever the enclosing
+ //! layout prefers it (`Layout::prefer_right_to_left`): a right-to-left row, or a column whose
+diff --git a/crates/ui-egui/src/updates_ui.rs b/crates/ui-egui/src/updates_ui.rs
+index 6c4f844..7cd068c 100644
+--- a/crates/ui-egui/src/updates_ui.rs
++++ b/crates/ui-egui/src/updates_ui.rs
+@@ -95,7 +95,7 @@ impl WordApp {
+ /// for Updates shows.
+ #[cfg(not(target_arch = "wasm32"))]
+ fn refused_check() -> craft::update::updater::CheckSource {
+-    let why = tl!("Updates are off in this window: WordCraft was started with another program's AppImage settings. Start WordCraft from its own menu entry to update it.")
++    let why = tl!("This is the Hebrew trial build that comes with Roshem. A new version is installed only with its own installer.")
+         .to_string();
+     std::sync::Arc::new(move || Err(why.clone().into()))
+ }
+diff --git a/crates/ui-egui/src/window_ui.rs b/crates/ui-egui/src/window_ui.rs
+index e25d63d..fcb1747 100644
+--- a/crates/ui-egui/src/window_ui.rs
++++ b/crates/ui-egui/src/window_ui.rs
+@@ -279,6 +279,7 @@ impl WordApp {
+             integrations: _,
+             nav_pane: _,
+             show_discord: _,
++            roshem_pane: _,
+             author: _,
+             language: _,
+             editing: _,

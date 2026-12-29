@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>עימוד</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="book.css">
+<link rel="stylesheet" href="pane.css">
+<script src="lib/runtime.js"></script>
+<script type="importmap">{{IMPORTS}}</script>
+</head>
+<body>
+<header id="bar">
+  <select id="template" title="תבנית העימוד, או עיצוב ששמרתם"></select>
+  <button id="designs" title="שמירת העיצוב הנוכחי, ועיצובים שמורים" aria-label="העיצובים שלי">⋯</button>
+  <span class="gap"></span>
+  <span id="state" role="status"></span>
+  <button id="design" title="עיצוב העימוד" aria-expanded="false">עיצוב</button>
+  <span class="split"><button id="print" title="הדפסת העימוד">הדפסה</button><button id="prints" title="עמודים רגילים או חוברת" aria-label="אפשרויות הדפסה">▾</button></span>
+  <button id="close" title="סגירת העימוד (F8)" aria-label="סגירת העימוד">✕</button>
+</header>
+<div id="work">
+  <section id="form" aria-label="עיצוב העימוד" hidden></section>
+  <main id="scroll"><div id="pages"></div></main>
+</div>
+<div id="sheets"></div>
+<div id="measure" aria-hidden="true"></div>
+<script type="module" src="pane.js"></script>
+</body>
+</html>

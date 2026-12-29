@@ -1,0 +1,6 @@
+{n} result⇒{n} results⇒תוצאה {n}⇒{n} תוצאות
+{n} reply⇒{n} replies⇒תשובה {n}⇒{n} תשובות
+{n} error⇒{n} errors⇒שגיאה {n}⇒{n} שגיאות
+{n} warning⇒{n} warnings⇒אזהרה {n}⇒{n} אזהרות
+{n} note⇒{n} notes⇒הערה {n}⇒{n} הערות
+{n} font used in this document is not installed.⇒{n} fonts used in this document are not installed.⇒גופן {n} שבשימוש במסמך הזה אינו מותקן.⇒{n} גופנים שבשימוש במסמך הזה אינם מותקנים.
