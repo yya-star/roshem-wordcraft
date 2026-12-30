@@ -2660,6 +2660,79 @@ index c32562f..b059082 100644
  
  impl AutoCorrectPrefs {
      /// Drop what a damaged or hostile saved value could hold: empty or overlong entries,
+diff --git a/crates/engine/src/cmd/tools/specs.rs b/crates/engine/src/cmd/tools/specs.rs
+index 72e8b6a..c3b939b 100644
+--- a/crates/engine/src/cmd/tools/specs.rs
++++ b/crates/engine/src/cmd/tools/specs.rs
+@@ -101,28 +101,27 @@ pub fn specs() -> Vec<CommandSpec> {
+                 }
+             }
+             if let Some((_, _, d)) = restore {
+-                s.checkpoint("Restore Version");
+-                // A snapshot's own protection is stale: it was taken at some earlier moment, and
+-                // restoring it must not bring a protection back that the live document doesn't
+-                // have (#1327 follow-up).
+-                let protection = s.doc.settings.protection.clone();
+-                let protect_hash = s.doc.settings.protect_hash.clone();
+-                let protect_formatting = s.doc.settings.protect_formatting;
+-                s.doc = d;
+-                s.doc.settings.protection = protection;
+-                s.doc.settings.protect_hash = protect_hash;
+-                s.doc.settings.protect_formatting = protect_formatting;
+-                // The restored document reuses the open document's id; the body and any equation
+-                // editing session are replaced.
+-                s.note_body_replaced();
+-                s.math = None;
+-                s.touch();
+-                s.clamp_selection();
++                replace_with_version(s, d);
+             }
+             Ok(Value::Array(s.versions.iter().enumerate().map(|(i, (l, d, _))| json!({"index": i, "label": l, "date": d})).collect()))
+         })
+         .params(r#"{"save"?: label, "restore"?: index}"#)
+         .pure(),
++        // A version kept as a file of its own (`file.versions` holds only this session's): the file
++        // is read, and the document keeps its own path, save stamp and password.
++        #[cfg(not(target_arch = "wasm32"))]
++        CommandSpec::new("file.restoreVersion", "Restore Version", "File › Info", |s, v| {
++            let path = p::req_str(v, "path")?;
++            crate::cmd::protect::check_version_restore(s)?;
++            // A version of a document with a password was usually saved with the same one.
++            let password = p::str(v, "password").or(s.password.as_ref().map(crate::io::Password::as_str));
++            // Everything that can fail comes before the document is touched.
++            let (doc, _) = crate::io::open_path_in(std::path::Path::new(path), password, &s.region()).map_err(CmdError::Failed)?;
++            replace_with_version(s, doc);
++            Ok(json!({"restored": true, "paragraphs": s.doc.paragraph_count()}))
++        })
++        .params(r#"{"path": string, "password"?: string (default the open document's own)} → {"restored": true, "paragraphs": n}; replaces the open document's content with the file's in one undo step; the document stays unsaved, on its own path, until it is saved"#)
++        .pure(),
+         CommandSpec::new("file.recover", "Recover Unsaved Documents", "File › Info", |s, v| s.recover(v))
+         .params(r#"{"restore"?: recoveryId, "discard"?: recoveryId, "reclaimBackups"?: true, "refresh"?: true}; desktop only; returns {enabled,busy,documents,retainedBackupCount,error}; restore loads asynchronously without a file path"#)
+         .pure(),
+@@ -417,3 +416,23 @@ pub fn specs() -> Vec<CommandSpec> {
+         .pure(),
+     ]
+ }
++
++/// Replace the open document's content with `version`, as one undo step.
++fn replace_with_version(s: &mut crate::Session, version: wordcraft_doc::Document) {
++    s.checkpoint("Restore Version");
++    // A version's own protection is stale: it was taken at some earlier moment, and restoring it
++    // must not bring a protection back that the live document doesn't have (#1327 follow-up).
++    let protection = s.doc.settings.protection.clone();
++    let protect_hash = s.doc.settings.protect_hash.clone();
++    let protect_formatting = s.doc.settings.protect_formatting;
++    s.doc = version;
++    s.doc.settings.protection = protection;
++    s.doc.settings.protect_hash = protect_hash;
++    s.doc.settings.protect_formatting = protect_formatting;
++    // The restored document reuses the open document's id; the body and any equation editing
++    // session are replaced.
++    s.note_body_replaced();
++    s.math = None;
++    s.touch();
++    s.clamp_selection();
++}
 diff --git a/crates/engine/src/cmd/tools/typing.rs b/crates/engine/src/cmd/tools/typing.rs
 index 7e0b7fd..cbd4eb3 100644
 --- a/crates/engine/src/cmd/tools/typing.rs
@@ -3243,10 +3316,91 @@ index e0faadc..b2a4010 100644
              math: _,
              math_left: _,
 diff --git a/crates/engine/src/tests.rs b/crates/engine/src/tests.rs
-index 92f79a4..4d022b7 100644
+index 92f79a4..90e9ba6 100644
 --- a/crates/engine/src/tests.rs
 +++ b/crates/engine/src/tests.rs
-@@ -10471,6 +10471,57 @@ fn style_inspector_pane_and_hostile_params() {
+@@ -3946,6 +3946,80 @@ fn a_rejected_version_restore_saves_nothing() {
+     assert_eq!(s.versions.len(), 1, "the refused command saved a version anyway");
+ }
+ 
++/// A version kept as a file replaces the open document's content in one undo step. The document
++/// keeps its own file, which nothing writes until the user saves.
++#[cfg(not(target_arch = "wasm32"))]
++#[test]
++fn a_version_file_is_restored_in_place_as_one_undo_step() {
++    let dir = std::env::temp_dir().join(format!("wc-restore-version-{}", std::process::id()));
++    std::fs::create_dir_all(&dir).unwrap();
++    let (own, kept) = (dir.join("own.docx"), dir.join("kept.docx"));
++    let mut old = Session::new(wordcraft_doc::Document::from_text("Lanterns\nKites"));
++    run(&mut old, "file.save", json!({"path": kept.to_string_lossy()}));
++    let mut s = Session::new(wordcraft_doc::Document::from_text("Harbour"));
++    run(&mut s, "file.save", json!({"path": own.to_string_lossy()}));
++    let (on_disk, id) = (std::fs::read(&own).unwrap(), s.document_id());
++    run(&mut s, "caret.docEnd", json!({}));
++    run(&mut s, "text.insert", json!({"text": " unsaved"}));
++    let depth = s.undo_depth();
++    // A copy of the present state, unsaved text and all, is not a change: a caller that keeps one
++    // first can tell by the revision whether the document changed since.
++    let (rev, copy) = (s.rev(), dir.join("copy.docx"));
++    run(&mut s, "file.save", json!({"path": copy.to_string_lossy(), "copy": true}));
++    assert_eq!((s.rev(), s.dirty), (rev, true));
++    assert_eq!(crate::io::open_path_with(&copy, None).unwrap().0.plain_text(StoryRef::Body), "Harbour unsaved");
++
++    run(&mut s, "file.restoreVersion", json!({"path": kept.to_string_lossy()}));
++    assert_eq!(s.doc.plain_text(StoryRef::Body), "Lanterns\nKites");
++    assert_eq!((s.undo_depth(), s.document_id(), s.dirty), (depth + 1, id, true));
++    assert_eq!(s.path.as_deref(), Some(own.as_path()), "the document moved to the version's file");
++    assert_eq!(std::fs::read(&own).unwrap(), on_disk, "the restore wrote the document's file");
++
++    run(&mut s, "edit.undo", json!({}));
++    assert_eq!(s.doc.plain_text(StoryRef::Body), "Harbour unsaved", "one Undo brings back the unsaved text");
++    run(&mut s, "edit.redo", json!({}));
++    assert_eq!(s.doc.plain_text(StoryRef::Body), "Lanterns\nKites");
++    // The next save goes to the document's own file, and is not taken for another program's change.
++    run(&mut s, "file.save", json!({"ifUnchanged": true}));
++    let (saved, _) = crate::io::open_path_with(&own, None).unwrap();
++    assert_eq!(saved.plain_text(StoryRef::Body), "Lanterns\nKites");
++    let _ = std::fs::remove_dir_all(&dir);
++}
++
++/// A version that can't be read, or a protected document, leaves everything as it was.
++#[cfg(not(target_arch = "wasm32"))]
++#[test]
++fn a_refused_version_file_changes_nothing() {
++    let dir = std::env::temp_dir().join(format!("wc-refuse-version-{}", std::process::id()));
++    std::fs::create_dir_all(&dir).unwrap();
++    let (kept, bad) = (dir.join("kept.docx"), dir.join("bad.docx"));
++    let mut old = Session::new(wordcraft_doc::Document::from_text("Lanterns"));
++    run(&mut old, "file.save", json!({"path": kept.to_string_lossy()}));
++    // Half a file, as a copy cut short leaves it.
++    let bytes = std::fs::read(&kept).unwrap();
++    std::fs::write(&bad, &bytes[..bytes.len() / 2]).unwrap();
++
++    let mut s = Session::new(wordcraft_doc::Document::from_text("Harbour"));
++    run(&mut s, "text.insert", json!({"text": "Old "}));
++    let (doc, depth, rev) = (s.doc.clone(), s.undo_depth(), s.rev());
++    for path in [bad.clone(), dir.join("missing.docx")] {
++        let e = s.run("file.restoreVersion", &json!({"path": path.to_string_lossy()})).unwrap_err().to_string();
++        assert!(!e.contains("unknown command"), "{e}");
++        assert_eq!((&s.doc, s.undo_depth(), s.rev()), (&doc, depth, rev), "{}", path.display());
++    }
++    // Without a path it is refused whatever the document's state, so a caller can ask whether the
++    // command is there.
++    let e = s.run("file.restoreVersion", &json!({})).unwrap_err().to_string();
++    assert!(e.contains("path"), "{e}");
++
++    s.run("review.restrict", &json!({"mode": "readOnly", "password": "pw"})).unwrap();
++    let doc = s.doc.clone();
++    let e = s.run("file.restoreVersion", &json!({"path": kept.to_string_lossy()})).unwrap_err().to_string();
++    assert!(e.contains("stop protection"), "{e}");
++    assert_eq!(s.doc, doc, "the restore went around the protection");
++    let _ = std::fs::remove_dir_all(&dir);
++}
++
+ /// #3931: the page as a command would leave it, laid out without running it on the document:
+ /// Insert › Table's grid previews the table it would insert. The document, the caret, the undo
+ /// history and Repeat stay as they were.
+@@ -10471,6 +10545,57 @@ fn style_inspector_pane_and_hostile_params() {
      assert!(s.run("styles.inspectorClear", &json!({"level": "characterFormatting"})).is_ok());
  }
  
@@ -3304,7 +3458,7 @@ index 92f79a4..4d022b7 100644
  /// Home › Editing › Find › Advanced Find: every match, in the body or a selection, with Reading Highlight.
  #[test]
  fn advanced_find_lists_and_highlights_matches() {
-@@ -14428,6 +14479,142 @@ fn new_documents_follow_the_editing_language() {
+@@ -14428,6 +14553,142 @@ fn new_documents_follow_the_editing_language() {
      assert_eq!(s.editing_lang, None);
  }
  
@@ -3447,7 +3601,7 @@ index 92f79a4..4d022b7 100644
  /// #2882: Set As Default survives preference serialization and overrides the interface language.
  #[test]
  fn default_proofing_language_survives_a_restart() {
-@@ -18834,6 +19021,64 @@ fn an_if_unchanged_save_leaves_a_file_another_program_changed() {
+@@ -18834,6 +19095,64 @@ fn an_if_unchanged_save_leaves_a_file_another_program_changed() {
      let _ = std::fs::remove_dir_all(&dir);
  }
  
@@ -6767,7 +6921,7 @@ index 6295a55..5b3d293 100644
          self.control_ui(&ctx);
      }
 diff --git a/crates/ui-egui/src/app/commands.rs b/crates/ui-egui/src/app/commands.rs
-index f9c5ba3..37230fe 100644
+index f9c5ba3..8478015 100644
 --- a/crates/ui-egui/src/app/commands.rs
 +++ b/crates/ui-egui/src/app/commands.rs
 @@ -555,6 +555,11 @@ impl WordApp {
@@ -6875,7 +7029,7 @@ index f9c5ba3..37230fe 100644
              "ui.collapseRibbon" => {
                  self.ui.ribbon_collapsed = !self.ui.ribbon_collapsed;
                  json!({"collapsed": self.ui.ribbon_collapsed})
-@@ -1179,6 +1247,11 @@ impl WordApp {
+@@ -1179,6 +1247,20 @@ impl WordApp {
                  self.open_dialog();
                  json!({})
              }
@@ -6884,10 +7038,19 @@ index f9c5ba3..37230fe 100644
 +            // Cancel over a file another program changed (#7069) or where a new document goes,
 +            // and the reply says so (`pending`). `file.save` stays the script's save, never asking.
 +            "ui.save" => return Some(self.run("file.save", json!({}))),
++            // The user's own Open of the file at `path`, for the same clients: a file with a password
++            // brings up the Password box, and the reply says so (`pending`). `file.open` stays the
++            // script's open, which gives the error instead (#55).
++            "ui.open" => {
++                return Some(match s("path") {
++                    Some(path) => self.run("file.open", json!({"path": path})),
++                    None => Err("path (string) is required".into()),
++                });
++            }
              // File › Save As › Save as Word Template (#2852): the Save dialog for a .dotx, in the
              // user templates folder. Opens system UI, like `ui.openFileDialog`.
              "ui.saveAsTemplate" => {
-@@ -1649,6 +1722,7 @@ pub(crate) fn works_without_document(id: &str) -> bool {
+@@ -1649,6 +1731,7 @@ pub(crate) fn works_without_document(id: &str) -> bool {
              | "ui.fileBrowser"
              | "ui.makeDefaultApp"
              | "ui.discord"
@@ -7453,10 +7616,10 @@ index 796f590..9ff89f8 100644
  /// Writes a screenshot's PNG bytes to the path a client named. The file authority of the control
 diff --git a/crates/ui-egui/src/control/change_tests.rs b/crates/ui-egui/src/control/change_tests.rs
 new file mode 100644
-index 0000000..3ab4361
+index 0000000..ba4861b
 --- /dev/null
 +++ b/crates/ui-egui/src/control/change_tests.rs
-@@ -0,0 +1,196 @@
+@@ -0,0 +1,231 @@
 +//! `document.revision` and `document.waitChange`: a client learns that the active document or its
 +//! selection changed without reading either.
 +
@@ -7652,6 +7815,41 @@ index 0000000..3ab4361
 +        }
 +    }
 +    panic!("the typed text never reached the document");
++}
++
++/// What a client does to put back a version kept as a file: it keeps a copy of the present state,
++/// sees that nothing was edited since, and restores. Both commands name their document, so they
++/// reach it even when another one is shown by then.
++#[test]
++fn a_version_is_restored_after_a_copy_that_counts_as_no_edit() {
++    let dir = std::env::temp_dir().join(format!("wc-control-restore-{}", std::process::id()));
++    std::fs::create_dir_all(&dir).unwrap();
++    let at = |name: &str| dir.join(name).to_string_lossy().into_owned();
++    let mut c = Client::new();
++    c.exec("text.insert", json!({"text": "Lanterns"}));
++    c.exec("file.save", json!({"path": at("kept.docx"), "copy": true}));
++    c.exec("text.insert", json!({"text": " and kites"}));
++    let doc = num(&c.revision(), "document");
++    let on = |command: &str, params: Value| json!({"command": command, "params": params, "doc": doc});
++
++    let copy = c.queue("engine.execute", on("file.save", json!({"path": at("now.docx"), "copy": true})));
++    let copied = c.revision();
++    assert_eq!(copy.try_recv().unwrap()["ok"], true);
++    c.pass();
++    assert_eq!(num(&c.revision(), "edits"), num(&copied, "edits"), "the copy is no edit, nor is a pass after it");
++
++    c.exec("file.new", json!({}));
++    let shown = c.revision();
++    assert_ne!((num(&shown, "document"), num(&shown, "edits")), (doc, num(&copied, "edits")), "another document shows in the counters");
++    c.ask("engine.execute", on("file.restoreVersion", json!({"path": at("kept.docx")})));
++    assert_eq!(c.revision()["document"], shown["document"], "the window stays on the document it shows");
++    let body = |s: &Session| s.doc.plain_text(wordcraft_doc::StoryRef::Body);
++    assert_eq!(body(&c.app.session), "", "which is not the one replaced");
++    c.app.session.activate(doc).unwrap();
++    assert_eq!(body(&c.app.session), "Lanterns");
++    c.exec("edit.undo", json!({}));
++    assert_eq!(body(&c.app.session), "Lanterns and kites");
++    let _ = std::fs::remove_dir_all(&dir);
 +}
 diff --git a/crates/ui-egui/src/control/changes.rs b/crates/ui-egui/src/control/changes.rs
 new file mode 100644
@@ -9804,7 +10002,7 @@ index f266bc2..692489a 100644
  
  /// Why AutoSave can't cover the document ([`WordApp::autosave_block`]); the switch is greyed out
 diff --git a/crates/ui-egui/src/tests.rs b/crates/ui-egui/src/tests.rs
-index 03ab3c3..de5fea6 100644
+index 03ab3c3..436ed4e 100644
 --- a/crates/ui-egui/src/tests.rs
 +++ b/crates/ui-egui/src/tests.rs
 @@ -2126,6 +2126,8 @@ fn window_close_save_that_fails_says_so_and_keeps_the_document() {
@@ -9863,7 +10061,7 @@ index 03ab3c3..de5fea6 100644
  /// #10223: Undo for one ink stroke keeps the drawing in view, even when its
  /// anchor and the text caret live on different pages.
  #[test]
-@@ -5537,3 +5561,370 @@ fn autosave_leaves_a_file_another_program_changed() {
+@@ -5537,3 +5561,416 @@ fn autosave_leaves_a_file_another_program_changed() {
      assert!(a.session.dirty);
      let _ = std::fs::remove_dir_all(&dir);
  }
@@ -10234,6 +10432,52 @@ index 03ab3c3..de5fea6 100644
 +    assert_eq!(r["ok"], false, "{r}");
 +    let _ = std::fs::remove_dir_all(&dir);
 +}
++
++/// `ui.open` over the control channel is the user's own Open, so a client (the Roshem pane's list
++/// of earlier versions) can show a file with a password: the window asks for it. `file.open` still
++/// gives a script the error, with no box.
++#[test]
++fn ui_open_over_the_control_channel_asks_for_a_password() {
++    let dir = scratch("ui-open");
++    let (locked, plain) = (dir.join("locked.docx"), dir.join("plain.docx"));
++    template_file(&locked, "Locked away", Some("sesame"));
++    template_file(&plain, "Plain text", None);
++    let ctx = crate::test_harness::context();
++    let mut a = app();
++    a.run("text.insert", json!({"text": "Mine "})).unwrap();
++    let call = |a: &mut WordApp, command: &str, path: &std::path::Path| -> Value {
++        let (req, _rx) = ControlRequest::new("engine.execute", json!({"command": command, "params": {"path": path.to_string_lossy()}}));
++        match crate::control::handle(a, &ctx, &req) {
++            Reply::Done(v) => v,
++            _ => json!({"ok": false, "error": "not a reply"}),
++        }
++    };
++    let r = call(&mut a, "file.open", &locked);
++    assert_eq!(r["ok"], false, "{r}");
++    assert_eq!(prompt(&a), None, "a script is never asked");
++
++    let r = call(&mut a, "ui.open", &locked);
++    assert_eq!(r["result"]["pending"], "password", "{r}");
++    assert_eq!(prompt(&a), Some("password"), "the window asks");
++    assert!(body_text(&a).contains("Mine"), "nothing opens until the password fits");
++    let (_, fields) = open_dialog(&a).expect("the password dialog is open");
++    assert_eq!(fields["then"], "file.open");
++    let mut with = fields["params"].clone();
++    with["password"] = json!("sesame");
++    a.execute("file.open", with).unwrap();
++    assert!(body_text(&a).contains("Locked away"), "{}", body_text(&a));
++
++    // A file without a password opens at once, beside the others, which keep their changes.
++    let mut a = app();
++    a.run("text.insert", json!({"text": "Mine "})).unwrap();
++    let r = call(&mut a, "ui.open", &plain);
++    assert_eq!(r["result"]["alreadyOpen"], false, "{r}");
++    assert!(body_text(&a).contains("Plain text"));
++    assert_eq!(a.session.documents().len(), 2);
++    let r = call(&mut a, "ui.open", &dir.join("missing.docx"));
++    assert_eq!(r["ok"], false, "{r}");
++    let _ = std::fs::remove_dir_all(&dir);
++}
 diff --git a/crates/ui-egui/src/updates_ui.rs b/crates/ui-egui/src/updates_ui.rs
 index 6c4f844..7cd068c 100644
 --- a/crates/ui-egui/src/updates_ui.rs
@@ -10269,7 +10513,7 @@ index e25d63d..7277b12 100644
              language: _,
              editing: _,
 diff --git a/docs/control-protocol.md b/docs/control-protocol.md
-index a247306..8dea5b5 100644
+index a247306..12141cf 100644
 --- a/docs/control-protocol.md
 +++ b/docs/control-protocol.md
 @@ -1,6 +1,6 @@
@@ -10289,11 +10533,12 @@ index a247306..8dea5b5 100644
  | `ui.click` | `x?`, `y?`, `coordinates?`, `page?`, `control?`, `button?` (`left`, `right`, `secondary`, `middle`), `count?`, `hold?`, modifiers; or the `id` or `label` of a `ui.accessTree` node (with optional `button?`: `left`, `right`, `secondary`) | real pointer input at the target point (`x`, `y` default to `0`, i.e. window top-left `(0, 0)` without `control`) or node; `hold: true` keeps the button down until `ui.release` |
  | `ui.clickText` | `page` (0-based), `x`, `y` (points from the page's top-left), `count?` | click inside a page; replies at once with `screen`, the window point it clicks (`[x, y]`), before the click is processed |
  | `ui.move` | `x`, `y`, `coordinates?`, `page?`, `rest?` (0–10 s), modifiers; or the `id` or `label` of a `ui.accessTree` node, `rest?`, modifiers | pointer move (to the point, or to the centre of the node's rect); `rest` waits that many seconds before replying; with a button held (`ui.click` with `hold`), a drag you can screenshot halfway |
-@@ -164,9 +166,39 @@ let apps move windows, so there Arrange All and Side by Side only resize.
+@@ -164,9 +166,40 @@ let apps move windows, so there Arrange All and Side by Side only resize.
  | `ui.closeWindow` | `window?` | the close button of the window with that key (from `ui.inspect` → `windows`: `current`, `others[].id`), the active window by default: unsaved work brings up the Save prompt in that window; the reply's `requested` says whether the close was asked for (false while a Save prompt is already open: answer it first); errors "no document window is open" when only the windowless root remains |
  | `ui.clipboard` | `text?`, `html?`, `rtf?`, `png?` (base64) | puts those flavours on the clipboard; the reply's `offered` lists them |
  | `ui.replayAt` | `at` (0–1) | holds Ink Replay at that fraction of its length, while Ink Replay is on |
 +| `ui.save` | — | the user's own Save (Ctrl+S) of the active document, through `engine.execute` or as a control method, for a client that acts for the user, such as a side pane's Save: unlike `file.save` it may ask in the window. Over a file another program changed or removed since it was opened or saved here it writes nothing and opens Replace / Save As… / Cancel (`{"pending": "saveChangedFile", "name"}`); a document with no file yet opens Save As (`{"pending": "saveAs"}`); otherwise the save's own result. Errors with no document open |
++| `ui.open` | `path` | the user's own Open of that file, through `engine.execute` or as a control method, for the same clients: unlike `file.open`, which gives an error, a file with a password brings up the Password box in the window (`{"pending": "password"}`) and opens once the password fits; otherwise the reply of `file.open`, and a file that can't be opened is also named on the status line |
  | `app.quit` | `force?` | quits (see [Closing the document](#closing-the-document)) |
  | `ui.quit` | `force?` | quits through `engine.execute` or as a control method, with the same unsaved-work guard as `app.quit` (see [Closing the document](#closing-the-document)) |
  
@@ -10329,7 +10574,7 @@ index a247306..8dea5b5 100644
  Pointer positions default to window points (`coordinates: "screen"`), with `x` and `y` each
  defaulting to `0` — so without `control` (or `id` / `label` on `ui.click`), omitting `x` and `y` on
  `ui.click`, `ui.wheel` or `ui.drag` (`from` / `to`) acts at `(0, 0)`, the window's top-left corner
-@@ -282,7 +314,8 @@ includes a `warning` when the Word copy loses radio interactivity.
+@@ -282,7 +315,8 @@ includes a `warning` when the Word copy loses radio interactivity.
  
  `file.close` closes the shown document, so it is refused while that document has unsaved
  changes (`unsaved changes: pass save or force`); `{"save": true}` writes it first (a document with no

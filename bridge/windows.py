@@ -35,6 +35,11 @@ def place(hwnd, left, top, right, bottom):
     user.SetWindowPos(wintypes.HWND(hwnd), None, left, top, right - left, bottom - top, 0x14)
 
 
+def say(title, text):
+    """הודעה שרואים גם כשעוד אין חלון: pythonw לא מציג שגיאות. מימין לשמאל, מעל החלונות האחרים, עם סימן אזהרה."""
+    user.MessageBoxW(None, text, title, 0x100000 | 0x80000 | 0x10000 | 0x40000 | 0x30)
+
+
 def front(hwnd):
     user.SetForegroundWindow(wintypes.HWND(hwnd))
 

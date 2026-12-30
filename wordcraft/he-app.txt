@@ -539,3 +539,4 @@ Replace it with this document, or use Save As to keep both versions. Cancel keep
 Footnote Columns⇒טורי הערות השוליים
 Move Note Mark⇒הזזת ציון ההערה
 Note Inside a Note⇒הערה בתוך הערה
+Restore Version⇒שחזור גרסה

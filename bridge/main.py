@@ -22,6 +22,7 @@ from urllib.parse import unquote
 
 import fonts
 import templates
+import versions
 import windows
 from channel import Channel, CommandError, execute
 from edits import Changed, Edits, Refused, step
@@ -65,8 +66,21 @@ UNCHECKED = 'could not be checked against the file'
 USER_SAVE = 'unknown command `ui.save`'
 MARKS = 'unknown command `view.markFound`'  # כנ"ל: בגרסה בלי הפקודה התוצאות מסומנות רק בעימוד
 NOT_RUN = 'timeout: not run'  # כך WordCraft עונה כשהחלון לא צייר בזמן: ממוזער, מכוסה, או מחשב עמוס
+LATE = 'timeout:'  # וכך גם כשהתחיל בפקודה ולא סיים בזמן: אולי היא עוד תיעשה
+AWAY = 'WordCraft לא ענה בזמן, ולכן הפעולה לא הושלמה, והמסמך לא השתנה. אם החלון שלו ממוזער או מכוסה, החזירו אותו למסך ונסו שוב.'
+UNSURE = 'WordCraft לא ענה עד הסוף, ולא ידוע אם השחזור נעשה. בדקו במסמך; Ctrl+Z מבטל אותו.'
 KEPT = 'המסמך לא נשמר: תוכנה אחרת שינתה או מחקה את הקובץ מאז שנפתח או נשמר כאן, ולכן לא נכתב עליו דבר. ' \
        'השינויים שלכם עדיין פתוחים. כדי לשמור את שתי הגרסאות, השתמשו ב"שמירה בשם" בחלון WordCraft.'
+# פעולה אחת שמחליפה את כל המסמך ומחזירה גם את הגדרות העימוד שלו. כך היא רשומה בהיסטוריית הביטול (באנגלית, בכל שפה)
+RESTORED = 'Restore Version'
+NOT_KEPT = 'לא נשמר עותק של המסמך מלפני הפתיחה, ולכן המצב הזה לא יופיע ב"גרסאות קודמות". אולי הדיסק מלא, או שאין גישה לקובץ.'
+# סוגי קבצים שעותק של המסמך הפתוח נשמר בהם בלי לאבד דבר; כל השאר נשמר כ־docx. קובצי odt ו־rtf אינם כאן:
+# הגדרות העימוד לא נשמרות בהם, וב־rtf גם לא מערכות ההערות
+KEEPS = {'.docx', '.docm', '.dotx', '.dotm'}
+# ובאלה רואים אם העותק נקטע באמצע
+CHECKED = KEEPS | {'.odt', '.rtf'}
+KTAV = 'קובץ \u200e.ktav הוא מסמך של "רושם", ועדיין אי אפשר לפתוח אותו כאן. הקובץ לא נפתח ולא השתנה.\n\n' \
+       'כדי לעבוד עליו כאן: פתחו אותו ב"רושם", ייצאו אותו משם ל־Word, ופתחו כאן את קובץ ה־Word.'
 log = logging.getLogger('bridge')
 
 
@@ -89,6 +103,10 @@ class Bridge:
         self.edition = 0  # מספר השליחה האחרונה של המסמך: תוצאות של חיפוש בטקסט קודם אינן מסומנות
         self.found, self.marked, self.can_mark = [], [], True  # תוצאות החיפוש שהחלונית ביקשה לסמן, ומה שנשלח בשבילן ל־WordCraft
         self.found_in = 0  # ובאיזו שליחה היא חיפשה אותן
+        self.can_restore = None  # האם יש בו file.restoreVersion; None – עוד לא ידוע
+        self.restores = 0  # כמה שחזורי גרסה יש בהיסטוריית הביטול, בקריאה האחרונה
+        self.kept = set()  # המסמכים (לפי המזהה, שמתחלף בכל פתיחה) שכבר נשמר עותק שלהם
+        self.notes = []  # הודעות מלפני שהחלונית נפתחה
 
     # ---- WordCraft
     def open(self, url=None):
@@ -111,8 +129,12 @@ class Bridge:
                 time.sleep(0.1)
 
     def read_all(self):
-        self.channel.run('file.save', path=str(self.copy), copy=True)
-        return json.loads(self.copy.read_text(encoding='utf-8'))
+        """המסמך, וכמה שחזורי גרסה יש בהיסטוריה שלו – באותו ציור, כדי ששום פעולה לא תיכנס ביניהם."""
+        saved, undo = self.channel.many([execute('file.save', path=str(self.copy), copy=True), execute('edit.undoHistory')], quiet=True)
+        if isinstance(saved, CommandError):
+            raise saved
+        restores = 0 if isinstance(undo, CommandError) else undo['undo'].count(RESTORED)
+        return json.loads(self.copy.read_text(encoding='utf-8')), restores
 
     def notice(self):
         """ערוץ שני, שרק מחכים בו להודעה על שינוי. בגרסה בלי document.waitChange (0.22.0 הרשמית) – None, ושואלים כל TICK."""
@@ -176,7 +198,9 @@ class Bridge:
                     ui = self.channel.many([('ui.inspect', {})])[0]
                     if ui.get('document') != self.document:
                         self.document, last, spot = ui.get('document'), None, None
-                        self.title = next((d['title'] for d in ui.get('documents', []) if d['id'] == self.document), '')
+                        doc = next((d for d in ui.get('documents', []) if d['id'] == self.document), {})
+                        self.title = doc.get('title', '')
+                        self.opened(self.document, doc.get('path'))
                         with self.lock:
                             self.reader.reset()
                             self.layout = self.caret = None
@@ -238,9 +262,12 @@ class Bridge:
     def refresh(self, started=None):
         """קורא את כל המסמך ושולח את מה שהשתנה."""
         started = started or time.monotonic()
-        data = self.reader.whole(self.read_all())
+        doc, restores = self.read_all()
+        data = self.reader.whole(doc)
         kept = self.reader.settings()
-        if self.layout is None:
+        # שחזור של גרסה, וגם ביטול שלו, מביאים מסמך אחר עם הגדרות משלו: הן שלו, ולא נדרסות
+        other, self.restores = restores != self.restores, restores
+        if self.layout is None or (other and kept != self.layout):
             self.layout = kept
             self.tell(self.look())
         elif kept != self.layout:
@@ -304,6 +331,14 @@ class Bridge:
         for q in list(self.pages):
             q.put(message)
 
+    def warn(self, text):
+        """הודעה למשתמש. כשהחלונית עוד לא נפתחה היא מחכה לה."""
+        with self.lock:
+            if self.pages:
+                self.tell({'type': 'error', 'text': text})
+            else:
+                self.notes.append(text)
+
     def join(self):
         q = queue.Queue()
         if self.fonts is None:
@@ -312,6 +347,9 @@ class Bridge:
             self.unmark()  # דף שנטען מחדש מתחיל כשהחיפוש סגור
             q.put({'type': 'fonts', 'list': self.fonts})
             q.put({'type': 'templates', 'list': templates.texts()})
+            for text in self.notes:
+                q.put({'type': 'error', 'text': text})
+            self.notes = []
             if self.reader.doc:
                 q.put(self.look())
                 q.put({'type': 'document', 'data': self.reader.everything(), 'edition': self.edition, 'title': self.title, 'at': time.time()})
@@ -378,6 +416,8 @@ class Bridge:
                 return self.share(m['name'], m['text'])
             if kind == 'save':
                 return self.save()
+            if kind in ('versions', 'version-view', 'version-restore'):
+                return self.version_do(kind, m)
             if kind == 'hide':
                 return run('ui.roshemPane', value=False)
             if kind == 'place':
@@ -428,6 +468,152 @@ class Bridge:
                 raise
         # אין רישום של הקובץ כמו שנקרא (מסמך שנפתח מבתים, קובץ שחסר ברגע הקריאה): שמירה רגילה, כמו השמירה של WordCraft עצמו
         return self.channel.run('file.save')
+
+    # ---- גרסאות קודמות
+    def version_do(self, kind, m):
+        try:
+            if kind == 'versions':
+                return self.list_versions()
+            return (self.view_version if kind == 'version-view' else self.restore_version)(m['id'], m['document'])
+        except CommandError as e:
+            if LATE in str(e):  # כל שלב יכול לקבל את זה, גם השאלה הראשונה איזה מסמך פתוח
+                raise Refused(AWAY) from e
+            raise
+
+    def keep_version(self, path, *more):
+        return versions.keep(DATA / 'backups', path, *more)
+
+    def opened(self, document, path):
+        """מסמך שנפתח בתוך WordCraft (קובץ > פתיחה): גם שלו נשמר עותק, כמו של מסמך שהגשר פותח. פעם אחת לכל פתיחה, ולא בכל מעבר אליו."""
+        if not path or document in self.kept or any(Path(path).is_relative_to(DATA / d) for d in ('backups', 'versions-view')):
+            return
+        self.kept.add(document)
+        try:
+            self.keep_version(path, 'open')
+        except OSError as e:
+            log.warning('backup: %s', e)
+            self.warn(NOT_KEPT)
+
+    def active(self):
+        """המסמך שבחלון עכשיו: המזהה והנתיב (None – עוד לא נשמר). נשאל מחדש, כי המשתמש אולי עבר מסמך."""
+        ui = self.channel.many([('ui.inspect', {})])[0]
+        doc = next((d for d in ui.get('documents', []) if d['id'] == ui.get('document')), {})
+        return ui.get('document'), doc.get('path')
+
+    def restorable(self):
+        """האם יש פקודת שחזור. ב־0.22.0 הרשמית אין, ואז אפשר רק לפתוח גרסה לצפייה."""
+        if self.can_restore is None:
+            try:
+                self.channel.run('file.restoreVersion')  # בלי נתיב: לא עושה דבר, רק עונה אם היא מוכרת
+            except CommandError as e:
+                if NOT_RUN in str(e):
+                    return True  # עוד לא ידוע; השחזור עצמו יגיד
+                self.can_restore = 'unknown command' not in str(e)
+        return self.can_restore
+
+    def list_versions(self):
+        document, path = self.active()
+        folder = DATA / 'backups'
+        self.tell({'type': 'versions', 'document': document, 'saved': bool(path), 'restore': self.restorable(),
+                   'list': versions.listing(folder, path) if path else [], 'folder': str(folder), 'total': versions.total(folder)})
+
+    @staticmethod
+    def of(document, command, **params):
+        """פקודה על המסמך הזה דווקא, גם אם המשתמש עבר בינתיים לאחר."""
+        method, p = execute(command, **params)
+        return method, p | {'doc': document}
+
+    def version(self, id, document):
+        """העותק שנבחר ברשימה, רק אם המסמך שהרשימה הייתה שלו הוא עדיין זה שבחלון."""
+        now, path = self.active()
+        if now != document or not path:
+            raise Refused('בינתיים עברתם למסמך אחר, ולכן לא נעשה דבר. פתחו שוב את רשימת הגרסאות.')
+        found = versions.pick(DATA / 'backups', path, id)
+        if not found:
+            raise Refused('הגרסה הזאת כבר לא נמצאת ברשימה של המסמך.')
+        return path, *found
+
+    def view_version(self, id, document):
+        _, file, _ = self.version(id, document)
+        when = versions.when(file.name) or ''
+        # גרסה שעדיין פתוחה לצפייה ושכתבו בה בלי לשמור: הקובץ שלה לא השתנה, אבל בחלון זה כבר לא הטקסט של הגרסה
+        docs = self.channel.many([('ui.inspect', {})])[0].get('documents', [])
+        typed = {versions.key(d['path']) for d in docs if d.get('dirty') and d.get('path')}
+        try:
+            shown = versions.show(file, DATA / 'versions-view', when, typed)
+        except OSError as e:
+            log.exception('a version to view')
+            raise Refused('לא הצלחנו להכין עותק של הגרסה לצפייה. בדקו שיש מקום פנוי בדיסק ונסו שוב.') from e
+        try:
+            try:
+                # הפתיחה של המשתמש עצמו (ui.open, בגרסה שבנינו): על קובץ עם סיסמה WordCraft שואל בחלון שלו
+                self.channel.run('ui.open', path=str(shown))
+            except CommandError as e:
+                if 'unknown command' not in str(e):
+                    raise
+                self.channel.run('file.open', path=str(shown))  # 0.22.0 הרשמית: אין ui.open, וקובץ עם סיסמה חוזר כשגיאה
+        except CommandError as e:
+            if LATE in str(e):
+                raise
+            log.exception('opening a version')
+            if 'password' in str(e):
+                raise Refused(f'הגרסה הזאת שמורה עם סיסמה, ואי אפשר לפתוח אותה מכאן. אפשר לפתוח אותה ב־WordCraft ("קובץ", "פתיחה"): {shown}') from e
+            raise Refused(f'הגרסה לא נפתחה, והמסמך לא השתנה: {e}') from e
+
+    def restore_version(self, id, document):
+        """הגרסה מחליפה את המסמך הפתוח כפעולה אחת, ש־Ctrl+Z מבטל. הקובץ עצמו לא משתנה עד השמירה.
+        שום דבר לא מוחלף לפני שיש עותק שלם של המצב הנוכחי, גם של מה שעוד לא נשמר."""
+        path, file, known = self.version(id, document)
+        folder = DATA / 'backups'
+        # עותק ישן שאינו רשום אין למה להשוות, אבל רואים אם הוא נקטע באמצע
+        if not (versions.intact(folder, known) if known else file.suffix.lower() not in CHECKED or versions.whole(file)):
+            raise Refused('העותק של הגרסה הזאת נפגם או השתנה מאז שנשמר, ולכן היא לא שוחזרה. המסמך לא השתנה. אפשר לפתוח אותה לצפייה.')
+        if not self.restorable():
+            raise Refused('בגרסה הזאת של WordCraft אין שחזור במקום. אפשר לפתוח את הגרסה לצפייה, ולשמור אותה בשם.')
+        suffix = Path(path).suffix.lower()
+        now = self.copy.with_name('now' + (suffix if suffix in KEEPS else '.docx'))
+        try:
+            now.unlink(missing_ok=True)
+            if Path(path).is_file():
+                self.keep_version(path, 'before-restore')  # הקובץ כמו שהוא בדיסק, אם הוא שונה מהעותק האחרון
+            _, copied = self.channel.many([self.of(document, 'file.save', path=str(now), copy=True), ('document.revision', {})])
+            if not versions.whole(now):
+                raise OSError('the copy of the open document is not whole')
+            self.keep_version(now, 'before-restore', path)
+        except (CommandError, OSError) as e:
+            log.exception('before a restore')
+            if LATE in str(e):
+                raise Refused(AWAY) from e  # החלון לא ענה; זה לא הדיסק
+            raise Refused('לא הצלחנו לשמור עותק של המצב הנוכחי, ולכן שום דבר לא שוחזר והמסמך לא השתנה. '
+                          'בדקו שיש מקום פנוי בדיסק ונסו שוב.') from e
+        finally:
+            now.unlink(missing_ok=True)
+        try:
+            # ספר גדול נשמר כמה שניות, והחלון פתוח: מה שהוקלד בינתיים עוד לא בעותק
+            ready = self.channel.many([('document.revision', {})])[0]
+            if (ready['document'], ready['edits']) != (document, copied['edits']):
+                raise Refused('המסמך השתנה בזמן שנשמר העותק של המצב הנוכחי, ולכן שום דבר לא שוחזר. נסו שוב, בלי לכתוב במסמך בינתיים.')
+            self.channel.many([self.of(document, 'file.restoreVersion', path=str(file))])
+        except CommandError as e:
+            log.exception('restore')
+            if 'stop protection' in str(e):
+                raise Refused('המסמך מוגן מפני שינויים. בטלו קודם את ההגנה בלשונית "סקירה", ואז שחזרו.') from e
+            if 'password' in str(e):
+                raise Refused('הגרסה הזאת שמורה עם סיסמה שאינה של המסמך הפתוח, ולכן אי אפשר לשחזר אותה כאן. '
+                              'אפשר לפתוח אותה לצפייה: WordCraft יבקש את הסיסמה. המסמך לא השתנה.') from e
+            if LATE in str(e):
+                raise Refused(AWAY if NOT_RUN in str(e) else UNSURE) from e
+            raise Refused(f'הגרסה לא שוחזרה, והמסמך לא השתנה: {e}') from e
+        except OSError as e:
+            log.exception('restore')
+            raise Refused('הקשר עם WordCraft נותק באמצע השחזור, ולא ידוע אם הוא נעשה. בדקו במסמך; Ctrl+Z מבטל אותו.') from e
+        # מכאן השחזור כבר נעשה: קריאה שנכשלת לא הופכת אותו לכישלון, ו־watch יקרא שוב
+        self.reader.reset()
+        self.layout = self.caret = None
+        try:
+            self.refresh()
+        except (CommandError, OSError, KeyError, ValueError):
+            log.exception('reading after a restore')
 
     def share(self, name, text):
         """קובץ תבנית לתיקיית ההורדות, בשם שעוד אין שם."""
@@ -574,10 +760,19 @@ def beside(bridge, url):
     pane_window(url, (left, top, middle, bottom))
 
 
+def ktav(path):
+    """מסמך של "רושם". נקודות ורווחים בסוף השם – Windows מתעלם מהם ופותח את אותו קובץ."""
+    return str(path).rstrip(' .').lower().endswith('.ktav')
+
+
 def main():
     logging.basicConfig(filename=DATA / 'bridge.log', level=logging.INFO, encoding='utf-8', format='%(asctime)s %(message)s')
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     doc = Path(args[0]).resolve() if args else None
+    if doc and (ktav(args[0]) or ktav(doc)):
+        # לא מגיע ל־WordCraft: הוא היה מציג את תוכן הקובץ כטקסט גולמי, כאילו זה המסמך
+        log.warning('a .ktav document was not opened')
+        return windows.say('רושם בוורדקראפט', KTAV)
     if doc and DATA != ROOT and doc.is_relative_to(ROOT):
         # מסמך דוגמה מתיקיית ההתקנה: עובדים על עותק, כי שם אי אפשר לשמור
         mine = DATA / 'samples' / doc.name
@@ -585,11 +780,14 @@ def main():
             mine.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(doc, mine)
         doc = mine
-    if doc:
-        kept = DATA / 'backups'
-        kept.mkdir(exist_ok=True)
-        shutil.copy2(doc, kept / f'{doc.stem} {time.strftime("%Y-%m-%d %H-%M-%S")}{doc.suffix}')
     bridge = Bridge(doc)
+    if doc:
+        try:
+            bridge.keep_version(doc, 'open')
+        except OSError as e:
+            # קובץ חסר או דיסק מלא: בלי העותק המסמך עדיין נפתח, וזה נאמר בחלונית. קודם זו הייתה נפילה בלי שום הודעה
+            log.warning('backup: %s', e)
+            bridge.warn(NOT_KEPT)
     key = secrets.token_urlsafe(24)
     for port in range(47700, 47720):
         try:

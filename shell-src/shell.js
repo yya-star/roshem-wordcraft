@@ -15,6 +15,7 @@ import { createTyped } from './typed-notes.js'
 import { createSplit } from './split-notes.js'
 import { createHelp } from './help.js'
 import { createDesk } from './desk.js'
+import { createVersions } from './versions.js'
 
 const $ = id => document.getElementById(id)
 const el = builder(document)
@@ -108,7 +109,8 @@ const notes = createNotes(window, on),
   typed = createTyped(on),
   split = createSplit(on),
   help = createHelp(window),
-  desk = createDesk(on)
+  desk = createDesk(on),
+  versions = createVersions(window, { ask, toast, back, show: d => show(d) })
 const find = createFind(window, {
   ...on,
   marked: hits => toPane({ type: 'found', hits: hits.map(({ id, last, from, to }) => ({ id, last, from, to })) }),
@@ -145,6 +147,7 @@ const sides = {
   find: { box: find.box, show: () => find.show(false, editor.picked()), hide: find.hide },
   check: { box: check.box, show: runCheck, hide: () => {} },
   data: { box: data.box, show: data.show, hide: data.hide },
+  versions: { box: versions.box, show: versions.show, hide: versions.hide },
   help: { box: help.box, show: help.show, hide: help.hide }
 }
 let side = null
@@ -169,6 +172,7 @@ const ICONS = {
   check: page + '<path d="M6.5 10l2.3 2.6L13.8 7"/>',
   data: page + '<path d="M6 14.5v-3M8.7 14.5V8M11.3 14.5v-5M14 14.5V6"/>',
   desk: '<path d="M3.5 5h13M3.5 10h13M3.5 15h8"/><circle cx="14.5" cy="15" r="1.6"/>',
+  versions: '<path d="M4.2 6.6A7 7 0 1 1 3 10.4"/><path d="M3.6 3.4l.5 3.5 3.5-.5"/><path d="M10 6.2V10l2.8 1.8"/>',
   help: '<circle cx="10" cy="10" r="7"/><path d="M7.8 8a2.2 2.2 0 1 1 3.2 2c-.7.4-1 .9-1 1.6v.6"/><path d="M10 14.6v.4"/>',
   tools: '<path d="M12.8 3.2a4 4 0 0 0-4.2 5.3L3.4 13.7a1.7 1.7 0 0 0 2.5 2.5l5.2-5.2a4 4 0 0 0 5.2-4.4l-2.4 2-2.1-.5-.6-2.1z"/>',
   folds: '<path d="M3.5 4h13M3.5 7h13"/><path d="M6.5 10.5h10M6.5 13.5h10M6.5 16.5h6"/><path d="M3.3 11.2l1.4 1.4 1.4-1.4"/>',
@@ -259,6 +263,7 @@ $('strip').append(
   button('data', 'נתוני החיבור ומראי מקומות', () => openSide('data'), 'aria-expanded'),
   button('desk', 'שולחן ההערות', desk.open),
   button('tools', 'כלי טקסט', menu),
+  button('versions', 'גרסאות קודמות של המסמך', () => openSide('versions'), 'aria-expanded'),
   button('help', 'מדריך (F1)', () => openSide('help'), 'aria-expanded')
 )
 flow = !!localStorage.getItem('roshem-shell-flow')
@@ -344,6 +349,7 @@ events.onmessage = e => {
     desk.changed()
     // מסמך Word שנפתח עכשיו, וההערות שלו נראות כמו כמה מערכות
     if (m.data.whole && !m.again) {
+      versions.changed()
       const hint = split.hint()
       if (hint) toast(hint)
     }
@@ -353,6 +359,7 @@ events.onmessage = e => {
     notes.changed()
     polish.changed()
   } else if (m.type === 'settings' || m.type === 'templates') toPane(m)
+  else if (m.type === 'versions') versions.fill(m)
   else if (m.type === 'fonts') {
     fonts = m.list
     picker = createPicker(window, fonts)

@@ -25,7 +25,7 @@ git clone https://github.com/storytold/craft-fonts
 git -C src apply ../roshem.patch
 bash build.sh                              # ארוך: כ־25 דקות, כמה GB בדיסק
 ```
-את `hebrew/target/release/wordcraft.exe` מעתיקים ל־`app-hebrew/`, ופותחים עם `start.cmd` (אפשר לגרור אליו מסמך). לפני הפתיחה נשמר עותק של המסמך ב־`backups/`.
+את `hebrew/target/release/wordcraft.exe` מעתיקים ל־`app-hebrew/`, ופותחים עם `start.cmd` (אפשר לגרור אליו מסמך). לפני הפתיחה נשמר עותק של המסמך ב־`backups/`, וחוזרים אליו מ"גרסאות קודמות" בסרגל הצד של החלונית.
 
 התרגומים שב־`he-*.txt` הם שורות `English⇒עברית`. לפני `build.sh` מכניסים אותם לקובצי `craft-i18n/locales/he` בפקודה אחת: `python tools/he_coverage.py --merge-into hebrew/craft-i18n`.
 

@@ -175,18 +175,18 @@
    "id": "files.backup",
    "dept": "files",
    "name": "עותק גיבוי לפני הפתיחה (backups)",
-   "status": "לא נבדק",
-   "evidence": "WORDCRAFT-TRY.md: start.cmd שומר עותק; אין בדיקה שבודקת את העותק",
-   "test": null
+   "status": "יש",
+   "evidence": "עותק בכל פתיחה של מסמך שהשתנה, גם כשנפתח מתוך WordCraft, ולפני שחזור גם של קובץ שתוכנה אחרת שינתה; שום עותק לא נדרס ולא נמחק (versions_check.py). לא נבדק בחלון",
+   "test": "tests/versions_check.py"
   },
   {
    "id": "files.versions",
    "dept": "files",
    "name": "גרסאות קודמות של המסמך",
-   "status": "חסר",
-   "size": "M",
-   "evidence": "WORDCRAFT-TRY.md 29.12, חסר",
-   "test": null
+   "status": "יש",
+   "size": null,
+   "evidence": "30.12, סבב 8: כפתור \"גרסאות קודמות\" בסרגל הצד: רשימת העותקים של המסמך, פתיחה לצפייה (גם גרסה עם סיסמה – WordCraft מבקש אותה) ושחזור במקום שאפשר לבטל, אחרי שנשמר ונבדק עותק מלא של המצב הנוכחי; מסמך rtf או odt נשמר כ־docx. versions_check.py (גם --engine, ב־wordcraft-cli), shell.cjs וארבע בדיקות Rust. לא נבדק בחלון של Windows",
+   "test": "tests/versions_check.py"
   },
   {
    "id": "files.rtf-odt",
@@ -754,6 +754,15 @@
    "size": null,
    "evidence": "roshem.patch (29.12): Ctrl+S, \"שמור\" בשאלה שבסגירה וביציאה, ושמירה מהחלונית (ui.save) – שואלים לפני שכותבים מעל קובץ ששונה: החלפה, שמירה בשם או ביטול (ביטול גם עוצר את הסגירה). file.close {save:true} מאוטומציה מסרב. לא נוסה ביד בחלון",
    "test": "tests/save_check.py"
+  },
+  {
+   "id": "files.ktav",
+   "dept": "files",
+   "name": "פתיחת מסמך של \"רושם\" (‎.ktav)",
+   "status": "חסר",
+   "size": "M",
+   "evidence": "30.12: קובץ ‎.ktav שנפתח דרך התוכנה לא מגיע ל־WordCraft, ומופיעה הודעה בעברית (versions_check.py). המרה עוד אין: המבנה של הקובץ לא מתועד, וצריך קובץ לדוגמה. מתוך WordCraft עצמו הוא עדיין נפתח כטקסט, ושמירה מעליו נדחית",
+   "test": null
   }
  ]
 }

@@ -28,6 +28,10 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
   for (const src of process.argv.slice(2)) {
     const d = JSON.parse(execFileSync(process.env.PYTHON || 'python', ['-X', 'utf8', '-c', py, root, path.resolve(src)], { maxBuffer: 1 << 28 }))
     const said = []
+    // שתי גרסאות קודמות, כמו ש־bridge/versions.py מוסר אותן; השנייה זוהתה רק לפי השם
+    const kept = { type: 'versions', document: 7, saved: true, restore: true, folder: 'C:\\backups', total: 3200000, list: [
+      { id: 'a 2026-01-02 03-04-05.docx', when: '2026-01-02 03-04-05', size: 48000, reason: 'before-restore', sure: true },
+      { id: 'a 2020-01-02 03-04-05.docx', when: '2020-01-02 03-04-05', size: 1600000, reason: 'open', sure: false }] }
     let push = null
     const server = http.createServer((q, r) => {
       const name = decodeURIComponent(q.url.split('?')[0].replace(/^\/k\//, ''))
@@ -45,6 +49,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
           const m = JSON.parse(b)
           said.push(m)
           r.writeHead(200).end()
+          if (m.type === 'versions') push(kept)
           if (m.type === 'resend') push({ type: 'document', data: { ...d.data, whole: true }, again: true, at: Date.now() / 1000 })
         })
       } else if (name.startsWith('media/')) r.writeHead(200, { 'Content-Type': 'image/png' }).end(Buffer.from(d.media[name.slice(6)] || '', 'base64'))
@@ -99,7 +104,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     await laid(was)
     ok('the notes button only in the flow', await page.evaluate(() => document.getElementById('strip-folds').hidden))
     // חלוניות וכלים
-    for (const n of ['polish', 'notes', 'find', 'check']) {
+    for (const n of ['polish', 'notes', 'find', 'versions', 'check']) {
       await page.click('#strip-' + n)
       await wait(350)
       ok('panel ' + n, await page.evaluate(() => !document.getElementById('side').hidden && document.getElementById('side').textContent.length > 20))
@@ -134,6 +139,35 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     await page.click('#strip-find')
     await wait(300)
     ok('closing the search clears', said.filter(m => m.type === 'found').at(-1)?.hits.length === 0, '')
+    // גרסאות קודמות: צפייה ושחזור שולחים רק את המזהה, ושחזור – רק אחרי אישור
+    await page.click('#strip-versions')
+    await page.waitForSelector('.versions-row')
+    const rows = () => page.evaluate(() => [...document.querySelectorAll('.versions-row')].map(r => r.textContent))
+    const press = (row, name) => page.evaluate((row, name) => [...document.querySelectorAll('.versions-row')[row].querySelectorAll('button')].find(b => b.textContent === name).click(), row, name)
+    const got = await rows()
+    ok('versions listed', got.length === 2 && got[0].includes('2.1.2026, 3:04') && !/לפי השם/.test(got[0]) && /לפי השם/.test(got[1]), JSON.stringify(got))
+    await press(0, 'לצפייה')
+    await page.waitForFunction(() => !document.querySelector('.versions-row button').disabled)
+    ok('a version is viewed', JSON.stringify(said.filter(m => /^version-/.test(m.type))) === JSON.stringify([{ type: 'version-view', id: kept.list[0].id, document: 7 }]), JSON.stringify(said.slice(-3)))
+    await press(1, 'שחזור')
+    ok('restoring asks first', !said.some(m => m.type === 'version-restore') && (await page.evaluate(() => /עותק של המצב הנוכחי/.test(document.querySelector('dialog[open]')?.textContent))))
+    // מי ששמר פעם אחת – השמירה האוטומטית כותבת את הגרסה לקובץ בעצמה, כמה שניות אחרי השחזור
+    ok('and says that AutoSave writes the file too', await page.evaluate(() => /השמירה האוטומטית/.test(document.querySelector('dialog[open]')?.textContent)))
+    if (process.env.SHOTS) await page.screenshot({ path: path.join(out, `shell-${tag}-restore.png`) })
+    await page.evaluate(() => [...document.querySelectorAll('dialog[open] button')].find(b => b.textContent === 'ביטול').click())
+    await page.waitForFunction(() => !document.querySelector('dialog')) // החלון יורד מהדף רגע אחרי שנסגר
+    ok('and Cancel sends nothing', !said.some(m => m.type === 'version-restore'))
+    await press(1, 'שחזור')
+    // לא בעכבר: החלון יושב מעל החלונית, שרצה בתהליך אחר, ולחיצה לפני שהוא צויר מגיעה אליה
+    await page.evaluate(() => document.querySelector('dialog[open] #versions-go').click())
+    await page.waitForFunction(() => /שוחזרה/.test(document.getElementById('toast').textContent))
+    ok('a version is restored', JSON.stringify(said.filter(m => m.type === 'version-restore')) === JSON.stringify([{ type: 'version-restore', id: kept.list[1].id, document: 7 }]), JSON.stringify(said.slice(-3)))
+    // WordCraft הרשמי: רק צפייה
+    kept.restore = false // גם הרשימה שהדף מבקש אחרי השחזור תצא כזאת
+    push(kept)
+    await page.waitForFunction(() => document.querySelectorAll('.versions-row').length === 2 && document.querySelectorAll('.versions-row button').length === 2)
+    ok('without the command only viewing is offered', (await rows()).every(t => t.includes('לצפייה') && !t.endsWith('שחזור')))
+    await page.click('#strip-versions')
     // לחיצה בעימוד מעמידה את הסמן באות שלחצו עליה
     await f.evaluate(() => (document.getElementById('scroll').scrollTop = 0))
     await wait(200)

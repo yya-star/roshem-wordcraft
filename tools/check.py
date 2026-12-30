@@ -207,6 +207,9 @@ CHECKS = [
     ('notify', None, [PY, T + 'notify_check.py'], says('all good'), None),
     # שמירה מהחלונית לא כותבת מעל קובץ שתוכנה אחרת שינתה (ערוץ מדומה)
     ('save', None, [PY, T + 'save_check.py'], says('all good'), None),
+    # גרסאות קודמות: עותקים, רשימה, צפייה ושחזור (ערוץ מדומה), והשחזור של WordCraft עצמו; וקובץ ‎.ktav שלא מגיע אליו
+    ('versions', None, [PY, T + 'versions_check.py'], says('all good'), None),
+    ('versions-engine', cli_has('file.restoreVersion'), [PY, T + 'versions_check.py', '--engine'], says('all good'), None),
     ('tools', node_cli, [PY, T + 'tools_check.py'], says('all good'), None),
     # מרושם אופיס 0.13 בסרגל הצד: נתוני החיבור, מראי מקומות, הערות שהוקלדו ביד והפרדת הערות למערכות – ב־node, דרך הגשר ו־WordCraft
     ('features', node_cli, [PY, T + 'features_check.py'], says('all good'), None),
