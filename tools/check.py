@@ -203,6 +203,7 @@ CHECKS = [
     ('proof-lang', cli_has('references.innerNote'), [PY, T + 'proof_lang_check.py'], says('all good'), None),
     # כלי הטקסט (ניקוי, תיקוני הבדיקה לפני הדפסה, מילים ראשונות) ב־node, דרך הגשר ו־WordCraft, ובחזרה
     # הודעה על שינוי: הגשר מול ערוץ שליטה מדומה, עם הפקודה החדשה ובלעדיה (WordCraft הרשמי)
+    ('page-server', None, [PY, T + 'page_server_check.py'], says('all good'), None),
     ('notify', None, [PY, T + 'notify_check.py'], says('all good'), None),
     # שמירה מהחלונית לא כותבת מעל קובץ שתוכנה אחרת שינתה (ערוץ מדומה)
     ('save', None, [PY, T + 'save_check.py'], says('all good'), None),

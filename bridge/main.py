@@ -401,6 +401,8 @@ class Bridge:
 class Server(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = False  # אחרת ב־Windows שתי הפעלות מקבלות אותה יציאה
+    # ברירת המחדל היא 5 ממתינים. החלונית טוענת מעל מאה קבצים יחד, Windows דוחה את השאר, וקובץ אחד שחסר משאיר אותה ריקה
+    request_queue_size = socket.SOMAXCONN
 
 
 def handler(bridge, key):
