@@ -292,9 +292,9 @@
    "id": "bridge.change-notice",
    "dept": "bridge",
    "name": "הודעה יזומה מ־WordCraft על שינוי, במקום שאלה כל 0.12 שנייה",
-   "status": "חלקי",
+   "status": "יש",
    "size": "S",
-   "evidence": "roshem.patch (29.12): document.revision ו־document.waitChange בערוץ השליטה; הגשר מחכה להודעה במקום לשאול, ונופל לשאלה כל 0.12 שנייה מול 0.22.0 הרשמי. בערוץ מדומה: 0 שאלות בשקט במקום 37, שינוי נקלט אחרי 0–1 אלפיות. לא נבדק בחלון אמיתי. גם rust:wait_change_answers_in_the_frame_that_typed",
+   "evidence": "roshem.patch (29.12): document.revision ו־document.waitChange בערוץ השליטה; הגשר מחכה להודעה במקום לשאול, ונופל לשאלה כל 0.12 שנייה מול 0.22.0 הרשמי. בערוץ מדומה: 0 שאלות בשקט במקום 37, שינוי נקלט אחרי 0–1 אלפיות. 30.12: בחלון אמיתי ב־GitHub, \"change notice: yes\" בכל ההפעלות. גם rust:wait_change_answers_in_the_frame_that_typed",
    "test": "tests/notify_check.py"
   },
   {
@@ -345,6 +345,15 @@
    "status": "יש",
    "evidence": "bridge/main.py; WORDCRAFT-TRY.md 24.12",
    "test": "tests/pane.cjs"
+  },
+  {
+   "id": "bridge.page-server",
+   "dept": "bridge",
+   "name": "החלונית נטענת תמיד, גם כשכל הקבצים שלה מבוקשים יחד",
+   "status": "יש",
+   "size": null,
+   "evidence": "30.12: תור של 5 חיבורים השאיר חלונית ריקה בחלק מהפתיחות ב־Windows (GitHub); עכשיו התור מלא, 100 חיבורים בבת אחת נענים. ב־Windows עוד לא הורצה הגרסה המתוקנת",
+   "test": "tests/page_server_check.py"
   },
   {
    "id": "pane.templates",
@@ -670,9 +679,9 @@
    "id": "method.gui-tests",
    "dept": "method",
    "name": "בדיקות החלון (Windows) רצות אוטומטית",
-   "status": "חלקי",
+   "status": "יש",
    "size": "M",
-   "evidence": "30.12, סבב 8: window-tests.yml מתקין ב־GitHub (windows-latest) את המתקין שנבנה, מריץ את inside_check.py, pane.cjs ו־focus_check.cjs ושומר צילומים ויומנים; בדיקה שדולגה היא שם כישלון. התוצאות: docs/log/2026-12-30-בדיקות-חלון.md. windows_check, hebrew_ui, embed_try, channel ו־notecost נשארו ידניות",
+   "evidence": "30.12, סבב 8: window-tests.yml מתקין ב־GitHub (windows-latest) את המתקין שנבנה ומריץ את inside_check.py, pane.cjs ו־focus_check.cjs; שלושתן עברו שם על 20261230.3, והצילומים והיומנים נשמרים; בדיקה שדולגה היא שם כישלון. windows_check, hebrew_ui, embed_try, channel ו־notecost נשארו ידניות",
    "test": "tests/window_setup_check.py"
   },
   {

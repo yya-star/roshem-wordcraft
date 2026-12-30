@@ -2,17 +2,17 @@
 
 נוצר מ־`docs/catalog.json` בעזרת `python3 tools/catalog.py` – לא לערוך ביד. עודכן: 2026-12-30.
 
-**57 מתוך 83 תכונות קיימות ונבדקו (68.7%); 54 מהן שמורות בבדיקה.**
+**60 מתוך 84 תכונות קיימות ונבדקו (71.4%); 57 מהן שמורות בבדיקה.**
 
 | מחלקה | יש | חלקי | חסר | לא נבדק | סה״כ | עם בדיקה |
 |---|---|---|---|---|---|---|
 | עימוד WordCraft | 13 | 0 | 0 | 0 | 13 | 11 |
 | קבצים ושמירה | 7 | 0 | 1 | 2 | 10 | 7 |
 | עברית וממשק | 6 | 3 | 0 | 0 | 9 | 8 |
-| הגשר | 7 | 2 | 0 | 0 | 9 | 9 |
+| הגשר | 9 | 1 | 0 | 0 | 10 | 10 |
 | חלונית העימוד | 9 | 3 | 2 | 4 | 18 | 13 |
 | כלים | 12 | 4 | 0 | 0 | 16 | 16 |
-| בדיקות ושיטה | 3 | 3 | 1 | 1 | 8 | 5 |
+| בדיקות ושיטה | 4 | 2 | 1 | 1 | 8 | 5 |
 
 מצב: **יש** – עובד ויש עדות; **חלקי** – עובד בחלקו; **חסר** – אין; **לא נבדק** – קיים בקוד, אין עדות שעובד.
 גודל לפער: S – שעות, M – יום–יומיים, L – שבוע ויותר. `rust:` – בדיקה ב־`wordcraft/roshem.patch`.
@@ -78,13 +78,14 @@
 |---|---|---|---|---|---|
 | `bridge.read` | המסמך של WordCraft ← הנתונים של החלונית, בלי לאבד אות או הערה | יש |  | stress_check.py: הגוף וכל 14 ההערות זהים, לפי הסדר; edits_check.py על 3 מסמכים | `tests/stress_check.py` |
 | `bridge.only-changed` | רק מה שהשתנה נשלח; הקלדה בפסקה אחת שולחת רק אותה | יש |  | WORDCRAFT-TRY.md: pane.cjs – אות בעימוד אחרי 0.16 שנ' (חציון) | `tests/pane.cjs` |
-| `bridge.change-notice` | הודעה יזומה מ־WordCraft על שינוי, במקום שאלה כל 0.12 שנייה | חלקי | S | roshem.patch (29.12): document.revision ו־document.waitChange בערוץ השליטה; הגשר מחכה להודעה במקום לשאול, ונופל לשאלה כל 0.12 שנייה מול 0.22.0 הרשמי. בערוץ מדומה: 0 שאלות בשקט במקום 37, שינוי נקלט אחרי 0–1 אלפיות. לא נבדק בחלון אמיתי. גם rust:wait_change_answers_in_the_frame_that_typed | `tests/notify_check.py` |
+| `bridge.change-notice` | הודעה יזומה מ־WordCraft על שינוי, במקום שאלה כל 0.12 שנייה | יש | S | roshem.patch (29.12): document.revision ו־document.waitChange בערוץ השליטה; הגשר מחכה להודעה במקום לשאול, ונופל לשאלה כל 0.12 שנייה מול 0.22.0 הרשמי. בערוץ מדומה: 0 שאלות בשקט במקום 37, שינוי נקלט אחרי 0–1 אלפיות. 30.12: בחלון אמיתי ב־GitHub, "change notice: yes" בכל ההפעלות. גם rust:wait_change_answers_in_the_frame_that_typed | `tests/notify_check.py` |
 | `bridge.caret` | מקום הסמן הלוך ושוב: בתים של UTF-8 ↔ תווים בעימוד, בגוף ובהערה | יש |  | WORDCRAFT-TRY.md 28.12: אומת הלוך ושוב; shell.cjs: click; nested_check.py: כל מקום בגוף, בתאים, בטבלה שבתוך תא, בהערות ובהערה בתוך הערה – הגשר ובחזרה, והחלונית (Book) ובחזרה | `tests/nested_check.py` |
 | `bridge.edits` | שינויים מהחלונית: החלפה במכה, עיצוב, מחיקה, ליטוש, מפתח | יש |  | edits_check.py: 4,864 החלפות בדוגמה, 532 במסמך העומס; nested_check.py: בתאים, בטבלה שבתוך תא ובהערה בתוך הערה; tools_check.py: הכלים עצמם עד WordCraft | `tests/edits_check.py` |
 | `bridge.inner-notes-read` | קריאת הערה בתוך הערה (סגנון "רושם בתוך הערה – ") | יש |  | nested_check.py: הערות בתוך הערות של שתי מערכות, גם בתחילת הערה, בהערה של שתי פסקאות ובהערה שבתא – הקורא מסמן כל קטע במערכת שלו, ובחלונית (Book) כל אחד הוא הערה של המערכת שלו בתוך ההערה החיצונית; הסמן הלוך ושוב בכל מקום, בגשר ובחלונית, גם בתצוגה הרציפה; החלפה והדגשה בתוכה והיא נשארת פנימית; נשמרת אחרי שמירה | `tests/nested_check.py` |
 | `bridge.table-paras` | פסקאות בתוך טבלה, עם מזהה לכל אחת | יש |  | nested_check.py: מזהה לכל פסקה בתא, גם בטבלה שבתוך תא, והחלונית מכירה אותו; הסמן הלוך ושוב בכל מקום, בגשר (spot/place) ובחלונית (Book.toNode/toEditor), בעמודים ובתצוגה הרציפה; הקלדה בתא (Reader.one) שולחת רק את הטבלה, כמו קריאה מלאה; המזהים נשארים אחרי שינוי; החלפה, הדגשה, מחיקה בין שתי פסקאות של תא, הערה מסוגריים בתא, ושינויים רבים יחד בגוף, בתאים ובהערות. תוקן 29.12: הפסקה של הסמן בתא, ושל הציון של הערה שבתא, היא הפסקה שבתא (Reader.id_at). עיצוב התאים – pane.table-cells | `tests/nested_check.py` |
 | `bridge.covered-window` | חלון ממוזער או מכוסה: הגשר ממתין ולא נתקע | חלקי | M | WORDCRAFT-TRY.md 29.12: החלון לא עונה לפקודות; הגשר ממתין בשקט – עדכון העימוד נעצר עד אז | `tests/inside_check.py` |
 | `bridge.local-only` | שרת מקומי בלבד, עם מפתח לכל הפעלה | יש |  | bridge/main.py; WORDCRAFT-TRY.md 24.12 | `tests/pane.cjs` |
+| `bridge.page-server` | החלונית נטענת תמיד, גם כשכל הקבצים שלה מבוקשים יחד | יש |  | 30.12: תור של 5 חיבורים השאיר חלונית ריקה בחלק מהפתיחות ב־Windows (GitHub); עכשיו התור מלא, 100 חיבורים בבת אחת נענים. ב־Windows עוד לא הורצה הגרסה המתוקנת | `tests/page_server_check.py` |
 
 ## חלונית העימוד
 
@@ -143,7 +144,7 @@
 | `method.check` | פקודת בדיקה אחת: python3 tools/check.py | יש |  | tools/check.py (29.12); ok / FAIL / SKIP עם סיבה | `tools/check.py` |
 | `method.catalog` | קטלוג תכונות וטבלת כיסוי | יש |  | docs/catalog.json ← tools/catalog.py ← docs/catalog.md | `tools/catalog.py` |
 | `method.stress` | מסמך עומס: מילים ארוכות, מיושר, עם הערות | יש |  | samples/מילים-ארוכות.docx מ־tests/stress_make.py | `tests/stress_check.py` |
-| `method.gui-tests` | בדיקות החלון (Windows) רצות אוטומטית | חלקי | M | 30.12, סבב 8: window-tests.yml מתקין ב־GitHub (windows-latest) את המתקין שנבנה, מריץ את inside_check.py, pane.cjs ו־focus_check.cjs ושומר צילומים ויומנים; בדיקה שדולגה היא שם כישלון. התוצאות: docs/log/2026-12-30-בדיקות-חלון.md. windows_check, hebrew_ui, embed_try, channel ו־notecost נשארו ידניות | `tests/window_setup_check.py` |
+| `method.gui-tests` | בדיקות החלון (Windows) רצות אוטומטית | יש | M | 30.12, סבב 8: window-tests.yml מתקין ב־GitHub (windows-latest) את המתקין שנבנה ומריץ את inside_check.py, pane.cjs ו־focus_check.cjs; שלושתן עברו שם על 20261230.3, והצילומים והיומנים נשמרים; בדיקה שדולגה היא שם כישלון. windows_check, hebrew_ui, embed_try, channel ו־notecost נשארו ידניות | `tests/window_setup_check.py` |
 | `method.chrome-tests` | בדיקות Chrome בלי חלון (shell.cjs) על כל מחשב | חלקי | S | צריך CHROME ו־puppeteer-core; כאן לא הותקנו | `tests/shell.cjs` |
 | `method.real-use` | הקלדה ועכבר ביד, הדפסה מהחלון, מסמכים אמיתיים | לא נבדק |  | WORDCRAFT-TRY.md 29.12: לא נבדק | – |
 | `method.page-compare` | השוואת עמודים מ־PDF (ציון <n> מול הערה #n) | חלקי | S | compare_pages.py: ציון בסוף שורה לפני הערה בשורה הבאה נקרא כהערה (n\s*# בולע שורה חדשה); stress_check.py עוקף | – |

@@ -1,6 +1,6 @@
 # רושם בתוך WordCraft
 
-עורך תורני בעברית: העורך [WordCraft](https://github.com/storytold/wordcraft) בממשק עברי, ולצידו חלונית העימוד של [רושם](https://github.com/yya-star/ktavya) – כמה מערכות הערות בחיבור אחד, משנה ברורה, שולחן ערוך, דף גמרא, תצוגה רציפה, ליטוש העמוד וכלי טקסט. **ניסיוני, ל־Windows. אין עדיין מתקין.**
+עורך תורני בעברית: העורך [WordCraft](https://github.com/storytold/wordcraft) בממשק עברי, ולצידו חלונית העימוד של [רושם](https://github.com/yya-star/ktavya) – כמה מערכות הערות בחיבור אחד, משנה ברורה, שולחן ערוך, דף גמרא, תצוגה רציפה, ליטוש העמוד וכלי טקסט. **ניסיוני, ל־Windows.** מתקין לניסיון נבנה אוטומטית ונמצא ב־[Releases](https://github.com/yya-star/roshem-wordcraft/releases).
 
 ## מה יש כאן
 | תיקייה | מה |
