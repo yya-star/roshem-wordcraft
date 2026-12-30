@@ -1,8 +1,8 @@
-"""בדיקה אחת לפני כל מסירה: python3 tools/check.py [-v] [--dry] [שם...]
+"""בדיקה אחת לפני כל מסירה: python3 tools/check.py [-v] [--dry] [--need] [שם...]
 
 מריץ כל בדיקה שאפשר להריץ במחשב הזה, ולכל אחת כותב ok / FAIL / SKIP (עם הסיבה) / KNOWN (פער רשום בקטלוג).
 יוצא ב־0 רק אם שום דבר לא נכשל. הפלט המלא של כל בדיקה ב־tests/out/check/<שם>.log; ‏-v מדפיס גם אותו;
---dry – רק מדפיס מה היה רץ.
+--dry – רק מדפיס מה היה רץ; --need – גם בדיקה שדולגה (או שם שאין לו בדיקה) היא כישלון.
 
 משתני סביבה:
   WORDCRAFT_CLI   wordcraft-cli (הרשמי או שלנו). בלעדיו – רוב הבדיקות SKIP
@@ -10,6 +10,7 @@
   WORDCRAFT_SRC   עץ המקור של WordCraft עם wordcraft/roshem.patch – מריץ גם את בדיקות Rust (layout, doc, engine)
   CRAFT_I18N_DIR  נתוני השפה לבדיקות Rust; CARGO_TARGET_DIR – תיקיית הבנייה (כדי לא לבנות מחדש)
   CHECK_WINDOW=1  ב־Windows: גם בדיקות החלון (פותחות חלונות, לא לגעת במחשב בזמן הזה)
+  ROSHEM_APP      התוכנה שבדיקות החלון מפעילות, אם היא לא בתיקייה הזאת (tests/program.py)
 """
 import json
 import os
@@ -22,6 +23,9 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / 'tests'))
+import program
+
 LOGS = ROOT / 'tests/out/check'
 PY = sys.executable
 WIN = os.name == 'nt'
@@ -52,7 +56,7 @@ def node_cli():
     return cli()
 
 
-def chrome():
+def browser():
     if not CHROME:
         return 'CHROME not set'
     if not Path(CHROME).is_file():
@@ -62,16 +66,24 @@ def chrome():
     found = subprocess.run(['node', '-e', f"require.resolve('puppeteer-core', {{paths: [{json.dumps(str(ROOT / 'tests'))}]}})"], capture_output=True)
     if found.returncode:
         return 'no puppeteer-core in tests/node_modules (npm i puppeteer-core in tests/)'
-    return cli()
+
+
+def chrome():
+    return browser() or cli()
 
 
 def window():
     if not WIN:
         return 'not Windows (opens the WordCraft window)'
-    if not list((ROOT / 'app').glob('*/wordcraft.exe')):
-        return 'no app/*/wordcraft.exe'
+    where = Path(os.environ.get('ROSHEM_APP') or ROOT)
+    if not program.exe(where):
+        return f'no app-hebrew/wordcraft.exe or app/*/wordcraft.exe in {where}'
     if os.environ.get('CHECK_WINDOW') != '1':
         return 'opens windows: set CHECK_WINDOW=1 and leave the computer alone'
+
+
+def window_page():
+    return window() or browser()
 
 
 def rust():
@@ -134,7 +146,26 @@ def made_docs():
     return made_docs.dir
 
 
+def run(cmd, cwd, env, limit):
+    """מריץ בדיקה. מי שעברה את הזמן שלה נעצרת עם כל מה שפתחה (חלון תקוע לא נסגר לבד)."""
+    p = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8', errors='replace')
+    late = ''
+    try:
+        out, _ = p.communicate(timeout=limit)
+    except subprocess.TimeoutExpired:
+        if WIN:
+            subprocess.run(['taskkill', '/T', '/F', '/PID', str(p.pid)], capture_output=True)
+        p.kill()
+        late = f'\nFAIL timed out after {limit} s\n'
+        try:
+            out, _ = p.communicate(timeout=10)
+        except subprocess.TimeoutExpired:
+            out = ''  # תהליך שנשאר מחזיק את הפלט
+    return subprocess.CompletedProcess(cmd, p.returncode if not late else 1, out + late, '')
+
+
 T = 'tests/'
+WINDOW_LIMIT = 420  # שניות, לבדיקת חלון אחת
 # פער ידוע: [(מזהה בקטלוג, שורת הכישלון הצפויה)]. כל כישלון אחר באותה בדיקה הוא FAIL רגיל
 NOTE_PAGE = [('layout.notes-two-columns', 'FAIL pdf: each note starts on the page of its mark')]
 NOTE_MARGIN = [('layout.notes-many-columns', 'FAIL pdf: no word outside the margins')]
@@ -175,10 +206,12 @@ CHECKS = [
     # מרושם אופיס 0.13 בסרגל הצד: נתוני החיבור, מראי מקומות, הערות שהוקלדו ביד והפרדת הערות למערכות – ב־node, דרך הגשר ו־WordCraft
     ('features', node_cli, [PY, T + 'features_check.py'], says('all good'), None),
     ('shell.cjs', chrome, ['node', T + 'shell.cjs', SAMPLE, STRESS], says('all good'), None),
-    ('inside_check.py', window, [PY, T + 'inside_check.py'], says('failed: none'), None),
-    ('pane.cjs', window if WIN else never('not Windows (starts the WordCraft window through bridge/main.py, powershell)'),
-     ['node', T + 'pane.cjs', SAMPLE], says('all good'), None),
-    ('focus_check.cjs', window if WIN else never('not Windows (WordCraft window, user32)'), ['node', T + 'focus_check.cjs'], says('all good'), None),
+    # שהבדיקות האלה באמת ירוצו ב־GitHub, ועל התוכנה הנכונה; צילום, מגבלת זמן וסיכום המהירות
+    ('window-setup', None, [PY, T + 'window_setup_check.py'], says('all good'), None),
+    ('inside_check.py', window, [PY, T + 'inside_check.py'], says('failed: none'), None, WINDOW_LIMIT),
+    ('pane.cjs', window_page if WIN else never('not Windows (starts the WordCraft window through bridge/main.py, powershell)'),
+     ['node', T + 'pane.cjs', SAMPLE], says('all good'), None, WINDOW_LIMIT),
+    ('focus_check.cjs', window_page if WIN else never('not Windows (WordCraft window, user32)'), ['node', T + 'focus_check.cjs'], says('all good'), None, WINDOW_LIMIT),
     ('windows_check.py', never('not Windows (start.cmd)' if not WIN else 'no verdict line: run by hand and look at "left open"'), [], exit_code, None),
     ('channel.py', never('not Windows (WordCraft window)' if not WIN else 'timings and a screenshot, no verdict: run by hand'), [], exit_code, None),
     ('notecost.py', never('not Windows (WordCraft window)' if not WIN else 'timings, no verdict: run by hand'), [], exit_code, None),
@@ -208,7 +241,7 @@ def main():
     LOGS.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ, PYTHON=PY, PYTHONIOENCODING='utf-8', PYTHONDONTWRITEBYTECODE='1')
     rows = []
-    for name, need, cmd, passed, known in CHECKS:
+    for name, need, cmd, passed, known, *limit in CHECKS:
         if only and not any(o in name for o in only):
             continue
         why = need() if need else None
@@ -222,8 +255,8 @@ def main():
             continue
         cmd = cmd() if callable(cmd) else cmd
         t = time.time()
-        r = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, encoding='utf-8', errors='replace')
-        out = r.stdout + r.stderr
+        r = run(cmd, cwd, env, limit[0] if limit else None)
+        out = r.stdout
         log = LOGS / (re.sub(r'[^\w.-]', '_', name) + '.log')
         log.write_text(f'$ {" ".join(map(str, cmd))}\n(cwd {cwd}, exit {r.returncode})\n\n{out}', encoding='utf-8')
         took = f'{time.time() - t:.1f}s'
@@ -256,6 +289,11 @@ def main():
     count = {s: sum(r[0] == s for r in rows) for s in ('ok', 'FAIL', 'KNOWN', 'SKIP')}
     print('\n' + ', '.join(f'{v} {k}' for k, v in count.items()) + f'  (logs: {LOGS.relative_to(ROOT)})')
     print('FAILED: ' + ', '.join(r[1] for r in rows if r[0] == 'FAIL') if count['FAIL'] else 'nothing failed')
+    if '--need' in sys.argv:
+        missing = [r[1] for r in rows if r[0] == 'SKIP'] + [o for o in only if not any(o in r[1] for r in rows)]
+        if missing:
+            print('NOT RUN, and --need was given: ' + ', '.join(missing))
+            return 1
     return 1 if count['FAIL'] else 0
 
 

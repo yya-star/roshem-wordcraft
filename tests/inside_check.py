@@ -4,24 +4,19 @@ import ctypes, json, shutil, subprocess, sys, tempfile, time
 from ctypes import wintypes
 from pathlib import Path
 here = Path(__file__).resolve().parent; root = here.parent
-sys.path.insert(0, str(root / 'bridge'))
+sys.path.insert(0, str(here))
+import program
+sys.path.insert(0, str(program.root() / 'bridge'))
 import windows
 from channel import Channel, CommandError, execute
-from PIL import Image
-u, g = ctypes.windll.user32, ctypes.windll.gdi32
+u = ctypes.windll.user32
 H = lambda h: wintypes.HWND(h)
-for f in (u.GetDC, g.CreateCompatibleDC, g.CreateCompatibleBitmap, g.SelectObject, u.FindWindowExW, u.GetFocus): f.restype = ctypes.c_void_p
+for f in (u.FindWindowExW, u.GetFocus): f.restype = ctypes.c_void_p
 bad = []
 def check(what, ok, more=''):
     print('ok  ' if ok else 'BAD ', what, more, flush=True)
     if not ok: bad.append(what)
-def shot(h, name):
-    r = wintypes.RECT(); u.GetWindowRect(H(h), ctypes.byref(r)); w, t = r.right - r.left, r.bottom - r.top
-    dc = ctypes.c_void_p(u.GetDC(None)); mem = ctypes.c_void_p(g.CreateCompatibleDC(dc)); bmp = ctypes.c_void_p(g.CreateCompatibleBitmap(dc, w, t))
-    g.SelectObject(mem, bmp); u.PrintWindow(H(h), mem, 2)
-    head = (ctypes.c_uint32 * 10)(40, w, 2**32 - t, 1 | 32 << 16); buf = ctypes.create_string_buffer(w * t * 4)
-    g.GetDIBits(mem, bmp, 0, t, buf, head, 0); g.DeleteObject(bmp); g.DeleteDC(mem); u.ReleaseDC(None, dc)
-    Image.frombuffer('RGB', (w, t), buf, 'raw', 'BGRX', 0, 1).save(here / f'out/in-{name}.png')
+def shot(h, name): program.shot(here / f'out/in-{name}.png', h)
 def page(main):
     """חלון הדף, אם הוא מוצג: (מקום ביחס לחלון, רוחב, גובה)"""
     h = u.FindWindowExW(H(main), None, 'WRY_WEBVIEW', None)
@@ -36,7 +31,7 @@ def until(f, seconds=8):
         time.sleep(.1)
     return False
 def start(doc):
-    t = time.time(); b = subprocess.Popen([sys.executable, '-X', 'utf8', str(root / 'bridge/main.py'), str(doc), '--info'], stdout=subprocess.PIPE, text=True)
+    t = time.time(); b = subprocess.Popen(program.bridge(doc, '--info'), stdout=subprocess.PIPE, text=True)
     info = json.loads(b.stdout.readline()); c = Channel(info['port'], info['token'])
     ps = subprocess.run(['powershell', '-NoProfile', '-c', f'(Get-CimInstance Win32_Process -Filter "ParentProcessId={b.pid}" | ? Name -eq wordcraft.exe).ProcessId'], capture_output=True, text=True).stdout.split()
     until(lambda: windows.main_window(int(ps[0])), 15); main = windows.main_window(int(ps[0])); print('open after', round(time.time() - t, 1), 's', flush=True)
@@ -45,7 +40,7 @@ def ui(c, name, /, **p):
     r = c.many([('engine.execute', {'command': name, 'params': p})], quiet=True)[0]
     if isinstance(r, CommandError): check(name, False, str(r)[:200])
     return r
-tmp = Path(tempfile.mkdtemp()); doc = tmp / 'try.docx'; shutil.copy2(root / 'samples/דוגמה.docx', doc); pid = None
+tmp = Path(tempfile.mkdtemp()); doc = tmp / 'try.docx'; shutil.copy2(root / 'samples/דוגמה.docx', doc); pid = b = None
 try:
     b, c, pid, main = start(doc); windows.place(main, 40, 30, 1340, 860)
     ui(c, 'ui.roshemPane', value=True); check('the page is inside the window', until(lambda: page(main)[0], 20), str(page(main))); time.sleep(5)
@@ -73,5 +68,6 @@ try:
     c.many([('app.quit', {'force': True})], quiet=True); b.wait(15); pid = None
 finally:
     if pid: subprocess.run(['taskkill', '/T', '/F', '/PID', str(pid)], capture_output=True)
-    b.kill(); shutil.rmtree(tmp, ignore_errors=True)
+    if b: b.kill()
+    shutil.rmtree(tmp, ignore_errors=True)
 print('failed:', bad or 'none')

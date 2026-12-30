@@ -1,0 +1,177 @@
+name: Window tests
+
+# The tests that need the real WordCraft window (tests/inside_check.py, pane.cjs, focus_check.cjs), on the
+# installed program, and a speed comparison with earlier installers on the same machine.
+# Called by windows-installer.yml with the installer it has just built and published, so a failure here
+# never holds the installer back. A push that changes only the tests runs on the newest published installer.
+on:
+  workflow_call:
+    inputs:
+      built:
+        description: The calling run has the installer as an artifact
+        type: boolean
+        default: false
+  push:
+    branches-ignore: [main]
+    paths:
+      - 'tests/**'
+      - 'tools/check.py'
+      - '.github/workflows/window-tests.yml'
+
+permissions:
+  contents: read
+
+env:
+  # The speed comparison: the version before this round, and one with the same WordCraft code as it,
+  # whose difference from it is the noise of the measurement
+  PREVIOUS: installer-0.22.0-roshem.20261230.2
+  NOISE: installer-0.22.0-roshem.20261229.1
+  PYTHONUTF8: '1'
+  # The runner has no graphics card: DirectX 12 with the software adapter of Windows
+  WGPU_BACKEND: dx12
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  window:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: pwsh
+    outputs:
+      run: ${{ steps.which.outputs.run }}
+      tag: ${{ steps.which.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Which installer
+        id: which
+        shell: bash
+        run: |
+          if [ "${{ inputs.built }}" = "true" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          tag=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 30 --json tagName,createdAt --jq '[.[] | select(.tagName | startswith("installer-"))] | sort_by(.createdAt) | last | .tagName')
+          echo "newest installer: $tag"
+          # The program itself changed since: windows-installer.yml builds it and calls these tests on the right one
+          if git diff --quiet "refs/tags/$tag" HEAD -- wordcraft bridge shell-src office-0.13 build-pane.py installer samples; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::The program changed after $tag; these tests run on the installer of this push"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/download-artifact@v4
+        if: inputs.built
+        with:
+          name: Roshem-WordCraft-Setup
+          path: setup
+
+      - name: The published installer
+        if: steps.which.outputs.run && !inputs.built
+        run: gh release download ${{ steps.which.outputs.tag }} --repo $env:GITHUB_REPOSITORY --pattern '*.exe' --dir setup
+
+      - name: Install
+        if: steps.which.outputs.run
+        run: |
+          $setup = Get-ChildItem setup/*.exe | Select-Object -First 1
+          $p = Start-Process $setup.FullName -Wait -PassThru -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER', "/DIR=$env:RUNNER_TEMP\roshem", "/LOG=$env:RUNNER_TEMP\setup.log"
+          if ($p.ExitCode -ne 0) { throw "setup ended with $($p.ExitCode)" }
+          "ROSHEM_APP=$env:RUNNER_TEMP\roshem", "ROSHEM_PYTHON=$env:RUNNER_TEMP\roshem\python\python.exe", "ROSHEM_DATA=$env:RUNNER_TEMP\roshem-data", "CHROME=$env:ProgramFiles\Google\Chrome\Application\chrome.exe" >> $env:GITHUB_ENV
+
+      - name: What this machine has
+        if: steps.which.outputs.run
+        run: |
+          New-Item -ItemType Directory -Force tests/out | Out-Null
+          try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "resolution not changed: $_" }
+          & {
+            "session: $((Get-Process -Id $PID).SessionId), interactive: $([Environment]::UserInteractive)"
+            Add-Type -AssemblyName System.Windows.Forms
+            "screen: $([System.Windows.Forms.Screen]::PrimaryScreen.Bounds)"
+            Get-CimInstance Win32_VideoController | Format-List Name, DriverVersion, CurrentHorizontalResolution, CurrentVerticalResolution
+            foreach ($k in 'HKLM:\SOFTWARE\WOW6432Node', 'HKLM:\SOFTWARE', 'HKCU:\Software') {
+              $v = Get-ItemProperty "$k\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" -ErrorAction SilentlyContinue
+              if ($v) { "WebView2: $($v.pv)" }
+            }
+          } 2>&1 | Tee-Object tests/out/machine.txt
+          python tests/program.py tests/out/desktop-before.png
+
+      - name: Browser driver for the tests
+        if: steps.which.outputs.run
+        run: |
+          cd tests
+          npm install --no-save --no-package-lock --ignore-scripts puppeteer-core@26.3.0
+          if ($LASTEXITCODE -ne 0) { throw 'puppeteer-core' }
+
+      - name: The window tests
+        if: steps.which.outputs.run
+        env:
+          CHECK_WINDOW: '1'
+        run: |
+          python tools/check.py -v --need window-setup inside_check.py pane.cjs focus_check.cjs
+          exit $LASTEXITCODE
+
+      - name: Logs and a last picture of the screen
+        if: always() && steps.which.outputs.run
+        run: |
+          python tests/program.py tests/out/desktop-after.png
+          New-Item -ItemType Directory -Force tests/out/logs | Out-Null
+          Copy-Item "$env:RUNNER_TEMP\setup.log", "$env:RUNNER_TEMP\roshem-data\bridge.log" tests/out/logs -ErrorAction SilentlyContinue
+          Copy-Item "$env:RUNNER_TEMP\roshem-data\profile-hebrew\logs\*" tests/out/logs -ErrorAction SilentlyContinue
+          Get-Content tests/out/logs/*.log -ErrorAction SilentlyContinue | Select-String 'graphics|change notice|error' | Select-Object -Last 40
+          exit 0
+
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.which.outputs.run
+        with:
+          name: window-tests
+          path: |
+            tests/out/**
+            !tests/out/*.docx
+          if-no-files-found: warn
+
+  speed:
+    needs: window
+    if: ${{ !cancelled() && needs.window.outputs.run }}
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        if: inputs.built
+        with:
+          name: Roshem-WordCraft-Setup
+          path: new
+
+      - name: Install the versions side by side
+        run: |
+          if (-not (Test-Path new)) { gh release download ${{ needs.window.outputs.tag }} --repo $env:GITHUB_REPOSITORY --pattern '*.exe' --dir new }
+          gh release download $env:PREVIOUS --repo $env:GITHUB_REPOSITORY --pattern '*.exe' --dir previous
+          gh release download $env:NOISE --repo $env:GITHUB_REPOSITORY --pattern '*.exe' --dir noise
+          foreach ($v in 'new', 'previous', 'noise') {
+            $setup = Get-ChildItem "$v/*.exe" | Select-Object -First 1
+            $p = Start-Process $setup.FullName -Wait -PassThru -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER', "/DIR=$env:RUNNER_TEMP\$v"
+            if ($p.ExitCode -ne 0) { throw "$v ended with $($p.ExitCode)" }
+          }
+          cd tests
+          npm install --no-save --no-package-lock --ignore-scripts puppeteer-core@26.3.0
+          if ($LASTEXITCODE -ne 0) { throw 'puppeteer-core' }
+
+      - name: Measure in turns
+        run: |
+          $env:CHROME = "$env:ProgramFiles\Google\Chrome\Application\chrome.exe"
+          python tests/speed.py "הקודמת=$env:RUNNER_TEMP\previous" "החדשה=$env:RUNNER_TEMP\new" "רעש=$env:RUNNER_TEMP\noise" --rounds 6
+          $code = $LASTEXITCODE
+          if (Test-Path tests/out/speed/table.md) { Get-Content tests/out/speed/table.md >> $env:GITHUB_STEP_SUMMARY }
+          exit $code
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: speed
+          path: tests/out/speed
+          if-no-files-found: warn

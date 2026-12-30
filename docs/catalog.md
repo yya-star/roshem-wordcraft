@@ -1,6 +1,6 @@
 # קטלוג התכונות: רושם בתוך WordCraft
 
-נוצר מ־`docs/catalog.json` בעזרת `python3 tools/catalog.py` – לא לערוך ביד. עודכן: 2026-12-29.
+נוצר מ־`docs/catalog.json` בעזרת `python3 tools/catalog.py` – לא לערוך ביד. עודכן: 2026-12-30.
 
 **57 מתוך 83 תכונות קיימות ונבדקו (68.7%); 54 מהן שמורות בבדיקה.**
 
@@ -12,7 +12,7 @@
 | הגשר | 7 | 2 | 0 | 0 | 9 | 9 |
 | חלונית העימוד | 9 | 3 | 2 | 4 | 18 | 13 |
 | כלים | 12 | 4 | 0 | 0 | 16 | 16 |
-| בדיקות ושיטה | 3 | 2 | 2 | 1 | 8 | 4 |
+| בדיקות ושיטה | 3 | 3 | 1 | 1 | 8 | 5 |
 
 מצב: **יש** – עובד ויש עדות; **חלקי** – עובד בחלקו; **חסר** – אין; **לא נבדק** – קיים בקוד, אין עדות שעובד.
 גודל לפער: S – שעות, M – יום–יומיים, L – שבוע ויותר. `rust:` – בדיקה ב־`wordcraft/roshem.patch`.
@@ -143,7 +143,7 @@
 | `method.check` | פקודת בדיקה אחת: python3 tools/check.py | יש |  | tools/check.py (29.12); ok / FAIL / SKIP עם סיבה | `tools/check.py` |
 | `method.catalog` | קטלוג תכונות וטבלת כיסוי | יש |  | docs/catalog.json ← tools/catalog.py ← docs/catalog.md | `tools/catalog.py` |
 | `method.stress` | מסמך עומס: מילים ארוכות, מיושר, עם הערות | יש |  | samples/מילים-ארוכות.docx מ־tests/stress_make.py | `tests/stress_check.py` |
-| `method.gui-tests` | בדיקות החלון (Windows) רצות אוטומטית | חסר | M | inside_check, windows_check, hebrew_ui, embed_try, channel, notecost, focus_check, pane.cjs – רק ידנית ב־Windows | – |
+| `method.gui-tests` | בדיקות החלון (Windows) רצות אוטומטית | חלקי | M | 30.12, סבב 8: window-tests.yml מתקין ב־GitHub (windows-latest) את המתקין שנבנה, מריץ את inside_check.py, pane.cjs ו־focus_check.cjs ושומר צילומים ויומנים; בדיקה שדולגה היא שם כישלון. התוצאות: docs/log/2026-12-30-בדיקות-חלון.md. windows_check, hebrew_ui, embed_try, channel ו־notecost נשארו ידניות | `tests/window_setup_check.py` |
 | `method.chrome-tests` | בדיקות Chrome בלי חלון (shell.cjs) על כל מחשב | חלקי | S | צריך CHROME ו־puppeteer-core; כאן לא הותקנו | `tests/shell.cjs` |
 | `method.real-use` | הקלדה ועכבר ביד, הדפסה מהחלון, מסמכים אמיתיים | לא נבדק |  | WORDCRAFT-TRY.md 29.12: לא נבדק | – |
 | `method.page-compare` | השוואת עמודים מ־PDF (ציון <n> מול הערה #n) | חלקי | S | compare_pages.py: ציון בסוף שורה לפני הערה בשורה הבאה נקרא כהערה (n\s*# בולע שורה חדשה); stress_check.py עוקף | – |

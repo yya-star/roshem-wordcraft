@@ -1,4 +1,5 @@
 // בדיקת השילוב: node pane.cjs <docx> – WordCraft האמיתי, הגשר, והחלונית ב־Chrome
+// node pane.cjs <docx> --times – רק מדידה: העמודים הראשונים, ומאות שהוקלדה עד שהיא בעימוד. שורת JSON (speed.py)
 const path = require('path'), net = require('net'), fs = require('fs')
 const { spawn } = require('child_process')
 const { createRequire } = require('module')
@@ -6,7 +7,8 @@ const { createRequire } = require('module')
 const main = path.resolve(__dirname, '../../code/tests/chrome/run-all.js')
 const pup = createRequire(fs.existsSync(main) ? main : __filename)('puppeteer-core')
 const wait = ms => new Promise(r => setTimeout(r, ms))
-const out = path.join(__dirname, 'out')
+const { out, python, bridge } = require('./program.cjs')
+const TIMES = process.argv.includes('--times')
 
 function channel(port, token) {
   const s = net.connect(port, '127.0.0.1'), waiting = []
@@ -36,13 +38,13 @@ function channel(port, token) {
   fs.copyFileSync(src, doc)
   const templates = fs.mkdtempSync(path.join(require('os').tmpdir(), 'roshem-tpl-'))
   const t0 = Date.now()
-  const py = spawn('python', ['-X', 'utf8', path.join(__dirname, '../bridge/main.py'), doc, '--no-pane'], { env: { ...process.env, ROSHEM_TEMPLATES: templates } })
+  const py = spawn(python, bridge(doc, '--no-pane'), { env: { ...process.env, ROSHEM_TEMPLATES: templates } })
   py.stderr.on('data', d => console.log('PY', String(d).slice(0, 600)))
   const info = await new Promise(r => { let b = ''; py.stdout.on('data', d => { b += d; if (b.includes('\n')) r(JSON.parse(b)) }) })
   const browser = await pup.launch({ executablePath: process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, defaultViewport: { width: 760, height: 1000 } })
   const fail = []
   const ok = (what, good, more = '') => (console.log(good ? 'ok  ' : 'FAIL', what, good ? '' : more), good || fail.push(what))
-  let wc
+  let wc, first
   try {
     const page = await browser.newPage()
     page.on('pageerror', e => fail.push('pageerror ' + e.message))
@@ -51,7 +53,8 @@ function channel(port, token) {
     let f
     while (!(f = page.frames().find(f => f.url().includes('/pane/index.html')))) await wait(50)
     await f.waitForFunction(() => window.RoshemPane?.last, { timeout: 60000 })
-    console.log('first pages after', Date.now() - t0, 'ms;', JSON.stringify(await f.evaluate(() => RoshemPane.last)))
+    first = Date.now() - t0
+    console.log('first pages after', first, 'ms;', JSON.stringify(await f.evaluate(() => RoshemPane.last)))
     wc = await channel(info.port, info.token)
     // חלון מכוסה לא עונה לפקודות, ולכן בזמן הבדיקה הוא מעל האחרים
     require('child_process').execFileSync('powershell', ['-NoProfile', '-c', `$p=(Get-CimInstance Win32_Process -Filter "ParentProcessId=${py.pid}" | ? Name -eq wordcraft.exe).ProcessId; Add-Type -Name U -Namespace W -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr a, int x, int y, int w, int t, uint f);'; [W.U]::SetWindowPos((Get-Process -Id $p).MainWindowHandle, [IntPtr](-1), 0, 0, 0, 0, 0x13)`])
@@ -91,6 +94,10 @@ function channel(port, token) {
     all.sort((a, b) => a - b)
     const good = all.filter(x => x > 0)
     console.log('typing median', Math.round(good[good.length >> 1]), 'max', Math.round(good.at(-1)))
+    if (TIMES) {
+      console.log('TIMES ' + JSON.stringify({ first, typing: all }))
+      return // המסמך הוא עותק, והחלון נסגר בלי לשמור
+    }
     for (let i = 0; i < 12; i++) await wc.run('edit.undo').catch(() => {})
     // במחשב עמוס הביטולים מגיעים לחלונית מאוחר, וקריאה מוקדמת נותנת בסיס שגוי להשוואה
     await until('typing undone', async () => !(await texts()).some(b => /אאבב|גגדד|ההוו/.test(b.text)))

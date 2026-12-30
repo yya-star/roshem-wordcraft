@@ -1,6 +1,6 @@
 {
  "about": "קטלוג התכונות של רושם בתוך WordCraft. מצב: יש / חלקי / חסר / לא נבדק. evidence – איפה רואים את זה (בדיקה או שורה במסמך); test – הבדיקה ששומרת על התכונה, אם יש. גודל לפער: S (שעות), M (יום–יומיים), L (שבוע ויותר). מתעדכן בכל שינוי; python3 tools/catalog.py מפיק את docs/catalog.md.",
- "updated": "2026-12-29",
+ "updated": "2026-12-30",
  "departments": [
   {
    "id": "layout",
@@ -670,10 +670,10 @@
    "id": "method.gui-tests",
    "dept": "method",
    "name": "בדיקות החלון (Windows) רצות אוטומטית",
-   "status": "חסר",
+   "status": "חלקי",
    "size": "M",
-   "evidence": "inside_check, windows_check, hebrew_ui, embed_try, channel, notecost, focus_check, pane.cjs – רק ידנית ב־Windows",
-   "test": null
+   "evidence": "30.12, סבב 8: window-tests.yml מתקין ב־GitHub (windows-latest) את המתקין שנבנה, מריץ את inside_check.py, pane.cjs ו־focus_check.cjs ושומר צילומים ויומנים; בדיקה שדולגה היא שם כישלון. התוצאות: docs/log/2026-12-30-בדיקות-חלון.md. windows_check, hebrew_ui, embed_try, channel ו־notecost נשארו ידניות",
+   "test": "tests/window_setup_check.py"
   },
   {
    "id": "method.chrome-tests",
