@@ -1,4 +1,4 @@
-"""כיסוי הממשק העברי של WordCraft: python3 tools/he_coverage.py [--src DIR] [--i18n DIR] [--list] [--area X] [--lint] [--merge-into DIR]
+"""כיסוי הממשק העברי של WordCraft: python3 tools/he_coverage.py [--src DIR] [--i18n DIR] [--strict] [--list] [--area X] [--lint] [--merge-into DIR]
 
 אוסף מקוד המקור של WordCraft (crates/ui-egui, crates/engine) את המחרוזות האנגליות שהממשק מציג,
 ומשווה אותן לכל מקורות העברית: הקטלוג של craft-i18n (locales/he/common.tsv ו־wordcraft.tsv)
@@ -7,7 +7,10 @@
   --src DIR        עץ המקור של WordCraft (ברירת מחדל: WORDCRAFT_SRC, אחר כך wordcraft/src כמו ב־build.sh)
   --i18n DIR       עותק craft-i18n (ברירת מחדל: CRAFT_I18N_DIR, אחר כך wordcraft/craft-i18n כמו ב־build.sh).
                    במחשב של המשתמש: התיקייה שהבנייה באמת קוראת, שאולי כבר מוזגו אליה he-extra ו־he-lib
-  --framework      גם המילים של craft-libs (חלונות ותפריטים של המסגרת), לידיעה; --craft-libs DIR לעותק אחר
+  --framework      גם המילים של craft-libs (חלונות, תפריטים ופקודות של המסגרת); --craft-libs DIR לעותק אחר
+  --strict         הכול (--probable ו־--framework), ויוצא ב־1 אם חסרה עברית למחרוזת אחת, או אם אי אפשר לבדוק
+  --program FILE   בודק את רשימת NOT_SHOWN מול התוכנה הבנויה (wordcraft או wordcraft.exe): סדרת מילים
+                   שרשומה כ"לא מוצגת" ובכל זאת נמצאת בתוכנה היא כישלון
   --list           גם רשימת המחרוזות שאין להן עברית, לפי אזור
   --area X         רק אזורים שמתחילים ב־X (ribbon, file, options, dialogs:font ...)
   --probable       גם מחרוזות "כנראה מוצגות" (מילים בקוד הממשק שעוברות ל־tl! דרך משתנה)
@@ -17,7 +20,15 @@
                    (מחליף שורה קיימת עם אותו מפתח, ומוסיף בסוף את השאר; הרצה חוזרת לא משכפלת)
 
 יוצא ב־1 רק אם יש שורה פגומה בקובצי he-*.txt: מצייני מקום ({name}) או "…" בסוף שונים בין האנגלית לעברית,
-אותו מפתח פעמיים עם עברית אחרת, עברית ריקה, תו בקרה או לוכסן הפוך שהקטלוג דוחה. כיסוי חסר אינו כישלון.
+אותו מפתח פעמיים עם עברית אחרת, עברית ריקה, תו בקרה או לוכסן הפוך שהקטלוג דוחה. כיסוי חסר הוא כישלון רק עם --strict.
+
+מה --strict לא סופר, והפלט אומר כמה: NOT_INTERFACE (מחרוזות בקוד הממשק שאינן ממשק), NOT_SHOWN ו־NOT_BUILT
+(מילים של המסגרת ש־WordCraft לא מציג), הודעות השגיאה של הפקודות (הן עונות גם לסקריפטים, ובממשק מתורגמות
+רק אלה שיש להן שורה), והודעות של המנוע שיש בהן חלק משתנה (format!): הן נשארות באנגלית, חוץ מ־ENGINE_SENTENCES.
+גם מילים בקוד הממשק שמתחילות באות קטנה או בספרה לא נספרות אם הן לא עוברות בתרגום, ונכתבות עם --list.
+בלי מספר בפלט: שמות וקיצורים (SAME, CODES, BUILTIN_NUMBERED), "bad parameters" (רק סקריפטים מקבלים אותן), ומה שבתוך יומן,
+JSON ותבנית format! שלא נמסרת ישר לתצוגה (NOT_UI). רשימת NOT_SHOWN נבדקת מול התוכנה הבנויה רק עם --program.
+הודעות ההתקדמות של מנגנון העדכון של המסגרת (updater.rs) לא נסרקות: הבדיקה לעדכונים כבויה בגרסה שלנו.
 
 he-extra.txt ו־he-lib.txt כתובים לפי מיקום ברשימה שנוצרה פעם במחשב של המשתמש (שורה בלי אנגלית / מספר|עברית),
 והרשימה עצמה לא נשמרה בחבילה. לכן אי אפשר לדעת לאיזו מחרוזת שייכת כל שורה: הכלי בודק רק את הצורה שלהן.
@@ -367,6 +378,10 @@ CALL_RE = re.compile(r'(?<![\w.])(?:(?:crate|super)::)?(?:i18n::)?(tl!|tc|trc|tn
 NOT_UI = re.compile(r'(?<![\w])(?:log::\w+!|(?:e?println|e?print|panic|unreachable|todo|unimplemented|debug_assert\w*|assert\w*|write|writeln|format|format_args|json|concat|include_str|include_bytes|env|option_env|matches|warn|error|info|debug|trace)!|\.expect|\.context|\.with_context|\.unwrap_or_else|anyhow!|bail!)\s*\(')
 
 
+# format! שנמסר ישר למה שמציג אותו ("{} results"): הוא לא עובר בתרגום, ולכן חסר גם אם יש שורה כזאת בקטלוג (ההקשר @format)
+SHOWN_FORMAT = re.compile(r'(?:\b(?:Text|Label|Span|Notice)::(?:new|from)\(|\.(?:label|tooltip|status|status_long)\()[^"();]{0,80}?format!\(\s*"')
+
+
 def area_of(rel):
     """האזור בממשק לפי הקובץ."""
     p = rel.replace('\\', '/')
@@ -405,6 +420,10 @@ class Found:
         self.keys = defaultdict(set)
         self.where = {}
         self.probable = defaultdict(set)
+        # הודעות של המנוע שיש בהן חלק משתנה; לא נספרות, רק נכתב כמה הן
+        self.changing = []
+        # מילים בקוד הממשק שלא נראות כמו כיתוב (מתחילות באות קטנה): {אנגלית: מקום}. לא נספרות, רק נכתבות
+        self.odd = {}
 
     def add(self, ctx, text, area, where, probable=False):
         target = self.probable if probable else self.keys
@@ -432,8 +451,60 @@ def looks_like_label(s):
     return True
 
 
+def disabled_reasons(files):
+    """[(סיבה, מקום)]: מה שפקודה כבויה אומרת ברמז של הכפתור.
+
+    הסיבות מתחילות באות קטנה (not in a table), ולכן אי אפשר לזהות אותן לפי הצורה. לוקחים כל משפט שבתוך .when(…)
+    או בפונקציה שמחזירה Option<&'static str>, וגם את הקבועים שהם מחזירים.
+    """
+    consts, spans, out = {}, [], []
+    for rel, text, code, lits, skip in files:
+        line_of = lambda pos: text.count('\n', 0, pos) + 1
+        for m in re.finditer(r"\bconst (\w+)\s*:\s*&(?:'static )?str\s*=\s*\"", code):
+            consts.update((m.group(1), (v, f'{rel}:{line_of(s)}')) for v, s, _ in lits if s == m.end() and ' ' in v)
+        for m in re.finditer(r"\.when\s*\(|\bfn \w+[^{;]*->\s*Option<&'static str>\s*\{", code):
+            if not any(a <= m.start() < b for a, b in skip):
+                spans.append((rel, line_of, code, lits, m.end(), balanced_end(code, m.end() - 1)))
+    for rel, line_of, code, lits, a, b in spans:
+        out += [consts[name] for name in re.findall(r'\b[A-Z][A-Z0-9_]+\b', code[a:b]) if name in consts]
+        for (val, s, e) in lits:
+            # תבנית של match או השוואה היא ערך ולא סיבה, וסיבה היא תמיד משפט (עם רווח)
+            before, after = code[max(0, s - 8):s - 1].rstrip(), code[e + 1:e + 6].lstrip()
+            if a <= s < b and ' ' in val and english_words(val) and not after.startswith(('=>', '|', '==')) and not before.endswith(('|', '==', '!=')):
+                out.append((val, f'{rel}:{line_of(s)}'))
+    return out
+
+
+def status_messages(files):
+    """הודעות שהמנוע שם בשורת המצב (session.status), במישרין, דרך משתנה או בזרועות של match: [(הודעה קבועה, מקום)],
+    ואחריהן ההודעות שיש בהן חלק משתנה."""
+    out, changing = [], []
+    for rel, text, code, lits, skip in files:
+        named = defaultdict(set)
+        for m in re.finditer(r"\b(?:const|let) (\w+)\s*(?::\s*&(?:'static )?str)?\s*=\s*(\"|match\b[^;{]*\{)", code):
+            if m.group(2) == '"':
+                named[m.group(1)].update(v for v, s, _ in lits if s == m.end())
+            else:
+                b = balanced_end(code, m.end() - 1)
+                named[m.group(1)].update(v for v, s, _ in lits if m.end() <= s < b and code[:s - 1].rstrip().endswith('=>'))
+        for m in re.finditer(r'\.status\s*=(?!=)|(?<!fn )\blocked\(s,', code):
+            if any(a <= m.start() < b for a, b in skip):
+                continue
+            end = m.end()
+            while end < len(code) and code[end] not in ';)]}':
+                end = balanced_end(code, end) if code[end] in '([{' else end + 1
+            # מה שבתוך format! מכיל חלק משתנה; הוא נספר בנפרד (engine_messages)
+            filled = [(f.start(), balanced_end(code, f.end() - 1)) for f in re.finditer(r'\bformat!\s*\(', code[:end]) if f.start() >= m.end()]
+            changing += [v for v, s, _ in lits if any(a <= s < b for a, b in filled)]
+            found = [v for v, s, _ in lits if m.end() <= s < end and not any(a <= s < b for a, b in filled)]
+            found += sorted(v for name in set(re.findall(r'\b\w+\b', code[m.end():end])) if name in named for v in named[name])
+            out += [(v, f'{rel}:{text.count(chr(10), 0, m.start()) + 1}') for v in found if ' ' in v and english_words(v)]
+    return out, changing
+
+
 def scan(src_root):
     found = Found()
+    reasons, command_ids = [], set()
     ui = src_root / 'crates/ui-egui/src'
     engine = src_root / 'crates/engine/src'
     for base in (ui, engine):
@@ -479,6 +550,7 @@ def scan(src_root):
                 spans = args_of(code, m.end() - 1)
                 if len(spans) < 3:
                     continue
+                command_ids.add(literal_arg(code, lits, spans[0]))
                 label, loc = literal_arg(code, lits, spans[1]), literal_arg(code, lits, spans[2])
                 where = f'{rel}:{line_of(m.start())}'
                 tab = (loc or 'Editing').split(' › ')[0] or 'Editing'
@@ -497,25 +569,22 @@ def scan(src_root):
                     for (val, s, e) in lits:
                         if m.end() <= s < end and code[max(0, s - 6):s - 1].rstrip().endswith('=>'):
                             found.add('', val, shown, f'{rel}:{line_of(s)}')
-            # סיבות לפקודה כבויה (מוצגות ברמז של הכפתור)
             if base == engine and '/cmd/' in rel:
-                for m in re.finditer(r'\.when\s*\(', code):
-                    if in_test(m.start()):
-                        continue
+                reasons.append((rel, text, code, lits, skip))
+            # טבלאות שהממשק מציג דרך tl!(name): תווים וקבוצות בחלון הסמלים, ערכות סגנונות, משפטים של המנוע
+            if base == ui:
+                for m in re.finditer(r'\bconst (?:DEFAULT_SYMBOLS|SUBSETS|ENGINE_SENTENCES|STYLE_SETS|SEPARATORS)\s*:[^=]*=\s*&?\[', code):
                     end = balanced_end(code, m.end() - 1)
                     for (val, s, e) in lits:
-                        if m.end() <= s < end and looks_like_label(val):
-                            found.add('', val, 'commands:reasons', f'{rel}:{line_of(s)}')
-                for m in re.finditer(r"fn \w+\([^)]*\)\s*->\s*Option<&'static str>\s*\{", code):
-                    if in_test(m.start()):
-                        continue
-                    end = balanced_end(code, m.end() - 1)
-                    for (val, s, e) in lits:
-                        if m.end() <= s < end and looks_like_label(val):
-                            found.add('', val, 'commands:reasons', f'{rel}:{line_of(s)}')
+                        if m.end() <= s < end:
+                            direct.add(s)
+                            found.add('', val, area, f'{rel}:{line_of(s)}')
             # "כנראה מוצגות": כיתובים בקוד הממשק שעוברים לתרגום דרך משתנה (טבלאות של רצועת הכלים, חלונות)
             if base == ui:
                 not_ui = []
+                for m in SHOWN_FORMAT.finditer(code):
+                    if not in_test(m.start()):
+                        found.add('@format', next(v for v, s, _ in lits if s == m.end()), area, f'{rel}:{line_of(m.start())}', probable=True)
                 for m in NOT_UI.finditer(code):
                     not_ui.append((m.start(), balanced_end(code, m.end() - 1)))
                 for (val, s, e) in lits:
@@ -528,6 +597,21 @@ def scan(src_root):
                         continue
                     if looks_like_label(val):
                         found.add('', val, area, f'{rel}:{line_of(s)}', probable=True)
+                    elif ' ' in val and english_words(val) and not re.search(r'[<>{};=\\]|//', val):
+                        found.odd[val] = f'{rel}:{line_of(s)}'
+    for text, where in disabled_reasons(reasons):
+        found.add('', text, 'commands:reasons', where)
+    messages, found.changing = status_messages(reasons)
+    for text, where in messages:
+        found.add('', text, 'commands:status', where)
+    # תכונות של Word שעוד אין להן פקודה: Tools › Customize Keyboard מציג אותן, כבויות (Tab|Group|Feature|id)
+    listed = engine / 'catalog.rs'
+    if listed.is_file():
+        for text, _, _ in lex(listed.read_text(encoding='utf-8'))[0]:
+            for row in (line.split('|') for line in text.split('\n') if text.count('\n') > 20):
+                if len(row) == 4 and row[3] not in command_ids:
+                    for part in row[:3]:
+                        found.add('', part, 'commands:' + row[0], 'crates/engine/src/catalog.rs')
     # הכרטיסיות של רצועת הכלים
     tabs = engine / 'ribbon.rs'
     if tabs.is_file():
@@ -565,8 +649,7 @@ def scan(src_root):
 
 
 # ---------- מילים של המסגרת (craft-libs): חלונות, תפריטים וחלוניות שהמסגרת מציירת בשביל WordCraft
-WORD_ROW = re.compile(r'\b\w+\s*:\s*(?:template\s+|unit\s+|context\s+"x*"\s+|count\s+"x*"\s+)?"(x+)"\s*=\s*"(x*)"\s*;')
-PLAIN_ROW = re.compile(r'\b\w+\s*:\s*plain\s*"(x+)"\s*;')
+WORD_ROW = re.compile(r'\b\w+\s*:\s*(template|unit|plain|count|context|array)?([^;]*);')
 
 
 def craft_libs_dir(src_root, given):
@@ -581,7 +664,10 @@ def craft_libs_dir(src_root, given):
 
 
 def scan_framework(src_root, libs):
-    """(id, אנגלית, ארגז) לכל מילה של words! בארגזי craft-libs ש־WordCraft תלוי בהם (Cargo.lock)."""
+    """כל מילה של המסגרת: (בעלים, ארגז, סוג, מזהה, אנגלית). הבעלים הוא שם הסדרה (struct של words!, או enum של פקודות).
+
+    הסוג קובע איזו שורה בקטלוג תופסת אותה (ראו framework_keys), לפי Words::from_i18n ב־craft-i18n.
+    """
     lock = (src_root / 'Cargo.lock').read_text(encoding='utf-8')
     crates = re.findall(r'name = "([^"]+)"\nversion = "[^"]+"\nsource = "git\+https://github.com/storytold/craft-libs', lock)
     out = []
@@ -590,49 +676,195 @@ def scan_framework(src_root, libs):
         if not d.is_dir():
             continue
         for path in rust_files(d):
-            text = path.read_text(encoding='utf-8')
-            if 'words!' not in text:
+            if '/testing/' in path.as_posix() or path.stem == 'testing':
                 continue
-            lits, code = lex(text)
-            val_at = {s: v for v, s, e in lits}
-            skip = test_ranges(code)
-            for m in WORD_ROW.finditer(code):
-                if not any(a <= m.start() < b for a, b in skip):
-                    out.append((val_at[m.start(1)], val_at[m.start(2)], name))
-            for m in PLAIN_ROW.finditer(code):
-                if not any(a <= m.start() < b for a, b in skip):
-                    out.append((None, val_at[m.start(1)], name))
+            out += [(owner, name, kind, wid, en) for owner, kind, wid, en in framework_words(path.read_text(encoding='utf-8'))]
     return out
 
 
-def report_framework(words, cat, project, args):
-    """כיסוי מילות המסגרת: שורת @id לפי המזהה, ואחריה שורה רגילה לפי האנגלית (כמו I18n::tid)."""
-    seen, rows = set(), []
-    for wid, en, crate in words:
-        if (wid, en) in seen or not english_words(en) or en in SAME:
+def framework_words(text):
+    """המילים בקובץ אחד של המסגרת: words! { struct … }, ‏Word::keyed/plain/in_context, פקודות (CommandSet) ו־PlatformText."""
+    if not any(w in text for w in ('words!', 'Word::', '#[command(', 'PlatformText {')):
+        return []
+    out = []
+    lits, code = lex(text)
+    val_at = {s: v for v, s, _ in lits}
+    skip = test_ranges(code)
+    in_test = lambda pos: any(a <= pos < b for a, b in skip)
+    strings = lambda a, b: [val_at[a + m.start() + 1] for m in re.finditer(r'"x*"', code[a:b].replace('\n', 'x'))]
+    for m in re.finditer(r'\bwords!\s*[{(]', code):
+        end = balanced_end(code, m.end() - 1)
+        head = re.search(r'struct\s+(\w+)\s*\{', code[m.end():end])
+        if in_test(m.start()) or not head:
             continue
-        seen.add((wid, en))
-        have = (wid and (('@id', wid) in cat or ('@id', wid) in project)) or ('', en) in cat or ('', en) in project
-        rows.append((crate, wid, en, have))
-    total, have = len(rows), sum(r[3] for r in rows)
-    print(f'\nFRAMEWORK words (craft-libs words! in the crates WordCraft uses; not all are shown in WordCraft): {total}')
-    print(f'  Hebrew: {have} ({100 * have / max(total, 1):.1f}%); missing: {total - have}')
-    if args.list:
-        by = defaultdict(list)
-        for crate, wid, en, h in rows:
-            if not h:
-                by[crate].append((wid, en))
-        for crate in sorted(by, key=lambda c: -len(by[c])):
-            print(f'\n[framework:{crate}] {len(by[crate])}')
-            for wid, en in sorted(by[crate], key=lambda r: r[0] or '')[:400]:
-                print(f'  {wid or "(plain)"}  {en!r}')
+        a = m.end() + head.end()
+        b = balanced_end(code, a - 1) - 1
+        for row in WORD_ROW.finditer(code, a, b):
+            kind, vals = row.group(1), strings(row.start(2), row.end(2))
+            if kind == 'count' and len(vals) == 3:
+                out.append((head.group(1), 'count', vals[0], f'{vals[1]}|{vals[2]}'))
+            elif kind == 'context' and len(vals) == 2:
+                out.append((head.group(1), 'context', vals[0], vals[1]))
+            elif kind == 'plain' and len(vals) == 1:
+                out.append((head.group(1), 'plain', None, vals[0]))
+            elif vals and len(vals) % 2 == 0:
+                out += [(head.group(1), 'id', wid, en) for wid, en in zip(vals[::2], vals[1::2])]
+    for m in re.finditer(r'\bWord::(keyed|plain|in_context)\s*\(', code):
+        vals = [literal_arg(code, lits, span) for span in args_of(code, m.end() - 1)]
+        if not in_test(m.start()) and vals and None not in vals:
+            kind = {'keyed': 'id', 'plain': 'plain', 'in_context': 'context'}[m.group(1)]
+            out.append(('Word', kind, vals[0] if len(vals) == 2 else None, vals[-1]))
+    for m in re.finditer(r'\bconst (\w+)\s*:\s*PlatformText\s*=\s*PlatformText\s*\{', code):
+        vals = strings(m.end(), balanced_end(code, m.end() - 1))
+        if not in_test(m.start()) and len(vals) == 2:
+            # WordCraft מתרגם אותן לפי האנגלית (tl!(text.english)), ולא לפי המזהה
+            out.append((m.group(1), 'plain', vals[0], vals[1]))
+    # תוויות של פקודות: Tools › Customize Keyboard מציג כל פקודה שרשומה בתוכנה
+    for m in re.finditer(r'#\[command\([^\]]*\bprefix\s*=\s*"(x*)"', code):
+        brace = code.find('{', m.end())
+        name = re.search(r'\benum\s+(\w+)', code[m.end():brace])
+        if in_test(m.start()) or not name:
+            continue
+        end = balanced_end(code, brace)
+        for c in re.finditer(r'#\[command\s*\(', code[brace:end]):
+            open_at = brace + c.end() - 1
+            close = balanced_end(code, open_at)
+            label = re.search(r'\blabel\s*=\s*"(x*)"', code[open_at:close])
+            variant = re.compile(r'\]\s*(?:#\[[^\]]*\]\s*)*(\w+)').match(code, close)
+            if label and variant:
+                snake = re.sub(r'(?<!^)([A-Z])', r'_\1', variant.group(1)).lower()
+                out.append((name.group(1), 'id', f'{val_at[m.start(1)]}.{snake}', val_at[open_at + label.start(1)]))
+    return out
+
+
+def framework_keys(kind, wid, en):
+    """השורות בקטלוג שהמסגרת קוראת למילה הזאת, לפי הסדר. ספירה והקשר לא נופלים לשורה רגילה."""
+    if kind == 'count':
+        return [('@plural', en)]
+    if kind == 'context':
+        return [(wid, en)]
+    return [('@id', wid), ('', en)] if kind == 'id' else [('', en)]
+
+
+def in_catalog(kind, wid, en, *tables):
+    """יש שורה, ומצייני המקום שלה כמו באנגלית (אחרת המסגרת זורקת אותה ומציגה אנגלית)."""
+    for key in framework_keys(kind, wid, en):
+        row = next((t[key] for t in tables if key in t), None)
+        if row is not None:
+            return key[0] == '@plural' or placeholders(row) == placeholders(en)
+    return False
+
+
+# סדרות של המסגרת ש־WordCraft לא מציג. ההוכחה: הרכיב שלהן לא נמצא בתוכנה הבנויה (--program, בודק את המזהים שבתוכה)
+NOT_SHOWN = {
+    'craft-automation': ('חלונית הפעולות המוקלטות: ל־WordCraft יש מאקרו משלו',
+        'ActionsWords'),
+    'craft-browse': ('דפדוף בתיקיות והשוואת קבצים',
+        'BinWords CompareWords LinkListWords PlacesWords RelinkWords'),
+    'craft-color-ui': ('חלוניות צבע ודגימת צבע של תוכנות ציור',
+        'BalanceWheelWords ColorChoiceWords ColorDiscWords ColorPanelWords ColorWheelWords EyedropperWords '
+        'HarmonyWords InfoWords LutWords PaintWords ProfileWords SamplerWords ScreenPickerWords SwatchesWords '
+        'ThemeColorMenuWords'),
+    'craft-dialogs': ('שדה של נתיב לקובץ',
+        'PathFieldWords'),
+    'craft-draw': ('כלי ציור, נתיבים, מברשות ומעברי צבע',
+        'AddBesideWords ArtboardToolWords ArtboardWords BezierWords BrushPresetWords BrushSettingsWords '
+        'ConnectorBarWords ConnectorWords CornerWords CreateShapeWords CropBarWords CropWords '
+        'GradientFillWords GradientLineWords GradientMapWords PaintBarWords PathOptionsWords PathsWords '
+        'PatternWords PenWords PictureFillWords RulerWords ShapeDragWords ShapeWords SliceToolWords '
+        'SliceWords StrokeWords SymmetryWords TransformBarWords TransformFieldWords TransformMenuWords'),
+    'craft-font-manager': ('ניהול גופנים; WordCraft משתמש רק בבורר הגופנים',
+        'AxisSlidersWords DetailsWords FontSourcesWords FontsBrowseWords FontsPanelWords GlyphsWords'),
+    'craft-menu': ('שורת תפריטים, עזרה וכרטיסיית קובץ של המסגרת: ל־WordCraft יש משלו',
+        'BackstageWords BarWords HelpLabels ImportOfferWords ThemeLabels'),
+    'craft-pages': ('רשימת עמודים וחלון טבלה של המסגרת',
+        'ColumnBarWords HeaderFooterZonesWords PageListWords PageRangeFieldWords PageRangeOptionsWords '
+        'TablePropertiesWords ThumbnailWords'),
+    'craft-print': ('חלון ההדפסה של המסגרת: ל־WordCraft יש משלו',
+        'PrintDialogWords'),
+    'craft-review': ('צ׳אט, גרסאות, חתימות והערות של קובצי PDF',
+        'AnnotateWords ChatWords JoinWords PresenceWords RevisionsWords SignatureWords ThreadWords '
+        'VersionsWords VoteWords'),
+    'craft-table': ('גיליון נתונים',
+        'CellGridWords ErrorTagWords FieldListWords FilterButtonWords OutlineBandWords SlicerWords StatsWords'),
+    'craft-text': ('חלוניות עיצוב הטקסט של המסגרת: ל־WordCraft יש משלו',
+        'CharacterWords CheckSpellingWords FormatTextWords NotesLabels ParagraphWords PathTextWords '
+        'TextStyleOptionsWords TextStylesWords TypeBarWords TypeOptionWords'),
+    'craft-ui-canvas': ('חלוקת משטח הציור',
+        'SplitWords'),
+    'craft-ui-panels': ('סידור חלוניות עגינה, שאין ב־WordCraft',
+        'DockCommandWords RailWords ReorderableWords'),
+    'craft-ui-patterns': ('חלונות מוכנים של המסגרת ש־WordCraft לא פותח',
+        'BugReportWords ExportWords FormatOptionsWords GuideDialogWords LanguagePackWords '
+        'NavigatorOptionsWords NewDocumentPresetWords NewDocumentWords OutputPathWords PdfExportWords '
+        'PreferencesCaptionWords PropertiesWords SaveForWebWords SettingsDocumentWords SizingWords '
+        'TableFileWords WatermarkWords WorkspaceDialogWords'),
+    'craft-ui-widgets': ('פקדים ש־WordCraft לא משתמש בהם',
+        'ChipWords EventWords GraphWords LinkedWords MetadataWords StatusWords ValueDragWords'),
+}
+NOT_SHOWN = {(crate, name): why for crate, (why, names) in NOT_SHOWN.items() for name in names.split()}
+# ארגזים שרשומים ב־Cargo.lock רק כתלות אפשרית, ולא נבנים עם WordCraft (cargo tree -p wordcraft)
+NOT_BUILT = {
+    'craft-imaging': 'עריכת תצלומים',
+    'craft-timeline': 'ציר זמן של וידאו',
+    'craft-theme-store': 'חנות ערכות נושא',
+    'craft-audio': 'עריכת שמע',
+}
+
+
+def report_framework(words, cat, project, args):
+    """כיסוי מילות המסגרת; מחזיר את החסרות. מה שלא נספר (NOT_SHOWN, NOT_BUILT) נכתב עם הסיבה."""
+    seen, rows, left_out, owners = set(), [], defaultdict(set), set()
+    for owner, crate, kind, wid, en in words:
+        owners.add((crate, owner))
+        shown_en = en.split('|')[-1] if kind == 'count' else en
+        if (kind, wid, en) in seen or not english_words(shown_en) or shown_en in SAME:
+            continue
+        why = NOT_BUILT.get(crate) or NOT_SHOWN.get((crate, owner))
+        if why:
+            left_out[why].add((wid, en))
+            continue
+        seen.add((kind, wid, en))
+        rows.append((crate, owner, kind, wid, en, in_catalog(kind, wid, en, project, cat)))
+    missing = [r[:-1] for r in rows if not r[-1]]
+    total, have = len(rows), len(rows) - len(missing)
+    print(f'\nFRAMEWORK words (craft-libs components and commands that are in the program): {total}')
+    print(f'  Hebrew: {have} ({100 * have / max(total, 1):.1f}%); missing: {len(missing)}')
+    print(f'  not counted, the component is not in WordCraft: {sum(map(len, left_out.values()))}')
+    for why in sorted(left_out, key=lambda w: -len(left_out[w])):
+        print(f'    {len(left_out[why]):>4}  {why}')
+    for crate, name in sorted(set(NOT_SHOWN) - owners):
+        if crate in {c for c, _ in owners}:
+            print(f'  note NOT_SHOWN: {crate} {name} is no longer in craft-libs')
+    if args.list or args.strict:
+        for crate, owner, kind, wid, en in sorted(missing, key=lambda r: (r[0], r[1])):
+            print(f'  MISSING {crate} {owner} {wid or "(plain)"} {kind}: {en!r}')
+    return missing
+
+
+def check_program(words, program):
+    """הסדרות ב־NOT_SHOWN שכל המזהים שלהן בתוך התוכנה הבנויה, כלומר הרכיב נמצא בה והרשימה טועה.
+
+    המזהים (module.name) נשמרים בתוכנה כמו שהם, והמקשר משמיט רכיב שאיש לא קורא לו. חלק מהמזהים של סדרה
+    יכולים להופיע במקרה (פקודה או מפתח באותו שם), ולכן רק סדרה שלמה נחשבת.
+    """
+    ids = defaultdict(set)
+    for owner, crate, kind, wid, _ in words:
+        if wid and kind in ('id', 'count') and crate not in NOT_BUILT:
+            ids[crate, owner].add(wid)
+    # המחרוזות בתוכנה צמודות זו לזו: לוקחים את הרצפים שיש בהם נקודה, ומחפשים בתוכם
+    runs = set(re.findall(rb'[A-Za-z0-9_.]{4,}', Path(program).read_bytes()))
+    joined = b'\n'.join(r for r in runs if b'.' in r)
+    return sorted(o for o in ids if o in NOT_SHOWN and all(i.encode() in joined for i in ids[o]))
 
 
 # ---------- השוואה
 # שמות שנשארים באנגלית גם בממשק העברי (מותגים, סוגי קבצים, יחידות), כמו ב־i18n/audit.rs
 SAME = {'LaTeX', 'LaTeX (*.tex)', 'Unicode', 'APA', 'Chicago', 'IEEE', 'MLA', 'Turabian', 'WordCraft', 'ArtCraft', 'OK', 'PDF', 'Zotero',
         'Markdown', 'OpenDocument Text', 'OpenDocument Text Template', 'OpenDocument Text Template (*.ott)',
-        'Flat OpenDocument Text (*.fodt)', 'Wayland', 'X11 (XWayland)', 'WordCraft Nightly', 'Inter', 'Mono', '{n} KB', '{n} MB'}
+        'Flat OpenDocument Text (*.fodt)', 'Wayland', 'X11 (XWayland)', 'WordCraft Nightly', 'Inter', 'Mono', '{n} KB', '{n} MB',
+        # דוגמאות של מספור במילים: WordCraft כותב אותן במסמך באנגלית בכל שפה (cardinal_text, ordinal_text)
+        'One, Two, Three, …', 'First, Second, Third, …'}
 # מקשים ותבניות תאריך: לא מילים לתרגום
 CODES = re.compile(r'^(?:(?:Mod|Ctrl|Alt|Shift|Cmd)\+.*|[HhMmdyYs:\-., ]+)$')
 BUILTIN_NUMBERED = re.compile(r'(?:Heading|TOC|Index) \d+$')
@@ -658,6 +890,66 @@ def priority(area):
     return next((i for i, p in enumerate(order) if area.startswith(p)), len(order))
 
 
+# מחרוזות בקוד הממשק שנראות כמו כיתוב ואינן: (סוף הנתיב של הקובץ, הטקסט) → למה. רק בסריקת "כנראה מוצגות"
+NOT_INTERFACE = {
+    ('src/file_dialogs.rs', 'No file dialog can open: {cause}'): 'רק בגרסת הדפדפן של WordCraft; בתוכנה המשפט בא מהמסגרת ומתורגם',
+    ('dialogs_layout/print.rs', 'Envelope '): 'תחילית של שם גודל נייר, שמוסרת לפני ההצגה',
+    ('ribbon/galleries.rs', 'Heading1'): 'מזהה של סגנון',
+    ('ribbon/home.rs', 'I. II. III.'): 'דוגמה של מספור',
+    ('open_with.rs', 'Extension'): 'שם בתוך קובץ docx',
+    ('open_with.rs', 'External'): 'ערך בתוך קובץ docx',
+    ('open_with.rs', 'Override'): 'שם בתוך קובץ docx',
+    ('open_with.rs', 'ID;'): 'חתימה של סוג קובץ',
+    ('open_with.rs', 'PKx03x04'): 'חתימה של סוג קובץ',
+    ('open_with.rs', 'Response'): 'שם בפרוטוקול של Linux',
+    ('open_with.rs', 'System32'): 'תיקייה של Windows',
+    ('src/lib.rs', 'String'): 'שם של טיפוס בקוד',
+    ('app/fonts.rs', 'Cyrl'): 'קוד של כתב',
+    ('app/fonts.rs', 'Grek'): 'קוד של כתב',
+    ('dialogs/style_forms.rs', 'Style1'): 'שם הסגנון החדש, שנכתב במסמך עצמו; המשתמש משנה אותו',
+    ('dialogs_insert/field.rs', 'Caps'): 'ערך של מתג בשדה; לידו יש כיתוב מתורגם',
+    ('dialogs_insert/field.rs', 'Lower'): 'ערך של מתג בשדה; לידו יש כיתוב מתורגם',
+    ('dialogs_insert/field.rs', 'Upper'): 'ערך של מתג בשדה; לידו יש כיתוב מתורגם',
+    ('src/content_controls.rs', 'Developer > Check Box ticks the control the caret is in'): 'הסבר למי שבודק נגישות בקוד (pointer_only)',
+    ('src/content_controls.rs', 'Developer > Choose Item and Set Date run the same commands'): 'הסבר למי שבודק נגישות בקוד (pointer_only)',
+    ('icons/glyphs.rs', 'Aa'): 'ציור של סמל',
+    ('src/i18n.rs', 'Heading '): 'תחילית של שם סגנון; התבנית Heading {n} מתורגמת',
+    ('src/i18n.rs', 'TOC '): 'תחילית של שם סגנון; התבנית TOC {n} מתורגמת',
+    ('src/i18n.rs', 'Index '): 'תחילית של שם סגנון; התבנית Index {n} מתורגמת',
+    ('src/updates_ui.rs', 'Updates for WordCraft Nightly are managed by ArtCraft Launcher. Open ArtCraft Launcher to update it.'):
+        'רק בגרסת Nightly של WordCraft, ולא בגרסה שלנו (refused_check)',
+}
+
+
+def not_interface(src, where):
+    path = where.rsplit(':', 1)[0]
+    return next((why for (end, text), why in NOT_INTERFACE.items() if text == src and path.endswith(end)), None)
+
+
+def changing_errors(src_root):
+    """כמה שגיאות של פקודות נבנות עם חלק משתנה (Failed(format!("…"))): הן מוצגות באנגלית בכל שפה."""
+    count = 0
+    for path in [*rust_files(src_root / 'crates/engine/src'), *rust_files(src_root / 'crates/ui-egui/src')]:
+        _, code = lex(path.read_text(encoding='utf-8'))
+        skip = test_ranges(code)
+        found = re.finditer(r'(?:\b(?:Err|Failed|Disabled)\(|\.ok_or\(|\.ok_or_else\(\|\||\.map_err\(\|\w+\|)\s*(?:CmdError::\w+\()?format!\(', code)
+        count += sum(not any(a <= m.start() < b for a, b in skip) for m in found)
+    return count
+
+
+def engine_messages(src_root):
+    """הודעות שגיאה קבועות של פקודות, במנוע ובממשק (Failed("…"), Disabled("…"), Err("…")): {אנגלית}. לידיעה: בשורת המצב מתורגמות אלה שיש להן שורה."""
+    out = set()
+    for path in [*rust_files(src_root / 'crates/engine/src'), *rust_files(src_root / 'crates/ui-egui/src')]:
+        lits, code = lex(path.read_text(encoding='utf-8'))
+        skip = test_ranges(code)
+        for m in re.finditer(r'(?:\b(?:Err|Failed|Disabled)\(|\.ok_or\(|\.ok_or_else\(\|\|)\s*"', code):
+            if not any(a <= m.start() < b for a, b in skip):
+                # מזהה הפקודה שלפני הסיבה (edit.undo: …) לא מוצג בשורת המצב, ולכן אינו חלק מהשורה בקטלוג
+                out.update(re.sub(r'^\w+\.\w+: ', '', v) for v, s, _ in lits if s == m.end() and ' ' in v and english_words(v))
+    return out
+
+
 def report(found, cat, project, args, cat_dir):
     def bucket(keys):
         rows = []
@@ -667,11 +959,15 @@ def report(found, cat, project, args, cat_dir):
                 continue
             if src.startswith('bad parameters: '):
                 continue
+            if keys is found.probable and not_interface(src, found.where[key]):
+                left_out.append(src)
+                continue
             tr, ours = translated(key, cat, project)
             area = min(areas, key=lambda a: (priority(a), a))
             rows.append((area, key, tr, ours))
         return rows
 
+    left_out = []
     direct = bucket(found.keys)
     prob = bucket(found.probable) if args.probable else []
     rows = direct + [(a, k, t, o) for a, k, t, o in prob]
@@ -696,6 +992,11 @@ def report(found, cat, project, args, cat_dir):
         pt, ph, po = summary(prob)
         print(f'PROBABLE strings (labels in UI code passed through a variable): {pt}')
         print(f'  Hebrew: {ph} ({100 * ph / max(pt, 1):.1f}%), of them from he-app: {po}; missing: {pt - ph}')
+        print(f'  not counted, not interface text (NOT_INTERFACE, each with its reason): {len(left_out)}')
+        known = {src for _, src in found.probable}
+        for end, text in NOT_INTERFACE:
+            if text not in known:
+                print(f'  note NOT_INTERFACE: {text!r} ({end}) is no longer in the source')
     by = defaultdict(lambda: [0, 0])
     group = lambda a: a.split(':')[0] if not a.startswith(('commands:', 'dialogs:')) else a
     for area, key, tr, _ in rows:
@@ -706,7 +1007,7 @@ def report(found, cat, project, args, cat_dir):
         tot, hv = by[a]
         print(f'  {a:<34} {tot:>5} {hv:>5} {tot - hv:>5}')
     if args.list:
-        print('\nmissing:')
+        print('\nmissing, by area:' if any(r[2] is None for r in rows) else '\nmissing: nothing')
         cur = None
         for area, key, tr, _ in sorted(rows, key=lambda r: (priority(r[0]), r[0], r[1][1])):
             if tr is not None:
@@ -719,7 +1020,7 @@ def report(found, cat, project, args, cat_dir):
             print(f'  {tag}{src!r}  {found.where.get(key, "")}')
     if args.json:
         Path(args.json).write_text(json.dumps([{'area': a, 'context': k[0], 'english': k[1], 'hebrew': t, 'project': o} for a, k, t, o in rows], ensure_ascii=False, indent=1), encoding='utf-8')
-    return direct
+    return [r for r in rows if r[2] is None]
 
 
 def merge_into(target_dir, project, replace=False):
@@ -767,9 +1068,15 @@ def main():
     ap.add_argument('--json')
     ap.add_argument('--merge-into')
     ap.add_argument('--replace', action='store_true')
-    ap.add_argument('--framework', action='store_true', help='also the craft-libs words (framework dialogs and menus)')
+    ap.add_argument('--framework', action='store_true', help='also the craft-libs words (framework dialogs, menus and commands)')
+    ap.add_argument('--strict', action='store_true', help='check everything; exit 1 when a string has no Hebrew or nothing could be checked')
+    ap.add_argument('--program', help='built wordcraft program: check NOT_SHOWN against it')
     ap.add_argument('--craft-libs', help='craft-libs checkout (default: the one cargo fetched for the rev in Cargo.toml)')
     args = ap.parse_args()
+    if args.strict:
+        args.probable = args.framework = args.list = True
+    if args.program:
+        args.framework = True
 
     project, origin, problems, warnings = read_project()
     cat, cat_problems = {}, []
@@ -800,22 +1107,50 @@ def main():
             print('  ' + p)
     if args.merge_into:
         return 1 if problems else merge_into(args.merge_into, project, args.replace)
+    failures = [f'{len(problems)} malformed lines in wordcraft/he-*.txt'] if problems else []
     if not args.lint:
         src = Path(args.src)
+        blocked = None
         if not (src / 'crates/ui-egui/src').is_dir():
-            print(f'no WordCraft source at {src} (--src or WORDCRAFT_SRC): coverage not computed')
+            blocked = f'no WordCraft source at {src} (--src or WORDCRAFT_SRC)'
         elif not he_dir.is_dir():
-            print(f'no Hebrew catalog at {he_dir} (--i18n or CRAFT_I18N_DIR): coverage not computed')
+            blocked = f'no Hebrew catalog at {he_dir} (--i18n or CRAFT_I18N_DIR)'
+        if blocked:
+            print(f'{blocked}: coverage not computed')
         else:
-            report(scan(src), cat, project, args, args.i18n)
+            found = scan(src)
+            missing = report(found, cat, project, args, args.i18n)
+            errors = engine_messages(src)
+            have = sum(('', e) in project or ('', e) in cat for e in errors)
+            print(f'\nCOMMAND error messages, constant ones (they answer scripts too; the interface translates the ones with a row): {len(errors)}, with Hebrew: {have}')
+            print(f'COMMAND error messages with a changing part (English in every language): {changing_errors(src)}')
+            odd = {v: where for v, where in found.odd.items() if ('', v) not in cat and ('', v) not in project}
+            print(f'not shaped like a label (small first letter), without Hebrew, not counted: {len(odd)}')
+            if args.list:
+                for v, where in sorted(odd.items(), key=lambda x: x[1]):
+                    print(f'  {v!r}  {where}')
+            print(f'ENGINE status messages with a changing part (English, except ENGINE_SENTENCES): {len(found.changing)}')
             if args.framework:
                 libs = craft_libs_dir(src, args.craft_libs)
                 if libs and libs.is_dir():
-                    report_framework(scan_framework(src, libs), cat, project, args)
+                    words = scan_framework(src, libs)
+                    missing += report_framework(words, cat, project, args)
+                    if args.program:
+                        wrong = check_program(words, args.program)
+                        print(f'\n{args.program}: {len(wrong)} of the {len(NOT_SHOWN)} NOT_SHOWN sets are in it')
+                        failures += [f'NOT_SHOWN: {crate} {name} is in the program' for crate, name in wrong]
                 else:
-                    print('\nframework words: no craft-libs checkout found (--craft-libs)')
-    print('\nall good' if not problems else f'\nFAIL: {len(problems)} malformed lines in wordcraft/he-*.txt')
-    return 1 if problems else 0
+                    blocked = 'no craft-libs checkout found (--craft-libs)'
+                    print(f'\nframework words: {blocked}')
+            if args.strict and missing:
+                failures.append(f'{len(missing)} interface strings without Hebrew')
+        if args.strict and blocked:
+            failures.append(blocked)
+    print()
+    for f in failures:
+        print('FAIL ' + f)
+    print('all good' if not failures else f'FAIL: {len(failures)}')
+    return 1 if failures else 0
 
 
 if __name__ == '__main__':

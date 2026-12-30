@@ -7,8 +7,8 @@
 משתני סביבה:
   WORDCRAFT_CLI   wordcraft-cli (הרשמי או שלנו). בלעדיו – רוב הבדיקות SKIP
   CHROME          הדפדפן לבדיקות node (צריך גם puppeteer-core ב־tests/node_modules)
-  WORDCRAFT_SRC   עץ המקור של WordCraft עם wordcraft/roshem.patch – מריץ גם את בדיקות Rust (layout, doc, engine)
-  CRAFT_I18N_DIR  נתוני השפה לבדיקות Rust; CARGO_TARGET_DIR – תיקיית הבנייה (כדי לא לבנות מחדש)
+  WORDCRAFT_SRC   עץ המקור של WordCraft עם wordcraft/roshem.patch – מריץ גם את בדיקות Rust, ועם הקטלוג גם את he-coverage (שאין בממשק מחרוזת בלי עברית)
+  CRAFT_I18N_DIR  נתוני השפה (craft-i18n), לבדיקות Rust ול־he-coverage; CARGO_TARGET_DIR – תיקיית הבנייה (כדי לא לבנות מחדש)
   CHECK_WINDOW=1  ב־Windows: גם בדיקות החלון (פותחות חלונות, לא לגעת במחשב בזמן הזה)
   ROSHEM_APP      התוכנה שבדיקות החלון מפעילות, אם היא לא בתיקייה הזאת (tests/program.py)
 """
@@ -95,6 +95,15 @@ def rust():
         return 'no cargo'
 
 
+def strings():
+    """מה שצריך כדי לבדוק שאין מחרוזת בלי עברית: המקור, הקטלוג, והספרייה craft-libs שהורדה עם המקור."""
+    if not SRC or not os.environ.get('CRAFT_I18N_DIR'):
+        return 'WORDCRAFT_SRC or CRAFT_I18N_DIR not set'
+    from he_coverage import craft_libs_dir
+    if not (craft_libs_dir(Path(SRC), None) or Path('no-such')).is_dir():
+        return 'craft-libs is not downloaded yet (build WordCraft once)'
+
+
 def cli_has(command):
     """ב־wordcraft-cli הרשמי אין את הפקודות שלנו: אז SKIP, ולא FAIL."""
     def need():
@@ -134,8 +143,8 @@ def he_count(out):
     """שורת הכיסוי של he_coverage.py, להצגה ליד ok."""
     found = re.findall(r'Hebrew: \d+ \(([\d.]+)%\)[^;]*; missing: (\d+)', out)
     if not found:
-        return 'lint only (no WordCraft source or catalog)'
-    return 'Hebrew UI (informational): ' + ', '.join(f'{kind} {p}% ({n} missing)' for kind, (p, n) in zip(('direct', 'indirect'), found))
+        return ''
+    return 'Hebrew UI: ' + ', '.join(f'{kind} {p}% ({n} missing)' for kind, (p, n) in zip(('direct', 'indirect', 'framework'), found))
 
 
 def made_docs():
@@ -176,8 +185,9 @@ NOTE_MARGIN = [('layout.notes-many-columns', 'FAIL pdf: no word outside the marg
 CHECKS = [
     # שם, צריך, פקודה (רשימה או פונקציה שמחזירה רשימה), איך יודעים שעבר, פער ידוע מהקטלוג
     ('catalog', None, [PY, 'tools/catalog.py', '--check'], exit_code, None),
-    # הממשק העברי: נכשל רק על שורה פגומה ב־wordcraft/he-*.txt; הכיסוי (כשיש WORDCRAFT_SRC וקטלוג) – לידיעה בלבד
-    ('he-coverage', None, [PY, 'tools/he_coverage.py', '--probable'], says('all good'), None),
+    # הממשק העברי: שורה פגומה ב־wordcraft/he-*.txt; ומחרוזת אחת בממשק שאין לה עברית
+    ('he-words', None, [PY, 'tools/he_coverage.py', '--lint'], says('all good'), None),
+    ('he-coverage', strings, [PY, 'tools/he_coverage.py', '--strict'], says('all good'), None),
     ('he-lint', None, [PY, T + 'he_lint_check.py'], says('all good'), None),
     ('build-pane', None, [PY, 'build-pane.py'], exit_code, None),
     # מסמך העומס נבנה מחדש מהטקסט ויוצא זהה, כדי שאפשר לשנות אותו רק דרך המחולל
@@ -245,6 +255,10 @@ CHECKS.append(('rust:wordcraft-engine:hebrew_new_documents', rust,
 for only in ('language_packs', 'found_marks'):
     CHECKS.append((f'rust:wordcraft-ui-egui:{only}', rust, ['cargo', 'test', '--release', '--locked', '-p', 'wordcraft-ui-egui', '--lib', '-j', '2', only],
                    lambda r, out: cargo_ok(r, out) and not re.search(r'result: ok\. 0 passed', out), None))
+# הממשק העברי של WordCraft (סמלים, כותרת ההדפסה, שורת המצב, חיפוש והחלפה, שדות שערכם ארוך); שאר הבדיקות של החבילה הזאת ארוכות
+CHECKS.append(('rust:wordcraft-ui-egui:hebrew', rust,
+               ['cargo', 'test', '--release', '--locked', '-p', 'wordcraft-ui-egui', '--lib', '-j', '2', '--', 'symbol_tip_speaks', 'symbol_dialog_names_subsets',
+                'print_job_title_speaks', 'command_error_is_translated', 'translated_named_value_reads', 'find_dialog_speak'], cargo_ok, None))
 
 
 def known_status(id):

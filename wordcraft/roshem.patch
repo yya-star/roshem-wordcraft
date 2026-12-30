@@ -7695,6 +7695,22 @@ index 3b5c1cb..edaad13 100644
              }
          }
      }
+diff --git a/crates/ui-egui/src/app/frame.rs b/crates/ui-egui/src/app/frame.rs
+index aae10bc..d2bfd6a 100644
+--- a/crates/ui-egui/src/app/frame.rs
++++ b/crates/ui-egui/src/app/frame.rs
+@@ -35,8 +35,10 @@ impl WordApp {
+         self.post_status(s.into(), STATUS_LONG_MS, Tone::Neutral);
+     }
+ 
++    /// Every status message ends here, so a command's error is put in the interface language here and nowhere earlier:
++    /// the error the command returns also answers scripts and agents, which read it in English.
+     fn post_status(&mut self, text: String, ms: f64, tone: Tone) {
+-        self.status = Some(Status { text, until: monotonic_ms() + ms, tone });
++        self.status = Some(Status { text: i18n::command_message(text), until: monotonic_ms() + ms, tone });
+     }
+ 
+     /// The message the status bar shows now, until its time is up.
 diff --git a/crates/ui-egui/src/app/prefs.rs b/crates/ui-egui/src/app/prefs.rs
 index dd80d5e..d7419e3 100644
 --- a/crates/ui-egui/src/app/prefs.rs
@@ -7789,6 +7805,19 @@ index 281650b..fecd694 100644
      if clicked(&menu_button("About", IconId::new("railAbout")).id_salt("backstage-about").show(ui)) {
          choice.about.set(true);
      }
+diff --git a/crates/ui-egui/src/backstage/pages.rs b/crates/ui-egui/src/backstage/pages.rs
+index 6ee2ee7..3b41a26 100644
+--- a/crates/ui-egui/src/backstage/pages.rs
++++ b/crates/ui-egui/src/backstage/pages.rs
+@@ -71,7 +71,7 @@ pub(super) fn recovery(ui: &mut Ui, app: &mut WordApp) {
+ pub(super) fn save_as(ui: &mut Ui, app: &mut WordApp) {
+     heading(ui, "Save As");
+     if let Some(error) = app.backstage_state.save_as_error.clone() {
+-        error_line(ui, &error);
++        error_line(ui, &crate::i18n::command_message(error));
+     }
+     if clicked(&Button::new(label("Browse…")).id_salt("save-as-browse").show(ui)) {
+         app.save_as_dialog();
 diff --git a/crates/ui-egui/src/canvas.rs b/crates/ui-egui/src/canvas.rs
 index f1c52e7..2704f3d 100644
 --- a/crates/ui-egui/src/canvas.rs
@@ -8491,6 +8520,173 @@ index 4675b92..76166a6 100644
  ];
  
  /// Categories as Word lists them: the ribbon tabs (not the framework's menu and panel ids), the contextual tabs, the
+diff --git a/crates/ui-egui/src/dialogs/dialogs_insert/columns.rs b/crates/ui-egui/src/dialogs/dialogs_insert/columns.rs
+index ac5a8c2..03372be 100644
+--- a/crates/ui-egui/src/dialogs/dialogs_insert/columns.rs
++++ b/crates/ui-egui/src/dialogs/dialogs_insert/columns.rs
+@@ -249,7 +249,7 @@ fn settle_columns(app: &mut WordApp, _ctx: &egui::Context, id: DialogId) -> Sett
+                     m.entry("space").or_insert(json!(section.space));
+                 }
+             }
+-            app.run("layout.columns", params).map(|_| ()).map_err(|e| Label::from(e.to_string()))
++            app.run("layout.columns", params).map(|_| ()).map_err(|e| Label::from(crate::i18n::command_message(e.to_string())))
+         }
+     };
+     if let Some(k) = app.dialog_host.get_mut_by_id::<Keyed<TextColumnsDialog>>(id) {
+diff --git a/crates/ui-egui/src/dialogs/dialogs_insert/symbol.rs b/crates/ui-egui/src/dialogs/dialogs_insert/symbol.rs
+index 474ae46..27ae84c 100644
+--- a/crates/ui-egui/src/dialogs/dialogs_insert/symbol.rs
++++ b/crates/ui-egui/src/dialogs/dialogs_insert/symbol.rs
+@@ -56,7 +56,7 @@ pub fn remember_symbol(app: &mut WordApp, ch: &str, font: &str) {
+ }
+ 
+ /// Unicode blocks the subset list offers (name, first, last code point). The names are the
+-/// Unicode Standard's block names and stay as they are in every language.
++/// Unicode Standard's block names; code looks a block up by them, and the list shows them translated.
+ pub const SUBSETS: &[(&str, u32, u32)] = &[
+     ("Basic Latin", 0x0020, 0x007F),
+     ("Latin-1 Supplement", 0x0080, 0x00FF),
+@@ -395,7 +395,7 @@ fn settle(app: &mut WordApp, _ctx: &egui::Context, id: DialogId) -> Settle {
+                 remember_symbol(app, &i.ch, &i.font);
+                 Ok(())
+             }
+-            Err(e) => Err(Label::from(e.to_string())),
++            Err(e) => Err(Label::from(crate::i18n::command_message(e.to_string()))),
+         },
+     };
+     if let Some(d) = app.dialog_host.get_mut_by_id::<SymbolDialog>(id) {
+@@ -615,7 +615,7 @@ fn symbol_page(ui: &mut Ui, form: &mut SymbolForm, catalog: Option<&Arc<Catalog>
+                 .is_some_and(|(_, a, b)| form.chars.get(form.chars.partition_point(|c| (*c as u32) < *a)).is_some_and(|c| (*c as u32) <= *b))
+         })
+         .collect();
+-    let rows: Vec<Label> = available.iter().filter_map(|i| SUBSETS.get(*i)).map(|(name, _, _)| Label::from(*name)).collect();
++    let rows: Vec<Label> = available.iter().filter_map(|i| SUBSETS.get(*i)).map(|(name, _, _)| Label::from(crate::tl!(name).to_string())).collect();
+     let current = form.selected.and_then(subset_of).and_then(|s| available.iter().position(|i| SUBSETS.get(*i).is_some_and(|(n, _, _)| *n == s)));
+     if let Some(at) = select_index(ui, &word("Subset:"), &rows, current)
+         && let Some((name, _, _)) = available.get(at).and_then(|i| SUBSETS.get(*i))
+diff --git a/crates/ui-egui/src/dialogs/dialogs_insert/tests.rs b/crates/ui-egui/src/dialogs/dialogs_insert/tests.rs
+index fe40b3c..dc65627 100644
+--- a/crates/ui-egui/src/dialogs/dialogs_insert/tests.rs
++++ b/crates/ui-egui/src/dialogs/dialogs_insert/tests.rs
+@@ -119,6 +119,30 @@ fn symbol_dialog_inserts_with_its_font() {
+     assert_eq!(f.params().unwrap(), json!({"char": "\u{2665}"}));
+ }
+ 
++/// The Subset list names the Unicode blocks in the interface language; the form still finds a block by its English name.
++#[test]
++fn symbol_dialog_names_subsets_in_the_interface_language() {
++    let mut a = app();
++    let request = symbol::SymbolRequest { ch: 'A', font: String::new(), modal: false };
++    crate::dialogs::host::open_with(&mut a, None, SymbolDialog::for_pick(request), SymbolDialog::hooks());
++    // German, as the test's fonts have no Hebrew.
++    let de = crate::i18n::fixture_lang("de", "\tBasic Latin\tBasis-Lateinisch\n");
++    let mut h = crate::test_harness::builder().with_size(egui::vec2(1440.0, 900.0)).build_ui_state(
++        move |ui, app: &mut WordApp| {
++            let ctx = ui.ctx().clone();
++            app.logic(&ctx);
++            crate::i18n::apply_language(de);
++            app.ui(ui);
++            crate::i18n::apply_language(crate::i18n::Lang::EN);
++        },
++        a,
++    );
++    h.run_steps(4);
++    let shown: Vec<String> = h.query_all(egui_kittest::kittest::By::new()).filter_map(|n| n.value()).collect();
++    assert!(shown.iter().any(|v| v == "Basis-Lateinisch"), "{shown:?}");
++    assert!(!shown.iter().any(|v| v == "Basic Latin"), "{shown:?}");
++}
++
+ /// #7326: Recently used symbols and Symbols map use compact tile sizing so the dialog
+ /// fits comfortably within default window bounds without vertical overflow.
+ #[test]
+diff --git a/crates/ui-egui/src/dialogs/dialogs_layout.rs b/crates/ui-egui/src/dialogs/dialogs_layout.rs
+index d7f3a92..67efd48 100644
+--- a/crates/ui-egui/src/dialogs/dialogs_layout.rs
++++ b/crates/ui-egui/src/dialogs/dialogs_layout.rs
+@@ -7,7 +7,7 @@
+ 
+ use std::ops::RangeInclusive;
+ 
+-use craft::ui::contract::{Bind, Entry, Props as _, Show as _};
++use craft::ui::contract::{Bind, Entry, Props as _, Show as _, Sizing};
+ use craft::ui::dialog::DialogId;
+ use craft::ui::runtime::env::{LengthUnits, UnitKind};
+ use craft::ui::text::{NamedOr, NumberField, NumberName, NumberPick};
+@@ -154,7 +154,7 @@ pub(crate) fn percent_field(ui: &mut Ui, label: &str, value: &mut f32, range: Ra
+ }
+ 
+ /// A field that holds a number or one named entry (Auto, No limit) chosen from its presets list. `lengths` makes the
+-/// number a length.
++/// number a length. The field is as wide as what it shows, as a translated name can be longer than the numbers.
+ pub(crate) fn named_field<K: NumberName + 'static>(
+     ui: &mut Ui,
+     label: &str,
+@@ -167,7 +167,8 @@ pub(crate) fn named_field<K: NumberName + 'static>(
+     let presets = vec![Entry::new(NumberPick::Choice(name.0.id()), name.1.to_string()).checked(matches!(*value, NamedOr::Named(_)))];
+     labelled(ui, label.to_string(), |name, ui| {
+         {
+-            let field = NumberField::named(name, Bind::bound(&mut *value)).range(range.clone()).presets(&presets).enabled(enabled);
++            let field =
++                NumberField::named(name, Bind::bound(&mut *value)).range(range.clone()).presets(&presets).sizing(Sizing::Content).enabled(enabled);
+             match lengths {
+                 Some(lengths) => field.lengths(lengths),
+                 None => field,
+diff --git a/crates/ui-egui/src/dialogs/dialogs_layout/tests.rs b/crates/ui-egui/src/dialogs/dialogs_layout/tests.rs
+index cb3c37a..4f0be5d 100644
+--- a/crates/ui-egui/src/dialogs/dialogs_layout/tests.rs
++++ b/crates/ui-egui/src/dialogs/dialogs_layout/tests.rs
+@@ -19,6 +19,51 @@ fn form<F: WordForm>(a: &mut WordApp) -> F {
+     a.dialog_host.get::<FormHost<F>>().expect("the dialog is open").form().clone()
+ }
+ 
++/// A field that shows a named value ("No limit", "Auto") is as wide as the word: translated words can be longer
++/// than the numbers the field was measured for, and were cut ("Keine Begrenzung", "Automaticky").
++#[test]
++fn a_translated_named_value_reads_in_full() {
++    use egui_kittest::kittest::Queryable as _;
++    if !crate::i18n::catalogs_embedded() {
++        return;
++    }
++    let mut cut = Vec::new();
++    for language in ["de", "cs", "he"] {
++        if language == "he" && crate::test_harness::skip_without_embedded_script("a_translated_named_value_reads_in_full (he)", "Hebr") {
++            continue;
++        }
++        for (dialog, label, english) in
++            [("hyphenation", "Limit consecutive hyphens to:", "No limit"), ("textToTable", "Initial column width:", "Auto")]
++        {
++            let mut a = app();
++            a.run("select.all", json!({})).unwrap();
++            a.run("ui.language", json!({"value": language})).unwrap();
++            a.run("ui.dialog", json!({"name": dialog})).unwrap();
++            let mut h = crate::test_harness::builder().with_size(egui::vec2(1440.0, 900.0)).build_eframe(|_| a);
++            h.run_steps(4);
++            let field = h.get_by_role_and_label(egui::accesskit::Role::SpinButton, crate::i18n::t(label));
++            let value = field.value().expect("the field shows its named value");
++            let word = crate::i18n::t(english);
++            assert!(word != english && value.starts_with(word), "{language}: {value:?} shows the catalog's own word");
++            let area = field.rect();
++            // The name as painted; a length's unit (`Automatisch in`) is a text of its own.
++            let painted = h.output().shapes.iter().find_map(|c| match &c.shape {
++                egui::Shape::Text(t) if t.galley.text() == word && area.intersects(t.visual_bounding_rect()) => {
++                    Some((t.visual_bounding_rect(), c.clip_rect))
++                }
++                _ => None,
++            });
++            let (text, clip) = painted.unwrap_or_else(|| panic!("{language}: {value:?} is painted"));
++            let shown = clip.intersect(area);
++            if text.width() > shown.width() || !shown.expand(0.5).contains_rect(text) {
++                cut.push(format!("{language} {dialog}: {value:?} {text:?} in {shown:?}"));
++            }
++        }
++    }
++    crate::i18n::apply_language(crate::i18n::Lang::EN);
++    assert!(cut.is_empty(), "cut: {cut:#?}");
++}
++
+ /// #407: Line Numbering Options… opens with the section's numbering and OK sets every
+ /// option; Hyphenation Options sets the document's hyphenation settings.
+ #[test]
 diff --git a/crates/ui-egui/src/dialogs/dialogs_layout/text.rs b/crates/ui-egui/src/dialogs/dialogs_layout/text.rs
 index 215d411..65e57c2 100644
 --- a/crates/ui-egui/src/dialogs/dialogs_layout/text.rs
@@ -8644,6 +8840,58 @@ index fe8682b..d8faed0 100644
 +        assert_eq!(a.session.doc.last_section.footnote_columns, None, "as the section: no count of its own");
 +    }
  }
+diff --git a/crates/ui-egui/src/dialogs/dialogs_refs/caption.rs b/crates/ui-egui/src/dialogs/dialogs_refs/caption.rs
+index 85e3386..2852c24 100644
+--- a/crates/ui-egui/src/dialogs/dialogs_refs/caption.rs
++++ b/crates/ui-egui/src/dialogs/dialogs_refs/caption.rs
+@@ -369,7 +369,7 @@ impl WordForm for NumberingForm {
+             f.chapter_level = level;
+         }
+         let separator_title = Label::from(tl!("Separator:").to_string());
+-        let separators: Vec<Entry<String>> = SEPARATORS.iter().map(|(v, l)| Entry::new(v.to_string(), Label::from(l.to_string()))).collect();
++        let separators: Vec<Entry<String>> = SEPARATORS.iter().map(|(v, l)| Entry::new(v.to_string(), Label::from(tl!(l).to_string()))).collect();
+         if let Some(separator) = Field::new(separator_title.clone())
+             .show(ui, |ui, _| {
+                 Select::new(separator_title.clone(), Bind::given(Mixed::Same(f.separator.clone())), &separators)
+diff --git a/crates/ui-egui/src/dialogs/dialogs_review.rs b/crates/ui-egui/src/dialogs/dialogs_review.rs
+index a951943..6be0c6b 100644
+--- a/crates/ui-egui/src/dialogs/dialogs_review.rs
++++ b/crates/ui-egui/src/dialogs/dialogs_review.rs
+@@ -646,7 +646,7 @@ impl WordForm for AutoCorrectForm {
+                 _ => self.math_tab(ui),
+             }
+             if !self.message.is_empty() {
+-                Notice::new(Tone::Bad, Label::from(self.message.clone())).layout(NoticeLayout::Inline).show(ui);
++                Notice::new(Tone::Bad, Label::from(crate::i18n::command_message(self.message.clone()))).layout(NoticeLayout::Inline).show(ui);
+             }
+         });
+         true
+diff --git a/crates/ui-egui/src/dialogs/dialogs_ribbon.rs b/crates/ui-egui/src/dialogs/dialogs_ribbon.rs
+index e1adc1e..068105d 100644
+--- a/crates/ui-egui/src/dialogs/dialogs_ribbon.rs
++++ b/crates/ui-egui/src/dialogs/dialogs_ribbon.rs
+@@ -174,7 +174,7 @@ impl RibbonDialog {
+             Text::new(Label::from(self.detail.clone())).show(ui);
+         }
+         if !self.message.is_empty() {
+-            Notice::new(Tone::Bad, Label::from(self.message.clone())).show(ui);
++            Notice::new(Tone::Bad, Label::from(crate::i18n::command_message(self.message.clone()))).show(ui);
+         }
+         let at = usize::from(self.page == Page::QuickAccess);
+         let what = if self.page == Page::Ribbon { "ribbon" } else { "qat" };
+diff --git a/crates/ui-egui/src/dialogs/dialogs_templates.rs b/crates/ui-egui/src/dialogs/dialogs_templates.rs
+index cd2cfbc..db702fa 100644
+--- a/crates/ui-egui/src/dialogs/dialogs_templates.rs
++++ b/crates/ui-egui/src/dialogs/dialogs_templates.rs
+@@ -337,7 +337,7 @@ impl OrganizerDialog {
+             });
+         });
+         if !self.message.is_empty() {
+-            Notice::new(craft::theme::variant::Tone::Bad, label(&self.message)).show(ui);
++            Notice::new(craft::theme::variant::Tone::Bad, label(&crate::i18n::command_message(self.message.clone()))).show(ui);
+         }
+     }
+ }
 diff --git a/crates/ui-egui/src/dialogs/find.rs b/crates/ui-egui/src/dialogs/find.rs
 index 8cea169..c843535 100644
 --- a/crates/ui-egui/src/dialogs/find.rs
@@ -8660,8 +8908,118 @@ index 8cea169..c843535 100644
  
  /// What Search lists before anything is typed: common commands (#819).
  pub(crate) const SEARCH_SUGGESTIONS: [&str; 3] = ["review.spelling", "review.wordCount", "file.print"];
+diff --git a/crates/ui-egui/src/dialogs/find_replace.rs b/crates/ui-egui/src/dialogs/find_replace.rs
+index 57600c0..5765a1e 100644
+--- a/crates/ui-egui/src/dialogs/find_replace.rs
++++ b/crates/ui-egui/src/dialogs/find_replace.rs
+@@ -82,7 +82,7 @@ fn settle(app: &mut WordApp, _ctx: &egui::Context, id: DialogId) -> Settle {
+         }
+     };
+     if let Some(request) = request {
+-        let message = run_request(app, request);
++        let message = crate::i18n::command_message(run_request(app, request));
+         if let Some(d) = app.dialog_host.get_mut_by_id::<Keyed<FindReplaceDialog>>(id) {
+             d.inner_mut().set_message(message);
+         }
+@@ -111,7 +111,10 @@ fn run_request(app: &mut WordApp, request: FindRequest) -> String {
+         FindRequest::FindNext { query, options, .. } => {
+             // One step per request: `edit.find` would select a match itself, and the step after it skip one.
+             match app.run("edit.findNext", params(&query, "", &options)) {
+-                Ok(r) => format!("Match {} of {}", r["index"].as_u64().unwrap_or(0) + 1, r["count"]),
++                Ok(r) => {
++                    let n = r["index"].as_u64().unwrap_or(0) + 1;
++                    crate::i18n::fmt(tl!("Match {n} of {total}"), &[("n", &n.to_string()), ("total", &r["count"].to_string())])
++                }
+                 Err(e) => e,
+             }
+         }
+@@ -120,7 +123,7 @@ fn run_request(app: &mut WordApp, request: FindRequest) -> String {
+             Err(e) => e,
+         },
+         FindRequest::ReplaceAll { query, with, options, .. } => match app.run("edit.replaceAll", params(&query, &with, &options)) {
+-            Ok(r) => format!("All done. We made {} replacements.", r["replaced"]),
++            Ok(r) => crate::i18n::fmt(tl!("All done. We made {n} replacements."), &[("n", &r["replaced"].to_string())]),
+             Err(e) => e,
+         },
+         FindRequest::Highlight { query, options, on, .. } => {
+@@ -148,3 +151,47 @@ fn go(app: &mut WordApp, p: Value) -> String {
+         Err(e) => e,
+     }
+ }
++
++#[cfg(test)]
++mod tests {
++    use egui_kittest::kittest::{NodeT as _, Queryable as _};
++    use serde_json::json;
++
++    use crate::WordApp;
++
++    /// The line the dialog shows after Find Next and Replace All is an interface sentence, and so is the error it shows
++    /// when nothing matches. (German, as the test's fonts have no Hebrew.)
++    #[test]
++    fn the_answers_of_the_find_dialog_speak_the_interface_language() {
++        let de = crate::i18n::fixture_lang(
++            "de",
++            "\tMatch {n} of {total}\tTreffer {n} von {total}\n\tAll done. We made {n} replacements.\t{n} Mal ersetzt.\n\
++             \tno matches\tKeine Treffer\n",
++        );
++        for (click, replaced) in [("Find Next", "Treffer 2 von 3"), ("Replace All", "3 Mal ersetzt.")] {
++            let document = wordcraft_doc::Document::from_text("one two one two one");
++            let mut a = WordApp::new(wordcraft_engine::Session::new(document), Default::default());
++            a.run("edit.find", json!({"text": "one"})).unwrap();
++            a.run("ui.dialog", json!({"name": "replace"})).unwrap();
++            let mut h = crate::test_harness::builder().with_size(egui::vec2(1440.0, 900.0)).build_ui_state(
++                move |ui, app: &mut WordApp| {
++                    let ctx = ui.ctx().clone();
++                    app.logic(&ctx);
++                    crate::i18n::apply_language(de);
++                    app.ui(ui);
++                    crate::i18n::apply_language(crate::i18n::Lang::EN);
++                },
++                a,
++            );
++            h.run_steps(4);
++            h.get_by_role_and_label(egui::accesskit::Role::Button, click).click();
++            h.run_steps(4);
++            let shown: Vec<String> = h
++                .query_all(egui_kittest::kittest::By::new())
++                .flat_map(|n| [n.accesskit_node().label(), n.accesskit_node().value()])
++                .flatten()
++                .collect();
++            assert!(shown.iter().any(|t| t == replaced), "{click}: {shown:?}");
++        }
++    }
++}
+diff --git a/crates/ui-egui/src/dialogs/host.rs b/crates/ui-egui/src/dialogs/host.rs
+index fb61ef4..c8c197f 100644
+--- a/crates/ui-egui/src/dialogs/host.rs
++++ b/crates/ui-egui/src/dialogs/host.rs
+@@ -548,7 +548,7 @@ fn form_settle<F: WordForm>(app: &mut WordApp, ctx: &Context, id: DialogId) -> S
+         let answer = match refusal {
+             Some(reason) => Err(reason),
+             None => match &ran {
+-                Some(Err(error)) => Err(Label::from(error.clone())),
++                Some(Err(error)) => Err(Label::from(crate::i18n::command_message(error.clone()))),
+                 _ => Ok(()),
+             },
+         };
+diff --git a/crates/ui-egui/src/dialogs/merge_dialogs.rs b/crates/ui-egui/src/dialogs/merge_dialogs.rs
+index eb0a05d..aaf013c 100644
+--- a/crates/ui-egui/src/dialogs/merge_dialogs.rs
++++ b/crates/ui-egui/src/dialogs/merge_dialogs.rs
+@@ -299,7 +299,9 @@ impl WordForm for MergeRecordsForm {
+     /// An empty or out-of-range selection is refused before any save prompt.
+     fn check(&self, app: &WordApp) -> Result<(), Label> {
+         let p = self.params().ok_or_else(|| -> Label { tl!("Enter a number.").into() })?;
+-        wordcraft_engine::cmd::mailings::merge_range(&app.session, &p).map(|_| ()).map_err(|e| Label::from(e.to_string()))
++        wordcraft_engine::cmd::mailings::merge_range(&app.session, &p)
++            .map(|_| ())
++            .map_err(|e| Label::from(crate::i18n::command_message(e.to_string())))
+     }
+     fn commands(&self) -> Vec<(String, Value)> {
+         let id = if self.print { "mailings.printDocuments" } else { "mailings.finish" };
 diff --git a/crates/ui-egui/src/dialogs/prompts.rs b/crates/ui-egui/src/dialogs/prompts.rs
-index aa3875a..5504a58 100644
+index aa3875a..8ef2bde 100644
 --- a/crates/ui-egui/src/dialogs/prompts.rs
 +++ b/crates/ui-egui/src/dialogs/prompts.rs
 @@ -1,6 +1,6 @@
@@ -8673,6 +9031,15 @@ index aa3875a..5504a58 100644
  
  use craft::ui::dialog::{DialogId, DialogResult, DialogStack, PromptChoice, StackDialog, StandardPrompt, dialog_id};
  use craft::ui::patterns::form_dialogs::{PasswordDialog, PasswordPurpose, Secret};
+@@ -79,7 +79,7 @@ impl StackDialog for PasswordPrompt {
+         };
+         let mut dialog = PasswordDialog::new(purpose);
+         if let Some(error) = &self.error {
+-            dialog = dialog.error(Label::from(error.clone()));
++            dialog = dialog.error(Label::from(crate::i18n::command_message(error.clone())));
+         }
+         let out = dialog.show(ui);
+         match (out.answer, out.closed) {
 @@ -151,6 +151,59 @@ fn settle_password(app: &mut WordApp, _ctx: &egui::Context, id: DialogId) -> Set
      Settle::Done
  }
@@ -8771,8 +9138,21 @@ index 1e8c027..8447b2c 100644
  fn open_insert_table(app: &mut WordApp, ctx: &Context, parent: Option<DialogId>) -> DialogId {
      let fields = DialogFields::from_pairs([("cols", 5_i64), ("rows", 2_i64)]);
      let dialog = HostedParamDialog::new(ctx, "insertTable", fields, |fields| {
+diff --git a/crates/ui-egui/src/dialogs/style_forms.rs b/crates/ui-egui/src/dialogs/style_forms.rs
+index 6abe932..d07fc17 100644
+--- a/crates/ui-egui/src/dialogs/style_forms.rs
++++ b/crates/ui-egui/src/dialogs/style_forms.rs
+@@ -543,7 +543,7 @@ fn new_settle(app: &mut WordApp, _: &Context, id: DialogId) -> Settle {
+             }
+             Ok(())
+         }
+-        Err(e) => Err(label(e)),
++        Err(e) => Err(label(crate::i18n::command_message(e))),
+     };
+     if let Some(d) = app.dialog_host.get_mut_by_id::<HostedParamDialog>(id) {
+         d.answer_ok(answer);
 diff --git a/crates/ui-egui/src/i18n.rs b/crates/ui-egui/src/i18n.rs
-index 6696722..390d77d 100644
+index 6696722..d1d9fa7 100644
 --- a/crates/ui-egui/src/i18n.rs
 +++ b/crates/ui-egui/src/i18n.rs
 @@ -71,13 +71,15 @@ pub struct LangInfo {
@@ -8835,6 +9215,54 @@ index 6696722..390d77d 100644
      pub fn prefers_hans(self) -> bool {
          self.info().is_some_and(|l| l.prefer_hans)
      }
+@@ -453,6 +476,32 @@ pub fn prefixed(prefix: &str, rest: &str) -> String {
+     fmt(t(&format!("{prefix} {{action}}")), &[("action", t(rest))])
+ }
+ 
++/// Sentences the engine fills in itself (`Session::status`), by the template a catalog knows them as.
++const ENGINE_SENTENCES: &[&str] =
++    &["All done. We made {n} replacements.", "Selected the first of {n} runs with similar formatting; the others are not selected."];
++
++/// What a command answered (its error, or the engine's status message) in the interface language, for the place that
++/// shows it: commands answer scripts and agents too, so their own text stays English. A message no catalog knows, and
++/// one that is translated already, stays as it is. A command that is off answers
++/// `not available: table.deleteRow: the cursor isn't in a table`: the reason is what a catalog knows, and the command's
++/// id says nothing to the reader.
++pub(crate) fn command_message(text: String) -> String {
++    let lang = current();
++    if let Some(reason) = text.strip_prefix("not available: ") {
++        let is_id = |s: &str| s.contains('.') && s.chars().all(|c| c.is_ascii_alphanumeric() || c == '.');
++        let reason = reason.split_once(": ").filter(|(id, _)| is_id(id)).map_or(reason, |(_, why)| why);
++        return if has(lang, reason) { fmt(crate::tl!("not available: {reason}"), &[("reason", t(reason))]) } else { text };
++    }
++    for sentence in ENGINE_SENTENCES.iter().copied().filter(|sentence| has(lang, sentence)) {
++        if let Some((start, end)) = sentence.split_once("{n}")
++            && let Some(n) = text.strip_prefix(start).and_then(|rest| rest.strip_suffix(end))
++        {
++            return fmt(t(sentence), &[("n", n)]);
++        }
++    }
++    t(&text).to_string()
++}
++
+ /// A test language whose WordCraft catalog is `source` (catalog format), so tests of lookup code
+ /// don't depend on the embedded catalogs' wording. `code` selects code-specific rules such as
+ /// Turkish casing.
+diff --git a/crates/ui-egui/src/i18n/audit.rs b/crates/ui-egui/src/i18n/audit.rs
+index 6a464e7..0be61e8 100644
+--- a/crates/ui-egui/src/i18n/audit.rs
++++ b/crates/ui-egui/src/i18n/audit.rs
+@@ -297,8 +297,8 @@ impl<'a> Exempt<'a> {
+         // Known names as a list (`Aptos, Aptos Display`), or cut short to fit (`Ant…`).
+         let names_listed = || plain.contains(", ") && plain.split(", ").all(|n| self.names.contains(n));
+         let name_cut = || plain.strip_suffix('…').is_some_and(|start| start.chars().count() >= 2 && self.names.iter().any(|n| n.starts_with(start)));
+-        // A command's error message in the status bar: commands answer scripts and MCP too, so
+-        // their messages stay English for now.
++        // A command's error message in the status bar: it is translated when a catalog knows it, and the technical ones
++        // stay English.
+         let status = app
+             .status
+             .iter()
 diff --git a/crates/ui-egui/src/i18n/tests.rs b/crates/ui-egui/src/i18n/tests.rs
 index c9c6104..8e9f6be 100644
 --- a/crates/ui-egui/src/i18n/tests.rs
@@ -9511,6 +9939,19 @@ index 37c66a7..bf370bd 100644
      }
  }
  
+diff --git a/crates/ui-egui/src/panes/nav.rs b/crates/ui-egui/src/panes/nav.rs
+index c0dbcda..301f027 100644
+--- a/crates/ui-egui/src/panes/nav.rs
++++ b/crates/ui-egui/src/panes/nav.rs
+@@ -136,7 +136,7 @@ pub(crate) fn results_match(app: &WordApp) -> bool {
+ 
+ fn results(app: &mut WordApp, ui: &mut Ui) {
+     let results = if results_match(app) { app.session.find_results().to_vec() } else { Vec::new() };
+-    Text::new(format!("{} results", results.len())).show(ui);
++    Text::new(crate::i18n::tn(results.len() as u64, "{n} result", "{n} results")).show(ui);
+     // Each hit with its surrounding text, the hit itself marked.
+     let mut hits: Vec<Hit> = Vec::new();
+     for (a, b) in results.iter().take(500) {
 diff --git a/crates/ui-egui/src/panes/state.rs b/crates/ui-egui/src/panes/state.rs
 index 82cbddc..1bdf5de 100644
 --- a/crates/ui-egui/src/panes/state.rs
@@ -9645,6 +10086,63 @@ index 6a7a00d..a690d12 100644
          ("ribbon.tabs", p.ribbon.tabs.iter().map(|t| t.name.clone()).collect()),
          ("ribbon.qat", p.ribbon.qat.clone().unwrap_or_default()),
          ("inkPens", p.ink_pens.iter().map(|pen| pen.color.hex()).collect()),
+diff --git a/crates/ui-egui/src/print_page.rs b/crates/ui-egui/src/print_page.rs
+index a467092..37cc549 100644
+--- a/crates/ui-egui/src/print_page.rs
++++ b/crates/ui-egui/src/print_page.rs
+@@ -485,7 +485,7 @@ pub(crate) fn export_name(name: &str, format: &str) -> String {
+ pub fn export_formats(app: &mut WordApp, ui: &mut Ui) {
+     // A refused or failed export, said here because Backstage hides the status bar (Export and Print pages both draw this).
+     if !app.export_error.is_empty() {
+-        Text::new(app.export_error.clone()).show(ui);
++        Text::new(crate::i18n::command_message(app.export_error.clone())).show(ui);
+     }
+     // Each format is a button across the column, its name at the reading start, as production's 320 pt rows.
+     for &(label, ext) in EXPORT_FORMATS {
+diff --git a/crates/ui-egui/src/printing.rs b/crates/ui-egui/src/printing.rs
+index a93c981..77c9d8a 100644
+--- a/crates/ui-egui/src/printing.rs
++++ b/crates/ui-egui/src/printing.rs
+@@ -373,7 +373,7 @@ fn job_of(settings: &Settings, collate: bool, options: Vec<(String, String)>) ->
+         grayscale: settings.grayscale,
+         grey_pages: false,
+         scaling: craft::print::Scaling::ShrinkToFit,
+-        title: "WordCraft document".into(),
++        title: crate::tl!("WordCraft document").into(),
+         options,
+         driver_settings: None,
+         windows_route: craft::print::WindowsRoute::Xps,
+@@ -545,6 +545,17 @@ mod tests {
+         assert!(props.feedback.is_some(), "taking settings must not drop feedback");
+     }
+ 
++    /// The job's title in the printer's queue is an interface word.
++    #[test]
++    fn the_print_job_title_speaks_the_interface_language() {
++        let title = || super::job_of(&Default::default(), false, Vec::new()).title;
++        assert_eq!(title(), "WordCraft document");
++        crate::i18n::apply_language(crate::i18n::fixture_lang("he", "\tWordCraft document\tמסמך WordCraft\n"));
++        let hebrew = title();
++        crate::i18n::apply_language(crate::i18n::Lang::EN);
++        assert_eq!(hebrew, "מסמך WordCraft");
++    }
++
+     /// Every Layout › Size paper has a printer media name (#2108) the spooler accepts as a keyword.
+     #[test]
+     fn every_paper_size_has_a_media_name() {
+diff --git a/crates/ui-egui/src/read_aloud.rs b/crates/ui-egui/src/read_aloud.rs
+index 6dfaaa7..f3b78d8 100644
+--- a/crates/ui-egui/src/read_aloud.rs
++++ b/crates/ui-egui/src/read_aloud.rs
+@@ -171,7 +171,7 @@ pub(crate) fn show(app: &mut WordApp, ui: &mut Ui) {
+         // The error `poll` saw this frame, not the worker's latest: the player thread can set
+         // one between the two, and the window would show a message the status bar hasn't.
+         if let Some(e) = app.read_aloud_error.as_ref().filter(|e| app.session.read_aloud.error().as_ref() == Some(*e)) {
+-            Notice::new(Tone::Bad, e.clone()).show(ui);
++            Notice::new(Tone::Bad, crate::i18n::command_message(e.clone())).show(ui);
+         }
+     });
+     // Escape and the close box both write the bound open state.
 diff --git a/crates/ui-egui/src/ribbon.rs b/crates/ui-egui/src/ribbon.rs
 index dc4c277..ea10930 100644
 --- a/crates/ui-egui/src/ribbon.rs
@@ -9673,6 +10171,20 @@ index dc4c277..ea10930 100644
          "Insert" => insert(row, app),
          "Draw" => draw(row, app),
          "Design" => design(row, app),
+diff --git a/crates/ui-egui/src/ribbon/galleries.rs b/crates/ui-egui/src/ribbon/galleries.rs
+index ae28f4c..216611f 100644
+--- a/crates/ui-egui/src/ribbon/galleries.rs
++++ b/crates/ui-egui/src/ribbon/galleries.rs
+@@ -198,7 +198,8 @@ pub(crate) fn style_sets(ui: &mut Ui, app: &mut WordApp) {
+     let ppp = ui.ctx().pixels_per_point();
+     // The tiles draw a fresh document: no styles hash, but the fonts they are set in are an input.
+     let revision = preview_revision(0, wordcraft_fonts::FontDb::global().generation(), crate::i18n::current().code(), false, dark);
+-    let entries: Vec<(String, String)> = STYLE_SETS.iter().map(|name| ((*name).to_string(), format!("Style set: {name}"))).collect();
++    let entries: Vec<(String, String)> =
++        STYLE_SETS.iter().map(|name| ((*name).to_string(), crate::i18n::fmt(tl!("Style set: {name}"), &[("name", tl!(name))]))).collect();
+     let makers: Vec<Maker<'_>> = entries.iter().map(|(name, _)| Box::new(move || style_set_image(name, ppp, dark)) as Maker<'_>).collect();
+     let items = image_items("set", &entries, &makers, ppp, revision);
+     // Each tile is a small page (title, heading, paragraph) at the large thumbnail size, about as wide as high as the
 diff --git a/crates/ui-egui/src/ribbon/home.rs b/crates/ui-egui/src/ribbon/home.rs
 index 7b747ad..a9a1592 100644
 --- a/crates/ui-egui/src/ribbon/home.rs
@@ -9686,6 +10198,30 @@ index 7b747ad..a9a1592 100644
                                  ("I. II. III.", "outline"),
                                  ("A. B. C.", "upperLetter"),
                                  ("a) b) c)", "lowerLetter"),
+diff --git a/crates/ui-egui/src/ribbon/insert.rs b/crates/ui-egui/src/ribbon/insert.rs
+index deef85b..e6425e2 100644
+--- a/crates/ui-egui/src/ribbon/insert.rs
++++ b/crates/ui-egui/src/ribbon/insert.rs
+@@ -326,7 +326,7 @@ const DEFAULT_SYMBOLS: &[(char, &str)] = &[
+ ];
+ 
+ /// A symbol's hover text: its Unicode name and code point (the code point alone, with its block, for a character
+-/// not named above), then its font when it has one.
++/// not named above), then its font when it has one. The names are shown in the interface language.
+ pub(crate) fn symbol_tip(glyph: &str, font: &str) -> String {
+     let mut chars = glyph.chars();
+     let tip = match (chars.next(), chars.next()) {
+@@ -334,8 +334,8 @@ pub(crate) fn symbol_tip(glyph: &str, font: &str) -> String {
+             let name = DEFAULT_SYMBOLS.iter().find(|(n, _)| *n == c).map(|(_, name)| *name);
+             let block = crate::dialogs_insert::subset_of(c);
+             match (name, block) {
+-                (Some(name), _) => format!("{name} (U+{:04X})", c as u32),
+-                (None, Some(block)) => format!("U+{:04X} ({block})", c as u32),
++                (Some(name), _) => format!("{} (U+{:04X})", crate::tl!(name), c as u32),
++                (None, Some(block)) => format!("U+{:04X} ({})", c as u32, crate::tl!(block)),
+                 (None, None) => format!("U+{:04X}", c as u32),
+             }
+         }
 diff --git a/crates/ui-egui/src/ribbon/language.rs b/crates/ui-egui/src/ribbon/language.rs
 index 2ebedea..e3573d8 100644
 --- a/crates/ui-egui/src/ribbon/language.rs
@@ -9903,7 +10439,7 @@ index 547212f..91e8731 100644
  /// True when the caret/selection touches a picture (#147).
  pub fn has_picture_selected(s: &wordcraft_engine::Session) -> bool {
 diff --git a/crates/ui-egui/src/ribbon/tests.rs b/crates/ui-egui/src/ribbon/tests.rs
-index 0cbf569..beb45e4 100644
+index 0cbf569..f1d86a8 100644
 --- a/crates/ui-egui/src/ribbon/tests.rs
 +++ b/crates/ui-egui/src/ribbon/tests.rs
 @@ -787,6 +787,37 @@ fn every_proofing_language_is_picked_from_the_language_menu() {
@@ -9944,6 +10480,25 @@ index 0cbf569..beb45e4 100644
  #[test]
  fn picture_format_offers_multi_picture_commands_for_a_shape_first_selection() {
      use egui::accesskit::Role;
+@@ -2413,6 +2444,18 @@ fn symbol_tip_names_known_characters_and_falls_back_to_the_code_point() {
+     assert_eq!(symbol_tip("", ""), "");
+ }
+ 
++/// A symbol's name and block are interface words: they come in the interface language, beside the code point.
++#[test]
++fn symbol_tip_speaks_the_interface_language() {
++    use super::insert::symbol_tip;
++    crate::i18n::apply_language(crate::i18n::fixture_lang("he", "\tCOPYRIGHT SIGN\tסימן זכויות יוצרים\n\tMiscellaneous Symbols\tסמלים שונים\n"));
++    let (named, unnamed) = (symbol_tip("\u{A9}", "Symbol"), symbol_tip("\u{2602}", ""));
++    crate::i18n::apply_language(crate::i18n::Lang::EN);
++    assert!(named.contains("סימן זכויות יוצרים") && named.contains("U+00A9") && named.contains("Symbol"), "{named}");
++    assert!(!named.contains("COPYRIGHT"), "{named}");
++    assert!(unnamed.contains("סמלים שונים") && unnamed.contains("U+2602") && !unnamed.contains("Miscellaneous"), "{unnamed}");
++}
++
+ const RIBBON_HALF_PAGE: wordcraft_doc::para::RelSize = wordcraft_doc::para::RelSize { from: wordcraft_doc::para::SizeFrom::Page, pct: 50_000 };
+ 
+ fn ribbon_sized_object(picture: bool, relative: bool) -> Harness {
 diff --git a/crates/ui-egui/src/roshem.rs b/crates/ui-egui/src/roshem.rs
 new file mode 100644
 index 0000000..da450fb
@@ -10367,11 +10922,73 @@ index f266bc2..692489a 100644
  }
  
  /// Why AutoSave can't cover the document ([`WordApp::autosave_block`]); the switch is greyed out
+diff --git a/crates/ui-egui/src/system_clipboard.rs b/crates/ui-egui/src/system_clipboard.rs
+index 11f8a43..a931c0a 100644
+--- a/crates/ui-egui/src/system_clipboard.rs
++++ b/crates/ui-egui/src/system_clipboard.rs
+@@ -272,7 +272,7 @@ pub(crate) fn put_result(app: &mut WordApp, ctx: &egui::Context, r: &Value) {
+         }
+         Some(Err(e)) => {
+             app.clipboard_published = false;
+-            app.status(format!("Couldn't copy the picture: {e}"));
++            app.status(crate::i18n::fmt(tl!("Couldn't copy the picture: {error}"), &[("error", &e.to_string())]));
+             return;
+         }
+         None => {
 diff --git a/crates/ui-egui/src/tests.rs b/crates/ui-egui/src/tests.rs
-index 03ab3c3..436ed4e 100644
+index 03ab3c3..6fdf495 100644
 --- a/crates/ui-egui/src/tests.rs
 +++ b/crates/ui-egui/src/tests.rs
-@@ -2126,6 +2126,8 @@ fn window_close_save_that_fails_says_so_and_keeps_the_document() {
+@@ -805,6 +805,48 @@ fn split_buttons_are_disabled_with_no_document() {
+     assert!(!egui::Popup::is_any_open(&h.ctx), "the disabled split button's arrow opens no menu");
+ }
+ 
++/// The status bar shows a command's error in the interface language, while the command itself still answers scripts in
++/// English; an error the catalog does not know stays as it is.
++#[test]
++fn a_command_error_is_translated_on_the_status_bar_only() {
++    let he = crate::i18n::fixture_lang(
++        "he",
++        "\tnot available: {reason}\tלא זמין: {reason}\n\tthe cursor isn't in a table\tהסמן אינו בטבלה\n\tthe clipboard is empty\tהלוח ריק\n\
++         \tAll done. We made {n} replacements.\tבוצעו {n} החלפות.\n",
++    );
++    let mut a = app();
++    let mut run = |id: &str, language| {
++        crate::i18n::apply_language(language);
++        let error = a.run(id, json!({})).unwrap_err();
++        let shown = status_text(&a).unwrap_or_default().to_owned();
++        crate::i18n::apply_language(crate::i18n::Lang::EN);
++        (error, shown)
++    };
++    // A command that is off, and one that fails.
++    for (id, hebrew) in [("table.deleteRow", "הסמן אינו בטבלה"), ("edit.paste", "הלוח ריק")] {
++        let (error, shown) = run(id, crate::i18n::Lang::EN);
++        assert_eq!(shown, error, "English is shown as it is");
++        let (again, shown) = run(id, he);
++        assert_eq!(again, error, "the returned error stays English");
++        assert!(shown.contains(hebrew) && !shown.contains("the "), "{id}: {shown}");
++    }
++    // The command's id is for scripts, and an unknown reason is not half translated.
++    for (message, expected) in [
++        ("not available: table.deleteRow: the cursor isn't in a table", "לא זמין: הסמן אינו בטבלה"),
++        ("not available: the cursor isn't in a table", "לא זמין: הסמן אינו בטבלה"),
++        ("not available: table.deleteRow: no row for this one", "not available: table.deleteRow: no row for this one"),
++        ("no row for this one", "no row for this one"),
++        ("All done. We made 3 replacements.", "בוצעו 3 החלפות."),
++    ] {
++        crate::i18n::apply_language(he);
++        a.status(message);
++        crate::i18n::apply_language(crate::i18n::Lang::EN);
++        // The reason stands in bidi isolates inside the sentence.
++        let shown = status_text(&a).unwrap_or_default().replace(['\u{2068}', '\u{2069}'], "");
++        assert_eq!(shown, expected);
++    }
++}
++
+ /// #1103: a file that fails to open names the file and the real cause on the status bar.
+ #[test]
+ fn a_file_that_wont_open_says_which_file_and_why() {
+@@ -2126,6 +2168,8 @@ fn window_close_save_that_fails_says_so_and_keeps_the_document() {
      std::fs::create_dir_all(&folder).unwrap();
      let path = docx_on_disk(&folder, "Draft");
      let mut a = app();
@@ -10380,7 +10997,7 @@ index 03ab3c3..436ed4e 100644
      a.run("file.open", json!({"path": path.to_string_lossy()})).unwrap();
      a.run("text.insert", json!({"text": "Revised "})).unwrap();
      // The document's folder is gone and a file has its name: nothing can be written there.
-@@ -2133,7 +2135,14 @@ fn window_close_save_that_fails_says_so_and_keeps_the_document() {
+@@ -2133,7 +2177,14 @@ fn window_close_save_that_fails_says_so_and_keeps_the_document() {
      std::fs::write(&folder, b"not a folder").unwrap();
      assert!(!a.close_requested());
      a.status = None;
@@ -10396,7 +11013,7 @@ index 03ab3c3..436ed4e 100644
      assert!(err.contains("Couldn't save contract.docx") && err.contains("still open"), "{err}");
      assert!(status_text(&a) == Some(err.as_str()), "the status bar says why: {:?}", status_text(&a));
      assert!(!a.quit_requested, "nothing closes");
-@@ -2142,7 +2151,8 @@ fn window_close_save_that_fails_says_so_and_keeps_the_document() {
+@@ -2142,7 +2193,8 @@ fn window_close_save_that_fails_says_so_and_keeps_the_document() {
      // The prompt comes back with the reason in it: Save again, Don't Save or Cancel.
      assert_eq!(prompt(&a), Some("saveChanges"), "the prompt is open again");
      assert_eq!(prompt_message(&a).as_deref(), Some(err.as_str()), "the prompt says why");
@@ -10406,7 +11023,7 @@ index 03ab3c3..436ed4e 100644
      assert_eq!(prompt(&a), Some("saveChanges"));
      a.run("ui.saveChanges", json!({"answer": "cancel"})).unwrap();
      assert_eq!(prompt(&a), None);
-@@ -4734,6 +4744,20 @@ fn drawing_ink_keeps_the_view_where_it_is() {
+@@ -4734,6 +4786,20 @@ fn drawing_ink_keeps_the_view_where_it_is() {
      assert!(a.canvas.scroll_to_caret, "typing still brings the caret into view");
  }
  
@@ -10427,7 +11044,7 @@ index 03ab3c3..436ed4e 100644
  /// #10223: Undo for one ink stroke keeps the drawing in view, even when its
  /// anchor and the text caret live on different pages.
  #[test]
-@@ -5537,3 +5561,416 @@ fn autosave_leaves_a_file_another_program_changed() {
+@@ -5537,3 +5603,416 @@ fn autosave_leaves_a_file_another_program_changed() {
      assert!(a.session.dirty);
      let _ = std::fs::remove_dir_all(&dir);
  }
@@ -10844,6 +11461,19 @@ index 03ab3c3..436ed4e 100644
 +    assert_eq!(r["ok"], false, "{r}");
 +    let _ = std::fs::remove_dir_all(&dir);
 +}
+diff --git a/crates/ui-egui/src/tests/dialogs.rs b/crates/ui-egui/src/tests/dialogs.rs
+index b65529c..b1d280a 100644
+--- a/crates/ui-egui/src/tests/dialogs.rs
++++ b/crates/ui-egui/src/tests/dialogs.rs
+@@ -681,7 +681,7 @@ fn find_next_from_dialog_does_not_paint_nav_pane_highlights_when_pane_query_diff
+     h.step();
+     h.step();
+     assert_eq!(found_count(&mut h), 1, "nav pane search highlights its own query");
+-    assert!(h.query_by_label("1 results").is_some(), "Results tab shows the matching count");
++    assert!(h.query_by_label("1 result").is_some(), "Results tab shows the matching count");
+     h.state_mut().run("edit.findNext", json!({"text": "Kilns"})).unwrap();
+     h.step();
+     assert_eq!(found_count(&mut h), 0, "Find Next with a different query must not paint nav pane highlights");
 diff --git a/crates/ui-egui/src/updates_ui.rs b/crates/ui-egui/src/updates_ui.rs
 index 6c4f844..7cd068c 100644
 --- a/crates/ui-egui/src/updates_ui.rs

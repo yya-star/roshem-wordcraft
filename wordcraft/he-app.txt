@@ -540,3 +540,862 @@ Footnote Columns⇒טורי הערות השוליים
 Move Note Mark⇒הזזת ציון ההערה
 Note Inside a Note⇒הערה בתוך הערה
 Restore Version⇒שחזור גרסה
+Object Picture⇒תמונת האובייקט
+Picture and Shape Format⇒עיצוב תמונה וצורה
+PAGE · NUMPAGES · DATE \\@ "MMMM d, yyyy" · AUTHOR · TITLE · SEQ Figure⇒PAGE · NUMPAGES · DATE \\@ "MMMM d, yyyy" · AUTHOR · TITLE · SEQ Figure
+WordCraft document⇒מסמך WordCraft
+COPYRIGHT SIGN⇒סימן זכויות יוצרים
+REGISTERED SIGN⇒סימן מסחר רשום
+TRADE MARK SIGN⇒סימן מסחר
+SECTION SIGN⇒סימן סעיף
+PILCROW SIGN⇒סימן פסקה
+EURO SIGN⇒סימן אירו
+POUND SIGN⇒סימן לירה שטרלינג
+YEN SIGN⇒סימן ין
+DEGREE SIGN⇒סימן מעלות
+PLUS-MINUS SIGN⇒סימן פלוס־מינוס
+NOT EQUAL TO⇒לא שווה
+LESS-THAN OR EQUAL TO⇒קטן או שווה
+GREATER-THAN OR EQUAL TO⇒גדול או שווה
+DIVISION SIGN⇒סימן חילוק
+MULTIPLICATION SIGN⇒סימן כפל
+INFINITY⇒אינסוף
+MICRO SIGN⇒סימן מיקרו
+GREEK SMALL LETTER ALPHA⇒אות יוונית קטנה אלפא
+GREEK SMALL LETTER BETA⇒אות יוונית קטנה ביתא
+GREEK SMALL LETTER PI⇒אות יוונית קטנה פאי
+GREEK CAPITAL LETTER OMEGA⇒אות יוונית גדולה אומגה
+N-ARY SUMMATION⇒סימן סכום
+SQUARE ROOT⇒שורש ריבועי
+RIGHTWARDS ARROW⇒חץ ימינה
+LEFTWARDS ARROW⇒חץ שמאלה
+CHECK MARK⇒סימן וי
+BLACK STAR⇒כוכב שחור
+BLACK HEART SUIT⇒לב שחור
+EM DASH⇒מקף ארוך
+HORIZONTAL ELLIPSIS⇒שלוש נקודות
+Latin-1 Supplement⇒השלמת לטינית 1
+Latin Extended-A⇒לטינית מורחבת A
+Latin Extended-B⇒לטינית מורחבת B
+Latin Extended Additional⇒לטינית מורחבת, תוספת
+IPA Extensions⇒הרחבות IPA
+Phonetic Extensions⇒הרחבות פונטיות
+Spacing Modifier Letters⇒סימני הגייה עצמאיים
+Combining Diacritical Marks⇒סימנים דיאקריטיים משולבים
+Greek and Coptic⇒יוונית וקופטית
+Greek Extended⇒יוונית מורחבת
+Cyrillic⇒קירילית
+General Punctuation⇒פיסוק כללי
+Superscripts and Subscripts⇒כתב עילי ותחתי
+Currency Symbols⇒סימני מטבע
+Letterlike Symbols⇒סמלים דמויי אותיות
+Number Forms⇒צורות מספרים
+Mathematical Operators⇒אופרטורים מתמטיים
+Supplemental Mathematical Operators⇒אופרטורים מתמטיים נוספים
+Mathematical Alphanumeric Symbols⇒אותיות וספרות מתמטיות
+Miscellaneous Technical⇒סמלים טכניים שונים
+Enclosed Alphanumerics⇒אותיות וספרות מוקפות
+Box Drawing⇒קווי מסגרת
+Block Elements⇒מלבני מילוי
+Geometric Shapes⇒צורות גאומטריות
+Miscellaneous Symbols⇒סמלים שונים
+Dingbats⇒סמלים דקורטיביים
+Supplemental Arrows⇒חצים נוספים
+Braille Patterns⇒תבניות ברייל
+CJK Symbols and Punctuation⇒סמלים וסימני פיסוק בסינית, ביפנית ובקוריאנית
+CJK Unified Ideographs⇒סימניות כתב משותפות לסינית, ליפנית ולקוריאנית
+Hiragana⇒היראגאנה
+Katakana⇒קטקאנה
+Hangul Jamo⇒האנגול ג'אמו
+Hangul Syllables⇒הברות האנגול
+Private Use Area⇒אזור לשימוש פרטי
+Alphabetic Presentation Forms⇒צורות תצוגה אלפביתיות
+Halfwidth and Fullwidth Forms⇒צורות ברוחב חצי ומלא
+Specials⇒תווים מיוחדים
+Emoji and Pictographs⇒אמוג'י ופיקטוגרמות
+Minimize⇒מזעור
+Maximize⇒הגדלה
+Escape⇒Esc
+End⇒End
+Choose…⇒בחירה…
+Clipped to the layer below⇒נחתך לפי השכבה שמתחת
+The preferences file held values {app} can't read for {paths}. Those settings are back to their defaults; the rest of your preferences loaded.⇒בקובץ ההעדפות היו ערכים ש־{app} אינו יכול לקרוא עבור {paths}. ההגדרות האלה חזרו לברירת המחדל; שאר ההעדפות נטענו.
+No properties⇒אין מאפיינים
+History⇒היסטוריה
+No history⇒אין היסטוריה
+Delete Current State⇒מחיקת המצב הנוכחי
+Create New Snapshot⇒יצירת תמונת מצב חדשה
+Create New Document from Current State⇒יצירת מסמך חדש מהמצב הנוכחי
+History Brush Source⇒מקור למברשת ההיסטוריה
+Set {row} as History Brush Source⇒קביעת {row} כמקור למברשת ההיסטוריה
+Skip Tour⇒דילוג על הסיור
+{n} of {total}⇒{n} מתוך {total}
+remove, delete, erase, clear⇒הסרה, מחיקה, ניקוי
+background, bg⇒רקע, רקעים
+image, picture, photo, img, bitmap⇒תמונה, תמונות, צילום, איור
+text, type⇒טקסט, מלל, כתב
+reflect, flip⇒היפוך, שיקוף
+unite, combine⇒איחוד, מיזוג, שילוב
+trace, vectorize⇒וקטור, וקטוריזציה
+color, colour⇒צבע, צבעים, גוון
+gray, grey⇒אפור, אפורים
+grayscale, greyscale⇒אפור, אפורים
+center, centre⇒מרכז, מרכוז, אמצע
+duplicate, clone⇒שכפול, העתקה
+zoom, magnify⇒זום, הגדלה, הקטנה
+rotate, turn, spin⇒סיבוב, הטיה
+scale, resize⇒גודל, קנה־מידה, מידה
+opacity, transparency⇒אטימות, שקיפות
+font, typeface⇒גופן, גופנים, פונט
+preferences, settings, prefs⇒העדפות, הגדרות, אפשרויות
+artboard, canvas⇒בד, משטח
+swatch, palette⇒דוגמית, לוח־צבעים
+eyedropper, dropper⇒טפטפת, דגימה
+{chord}: hold shortcuts use a letter, digit, or punctuation key (except Backtick) with optional Shift and Alt⇒{chord}: קיצור בלחיצה ממושכת משתמש באות, בספרה או בסימן פיסוק (חוץ מ־Backtick), עם Shift ו־Alt או בלעדיהם
+{label} ({scope}, both work)⇒{label} ({scope}, שניהם פועלים)
+unknown modifier {key}⇒מקש צירוף לא מוכר {key}
+modifier {key} given twice⇒מקש הצירוף {key} מופיע פעמיים
+the scope name is not valid⇒שם התחום אינו חוקי
+Caps Lock⇒Caps Lock
+Win⇒Win
+Super⇒Super
+{chord} for {command} cannot be saved in its current scope⇒לא ניתן לשמור את {chord} עבור {command} בתחום הנוכחי שלו
+The scope {scope} is unknown⇒התחום {scope} אינו מוכר
+{key}: no command has this name⇒{key}: אין פקודה בשם זה
+{key}: “{text}” is not a shortcut ({error})⇒{key}: "{text}" אינו קיצור ({error})
+{key}: {text} is reserved by the system⇒{key}: {text} שמור למערכת
+{key}: the scope in “{text}” is unknown⇒{key}: התחום ב"{text}" אינו מוכר
+{key}: listed more than once⇒{key}: מופיע יותר מפעם אחת
+{key}: part of the entry was dropped⇒{key}: חלק מהרשומה הושמט
+This is not a craft-keymap file⇒זה אינו קובץ craft-keymap
+numeric keypad key read as main key⇒מקש מהלוח הנומרי נקרא כמקש רגיל
+character read as the key that types it on a French keyboard⇒התו נקרא כמקש שמקליד אותו במקלדת צרפתית
+more than one command fits⇒יותר מפקודה אחת מתאימה
+in a context that is not imported⇒בהקשר שאינו מיובא
+only a command of the other kind fits (tool or menu command)⇒מתאימה רק פקודה מהסוג האחר (כלי או פקודת תפריט)
+unsupported modifier {key}⇒מקש צירוף שאינו נתמך {key}
+{label} keeps its shortcuts (matched by a panel menu name)⇒{label} שומרת על הקיצורים שלה (הותאמה לפי שם בתפריט חלונית)
+taken by a later entry⇒נתפס בידי רשומה מאוחרת יותר
+the scope is unknown⇒התחום אינו מוכר
+the set's shortcuts could not be added⇒לא ניתן היה להוסיף את הקיצורים של הערכה
+the shortcuts could not be removed⇒לא ניתן היה להסיר את הקיצורים
+key code {n} is not known⇒קוד המקש {n} אינו מוכר
+modifier code {n} is not known⇒קוד מקש הצירוף {n} אינו מוכר
+The file is larger than a keyboard shortcut set can be.⇒הקובץ גדול מהגודל המרבי של ערכת קיצורי מקשים.
+The file is not a Photoshop keyboard shortcut set: {message}⇒הקובץ אינו ערכת קיצורי מקשים של Photoshop: {message}
+This saved text is not a shortcut and is not used.⇒הטקסט השמור הזה אינו קיצור ואינו בשימוש.
+Executive⇒Executive
+B4 (JIS)⇒B4 (JIS)
+B5 (JIS)⇒B5 (JIS)
+Statement⇒Statement
+Letter - Half⇒חצי Letter
+Legal - Half⇒חצי Legal
+US Business Card⇒כרטיס ביקור אמריקאי
+OpenType⇒OpenType
+TrueType⇒TrueType
+No Indic preset⇒ללא הגדרה קבועה לכתבים הודיים
+Gurmukhi⇒גורמוקי
+Odia⇒אודיה
+Telugu⇒טלוגו
+Kannada⇒קנאדה
+Malayalam⇒מליאלאם
+Noto Sans - Devanagari⇒Noto Sans - דוונגרי
+Noto Serif - Devanagari⇒Noto Serif - דוונגרי
+Noto Sans - Gujarati⇒Noto Sans - גוג'ראטי
+Noto Serif - Gujarati⇒Noto Serif - גוג'ראטי
+Noto Sans - South Indian⇒Noto Sans - דרום הודו
+Noto Serif - South Indian⇒Noto Serif - דרום הודו
+{n} matches⇒{n} התאמות
+Part of⇒חלק מתוך
++LOC⇒+שורות
+−LOC⇒−שורות
+ΔLOC⇒Δ שורות
++Bin⇒+בינארי
+−Bin⇒−בינארי
+@{login}: {prs}, {commits}, +{added} / −{deleted} lines (Δ {delta}), +{binAdded} / −{binDeleted} binary assets, {first} – {last}⇒@{login}: {prs}, {commits}, +{added} / −{deleted} שורות (Δ {delta}), +{binAdded} / −{binDeleted} קבצים בינאריים, {first} – {last}
+AI apps such as Claude can open, edit and save documents in this window while ArtCraft Launcher › Settings › AI agents › Let AI agents use Craft apps is on. Only programs on this computer can connect.⇒תוכנות בינה מלאכותית כמו Claude יכולות לפתוח, לערוך ולשמור מסמכים בחלון הזה כל עוד האפשרות ArtCraft Launcher › Settings › AI agents › Let AI agents use Craft apps מופעלת. רק תוכנות במחשב הזה יכולות להתחבר.
+Off: turn on AI agents in ArtCraft Launcher › Settings › AI agents.⇒כבוי: יש להפעיל את סוכני הבינה המלאכותית ב־ArtCraft Launcher › Settings › AI agents.
+0 picks a free port; AI apps find it by themselves⇒0 בוחר יציאה פנויה; תוכנות בינה מלאכותית מוצאות אותה בעצמן
+Agents can't connect: Allow Agent Control is off in the preferences file.⇒סוכנים אינם יכולים להתחבר: האפשרות "לאפשר שליטת סוכנים" כבויה בקובץ ההעדפות.
+Agents can't connect: {app} has no settings folder (no home folder).⇒סוכנים אינם יכולים להתחבר: ל־{app} אין תיקיית הגדרות (אין תיקיית בית).
+Agents can't connect: the token file could not be written: {error}⇒סוכנים אינם יכולים להתחבר: לא ניתן היה לכתוב את קובץ האסימון: {error}
+Agents can't connect: the control port {port} is outside 0 to 65535.⇒סוכנים אינם יכולים להתחבר: יציאת השליטה {port} אינה בין 0 ל־65535.
+Couldn't publish the agent connection: {error}⇒לא ניתן היה לפרסם את החיבור לסוכנים: {error}
+Preset⇒הגדרה קבועה מראש
+Random⇒אקראי
+Eyedropper⇒טפטפת
+Unit⇒יחידה
+{name} in degrees⇒{name} במעלות
+{name} opacity⇒אטימות של {name}
+{name} (missing)⇒{name} (חסר)
+No file picker is available here.⇒אין כאן חלון לבחירת קובץ.
+Free Transform⇒שינוי צורה חופשי
+Whole box⇒התיבה כולה
+Top left corner⇒הפינה השמאלית העליונה
+Top right corner⇒הפינה הימנית העליונה
+Bottom right corner⇒הפינה הימנית התחתונה
+Bottom left corner⇒הפינה השמאלית התחתונה
+Top edge⇒הקצה העליון
+Right edge⇒הקצה הימני
+Bottom edge⇒הקצה התחתון
+Left edge⇒הקצה השמאלי
+Reference point⇒נקודת ייחוס
+Angle:⇒זווית:
+Crop frame⇒מסגרת החיתוך
+Whole frame⇒המסגרת כולה
+Crop corner, top left⇒פינת חיתוך, שמאלית עליונה
+Crop corner, top right⇒פינת חיתוך, ימנית עליונה
+Crop corner, bottom right⇒פינת חיתוך, ימנית תחתונה
+Crop corner, bottom left⇒פינת חיתוך, שמאלית תחתונה
+Crop edge, top⇒קצה חיתוך, עליון
+Crop edge, right⇒קצה חיתוך, ימני
+Crop edge, bottom⇒קצה חיתוך, תחתון
+Crop edge, left⇒קצה חיתוך, שמאלי
+Ellipse⇒אליפסה
+Polygon⇒מצולע
+Open path⇒נתיב פתוח
+Outline edges⇒קווי המתאר
+{width} × {height} at {x}, {y}⇒{width} × {height} ב־{x}, {y}
+Hide bar⇒הסתרת הסרגל
+Reset bar position⇒איפוס מיקום הסרגל
+Pin bar position⇒הצמדת הסרגל למקומו
+The file is missing⇒הקובץ חסר
+The picture could not be read⇒לא ניתן היה לקרוא את התמונה
+The picture could not be made⇒לא ניתן היה ליצור את התמונה
+{n} in⇒{n} אינץ'
+{n} pica⇒{n} פיקה
+{n} ppi⇒{n} ppi
+{n} ppcm⇒{n} ppcm
+{n} lpcm⇒{n} lpcm
+{n} ft⇒{n} רגל
+{n} yd⇒{n} יארד
+{n} min⇒{n} דק'
+{n} col⇒{n} עמודות
+{n} fr⇒{n} פריימים
+{n} fps⇒{n} פריימים לשנייה
+{n} dB⇒{n} dB
+Frames⇒פריימים
+Frames/Second⇒פריימים לשנייה
+Decibels⇒דציבלים
+{n}/in⇒{n}/אינץ'
+{n} ms⇒{n} אלפיות שנייה
+Lines/Inch⇒קווים לאינץ'
+Lines/Centimetre⇒קווים לסנטימטר
+Feet & Inches⇒רגל ואינץ'
+Yards⇒יארדים
+Ha⇒Ha
+Per Inch⇒לאינץ'
+Color stop {i} of {n}⇒נקודת צבע {i} מתוך {n}
+{location}, {hex}, opacity {opacity}⇒{location}, {hex}, אטימות {opacity}
+Opacity stop {i} of {n}⇒נקודת אטימות {i} מתוך {n}
+{location}, opacity {opacity}⇒{location}, אטימות {opacity}
+Midpoint {i}⇒נקודת אמצע {i}
+Opacity midpoint {i}⇒נקודת אמצע של אטימות {i}
+Midpoint⇒נקודת אמצע
+Delete stop⇒מחיקת נקודה
+Remove stop⇒הסרת נקודה
+Selected stop⇒הנקודה שנבחרה
+picked⇒נבחר
+rejected⇒נדחה
+{label} label⇒תווית {label}
+Offline⇒לא מקוון
+Preview failed⇒התצוגה המקדימה נכשלה
+Select {name}⇒בחירת {name}
+Rating of {name}⇒דירוג של {name}
+Smaller Thumbnails⇒תמונות ממוזערות קטנות יותר
+Larger Thumbnails⇒תמונות ממוזערות גדולות יותר
+Match⇒התאמה:
+of the following rules:⇒מתוך הכללים הבאים:
+all⇒כל אחד
+any⇒לפחות אחד
+none⇒אף אחד
+and⇒לבין
+Join⇒חיבור
++ Rule⇒+ כלל
++ Group⇒+ קבוצה
+Add a rule (⌥-click: a group)⇒הוספת כלל (⌥ ולחיצה: קבוצה)
+Remove this rule⇒הסרת הכלל
+Remove this group⇒הסרת הקבוצה
+Is set⇒מוגדר
+Choose a workspace⇒בחירת סביבת עבודה
+Workspace⇒סביבת עבודה
+v{running} to {version}⇒מגרסה {running} לגרסה {version}
+{app} {running} follows the version chosen in the launcher, so it does not update itself.⇒{app} {running} פועל לפי הגרסה שנבחרה במפעיל, ולכן אינו מתעדכן בעצמו.
+No file dialog can open: {cause}. Install xdg-desktop-portal with a backend (xdg-desktop-portal-gtk, -kde or -gnome) and libdbus, or zenity. Meanwhile, drop a file onto the window or paste a copied image.⇒לא ניתן לפתוח חלון קבצים: {cause}. יש להתקין את xdg-desktop-portal עם מנגנון (xdg-desktop-portal-gtk, -kde או -gnome) ואת libdbus, או את zenity. בינתיים אפשר לגרור קובץ אל החלון או להדביק תמונה שהועתקה.
+Image⇒תמונה
+Fit in View⇒התאמה לתצוגה
+Updating preview⇒התצוגה המקדימה מתעדכנת
+Preview failed: {error}⇒התצוגה המקדימה נכשלה: {error}
+Preview unavailable⇒אין תצוגה מקדימה
+The Flatpak sandbox can't change default apps; choose {app} under Open With in your file manager or system settings.⇒ארגז החול של Flatpak אינו יכול לשנות תוכנות ברירת מחדל; יש לבחור את {app} תחת "פתיחה באמצעות" במנהל הקבצים או בהגדרות המערכת.
+{desktop_id} isn't installed (an AppImage needs desktop integration first).⇒{desktop_id} אינו מותקן (AppImage דורש קודם שילוב בשולחן העבודה).
+xdg-mime isn't installed (it comes with xdg-utils).⇒xdg-mime אינו מותקן (הוא מגיע עם xdg-utils).
+Couldn't open Settings: {error}⇒לא ניתן היה לפתוח את ההגדרות: {error}
+To open files with {app}, select one in the Finder, choose File › Get Info, pick {app} under Open with, and click Change All.⇒כדי לפתוח קבצים באמצעות {app}, יש לבחור קובץ ב־Finder, לבחור File › Get Info, לבחור {app} תחת Open with וללחוץ על Change All.
+Hue⇒גוון
+Saturation⇒רוויה
+only floating connectors in the body text can be glued⇒אפשר להצמיד רק מחברים צפים בטקסט הראשי
+only in Markdown Source⇒רק במקור Markdown
+only for Markdown (.md) files⇒רק לקובצי Markdown (.md)
+not in Read Mode⇒הפקודה אינה פועלת במצב קריאה
+not with tracked changes⇒הפקודה אינה פועלת כשהמעקב אחר שינויים מופעל או כשיש במסמך שינויים במעקב
+not in a protected document⇒הפקודה אינה פועלת במסמך מוגן
+leave Markdown Source first⇒יש לצאת קודם ממקור Markdown
+the first section has no section before it to link to⇒למקטע הראשון אין מקטע קודם שאפשר לקשר אליו
+no other WordCraft window is open⇒אין חלון WordCraft אחר פתוח
+that is an open document's file; choose another name⇒זה הקובץ של מסמך פתוח; יש לבחור שם אחר
+it is encrypted⇒הוא מוצפן
+the page range is too long⇒טווח העמודים ארוך מדי
+the document has no pages⇒אין עמודים במסמך
+type the pages to print, like 1-3, 5⇒יש להקליד את העמודים להדפסה, למשל 1-3, 5
+the Quick Access Toolbar is full⇒סרגל הכלים לגישה מהירה מלא
+too many tabs⇒יותר מדי כרטיסיות
+too many groups on this tab⇒יותר מדי קבוצות בכרטיסייה זו
+too many commands in this group⇒יותר מדי פקודות בקבוצה זו
+no such recovery copy⇒אין עותק שחזור כזה
+back-references (\\1) work in Replace with, not in Find what⇒הפניות לאחור (\\1) פועלות בשדה ההחלפה, לא בשדה החיפוש
+not in a list⇒הסמן אינו ברשימה
+the result is not a number⇒התוצאה אינה מספר
+Formula too complex⇒הנוסחה מורכבת מדי
+division by zero⇒חלוקה באפס
+the selection isn't in a content control⇒הבחירה אינה בתוך פקד תוכן
+the selection isn't in a check box⇒הבחירה אינה בתוך תיבת סימון
+the selection isn't in a combo box or drop-down list⇒הבחירה אינה בתוך תיבה משולבת או רשימה נפתחת
+the selection isn't in a date picker⇒הבחירה אינה בתוך בורר תאריכים
+the document already has an index; use Update Index to rebuild it⇒כבר יש במסמך אינדקס; כדי לבנות אותו מחדש יש להשתמש בעדכון האינדקס
+no edits to go back to yet⇒עדיין אין עריכות שאפשר לחזור אליהן
+the clipboard is empty⇒הלוח ריק
+no matches⇒לא נמצאו התאמות
+no formatting copied⇒לא הועתק עיצוב
+section breaks go in the main text⇒מעברי מקטע נכנסים רק לטקסט הראשי
+put the caret in the body text⇒יש למקם את הסמן בטקסט הראשי
+select paragraphs to change their level⇒יש לבחור פסקאות כדי לשנות את הרמה שלהן
+already at the top⇒כבר בראש
+already at the bottom⇒כבר בתחתית
+paragraphs don't move across a section break⇒אי אפשר להזיז פסקאות אל הצד השני של מעבר מקטע
+select characters within one paragraph⇒יש לבחור תווים בתוך פסקה אחת
+select the characters to enclose⇒יש לבחור את התווים שרוצים להקיף
+no phonetic guide at the selection⇒אין מדריך פונטי בבחירה
+select the text, within one paragraph, to set a phonetic guide over⇒יש לבחור טקסט בתוך פסקה אחת כדי להוסיף מעליו מדריך פונטי
+nothing is selected with the lasso⇒לא נבחר דבר בלאסו
+nothing selected can be moved⇒אי אפשר להזיז דבר ממה שנבחר
+nothing selected to delete⇒לא נבחר דבר למחיקה
+no matching recipient⇒אין נמען מתאים
+there is no field in the selection⇒אין שדה בבחירה
+the document has no fields⇒אין שדות במסמך
+no equation there⇒אין שם משוואה
+the cells there are too narrow to move that border⇒התאים שם צרים מכדי להזיז את הגבול
+the cursor isn't in a table with a style⇒הסמן אינו בטבלה שיש לה סגנון
+there's nothing to read⇒אין מה לקרוא
+no shape selected⇒לא נבחרה צורה
+this chart can't be edited⇒אי אפשר לערוך את התרשים הזה
+stop protection before changing the exceptions⇒יש להפסיק את ההגנה לפני שינוי החריגים
+stop protection before changing the formatting restrictions⇒יש להפסיק את ההגנה לפני שינוי הגבלות העיצוב
+draw new tables outside a table; inside one, draw a line to split cells⇒טבלה חדשה מציירים מחוץ לטבלה; בתוך טבלה מציירים קו כדי לפצל תאים
+the line doesn't cross a table cell⇒הקו אינו חוצה תא בטבלה
+the line crosses only part of a merged cell; draw it across the whole cell⇒הקו חוצה רק חלק מתא ממוזג; יש לצייר אותו לרוחב התא כולו
+there's already a border there⇒כבר יש שם גבול
+draw the line within one row⇒יש לצייר את הקו בתוך שורה אחת
+the table has too many rows⇒יש בטבלה יותר מדי שורות
+splitting a vertically merged cell across rows isn't supported; erase its merge first⇒אי אפשר לפצל לשורות תא שמוזג לאורך; יש לבטל קודם את המיזוג
+there's no border between two cells there⇒אין שם גבול בין שני תאים
+those cells are already merged⇒התאים האלה כבר ממוזגים
+recovery is busy; try again when it finishes⇒השחזור עדיין פועל; יש לנסות שוב כשיסתיים
+The document already fits on one page.⇒המסמך כבר נכנס בעמוד אחד.
+Unable to shrink document further without reducing text beyond readability limits.⇒אי אפשר להקטין עוד את המסמך בלי שהטקסט יהיה קטן מכדי לקרוא אותו.
+Unable to fit document to one page: explicit page or section breaks prevent page reduction.⇒אי אפשר להתאים את המסמך לעמוד אחד: מעברי עמוד או מקטע מונעים את הצמצום.
+Unable to fit document to one page: no permitted typography adjustment could remove a page.⇒אי אפשר להתאים את המסמך לעמוד אחד: שום התאמה מותרת של הטקסט אינה מורידה עמוד.
+a table of contents goes in the main text⇒תוכן עניינים נכנס רק לטקסט הראשי
+a note's mark goes in the main text, not in a note, header or text box⇒ציון של הערה נכנס לטקסט הראשי, ולא להערה, לכותרת או לתיבת טקסט
+moving a note's mark is not tracked: turn Track Changes off first⇒העברת ציון של הערה אינה נרשמת במעקב: יש לכבות קודם את "מעקב אחר שינויים"
+a note inside a note goes inside a note's text: put the caret in a footnote or endnote first⇒הערה בתוך הערה נכנסת לטקסט של הערה: יש למקם קודם את הסמן בהערת שוליים או בהערת סיום
+the selection holds the note's own mark: select only text of the note⇒הבחירה כוללת את הציון של ההערה עצמה: יש לבחור רק טקסט של ההערה
+not in a numbered list⇒הסמן אינו ברשימה ממוספרת
+no paragraphs selected⇒לא נבחרו פסקאות
+no paragraph selected⇒לא נבחרה פסקה
+select paragraphs in one place (not across table cells) to move them⇒כדי להזיז פסקאות יש לבחור אותן במקום אחד (לא על פני תאים בטבלה)
+a table is in the way⇒יש טבלה בדרך
+select paragraphs in one place to sort⇒כדי למיין יש לבחור פסקאות במקום אחד
+sorting tables isn't supported here; use Table › Sort⇒אי אפשר למיין כאן טבלאות; יש להשתמש ב"פריסת טבלה › מיון"
+select paragraphs without section breaks to sort⇒כדי למיין יש לבחור פסקאות בלי מעברי מקטע
+select a character code in one paragraph⇒יש לבחור קוד תו בתוך פסקה אחת
+select a character code (like 00E9) or one character⇒יש לבחור קוד תו (למשל 00E9) או תו אחד
+no character or code before the caret⇒אין תו או קוד לפני הסמן
+no picture or shape selected⇒לא נבחרה תמונה או צורה
+only objects in the body text, headers and footers can be moved⇒אפשר להזיז רק אובייקטים בטקסט הראשי ובכותרות העליונות והתחתונות
+the object's picture couldn't be made⇒לא ניתן היה ליצור את תמונת האובייקט
+select two or more pictures or shapes first⇒יש לבחור קודם שתי תמונות או צורות לפחות
+nothing to group⇒אין מה לקבץ
+objects in different stories (body, header, footer) can't be grouped⇒אי אפשר לקבץ אובייקטים ממקומות שונים (גוף, כותרת עליונה, כותרת תחתונה)
+only objects in the body text, headers and footers (not in tables) can be grouped⇒אפשר לקבץ רק אובייקטים בטקסט הראשי ובכותרות העליונות והתחתונות (לא בטבלאות)
+a drawing canvas can't be grouped⇒אי אפשר לקבץ בד ציור
+objects in line with text can't be grouped: choose a text wrapping for them first⇒אי אפשר לקבץ אובייקטים שבשורה עם הטקסט: יש לבחור להם קודם גלישת טקסט
+objects on different pages can't be grouped⇒אי אפשר לקבץ אובייקטים בעמודים שונים
+the group is empty⇒הקבוצה ריקה
+select an embedded object first⇒יש לבחור קודם אובייקט מוטבע
+files embedded in OpenDocument files can't be saved yet⇒עדיין אי אפשר לשמור קבצים שמוטבעים בקובצי OpenDocument
+this object is linked to a file outside the document, not stored in it⇒האובייקט מקושר לקובץ מחוץ למסמך ואינו שמור בו
+this object is stored in an older format whose file can't be saved yet⇒האובייקט שמור בתבנית ישנה שעדיין אי אפשר לשמור ממנה את הקובץ
+this picture holds no embedded file⇒אין בתמונה הזאת קובץ מוטבע
+not a supported image⇒סוג התמונה אינו נתמך
+this text box isn't linked to another⇒תיבת הטקסט אינה מקושרת לתיבה אחרת
+only a picture whose image can be read has an original size⇒גודל מקורי יש רק לתמונה שאפשר לקרוא
+no picture⇒אין תמונה
+not a picture⇒זו אינה תמונה
+picture data missing⇒נתוני התמונה חסרים
+picture is too large to edit⇒התמונה גדולה מכדי לערוך אותה
+a text box can't link to itself or to a box its text already runs through⇒אי אפשר לקשר תיבת טקסט לעצמה או לתיבה שהטקסט שלה כבר עובר בה
+another text box already links to that one⇒תיבת טקסט אחרת כבר מקושרת אליה
+the text box to link to must be empty⇒תיבת הטקסט שמקשרים אליה חייבת להיות ריקה
+no word⇒אין מילה
+edit a header or footer first⇒יש לעבור קודם לעריכת כותרת עליונה או תחתונה
+the document tracks changes: stop tracking before removing content⇒המסמך במעקב שינויים: יש להפסיק את המעקב לפני הסרת תוכן
+nothing to repeat⇒אין מה לחזור עליו
+not in a table⇒הסמן אינו בטבלה
+no table⇒אין טבלה
+too many headers and footers to merge⇒יש יותר מדי כותרות עליונות ותחתונות למיזוג
+the recipient list is empty⇒רשימת הנמענים ריקה
+image is larger than 200 MB⇒התמונה גדולה מ־200 מ"ב
+not a supported image (PNG, JPEG, GIF, WebP, BMP, TIFF, WMF, EMF)⇒סוג התמונה אינו נתמך (PNG, JPEG, GIF, WebP, BMP, TIFF, WMF, EMF)
+couldn't draw the icon⇒לא ניתן היה לצייר את הסמל
+a table can have at most 63 columns⇒בטבלה יכולות להיות לכל היותר 63 עמודות
+only top-level tables in the body text can wrap text⇒גלישת טקסט אפשרית רק לטבלה שבטקסט הראשי ואינה בתוך טבלה אחרת
+the selection isn't in a table⇒הבחירה אינה בטבלה
+a table with vertically merged cells cannot be sorted⇒אי אפשר למיין טבלה שיש בה תאים שמוזגו לאורך
+select paragraphs to convert⇒יש לבחור פסקאות להמרה
+select only paragraphs to convert⇒יש לבחור להמרה פסקאות בלבד
+the document for this save has been closed⇒המסמך של השמירה הזאת נסגר
+the clipboard picture is too large to paste⇒התמונה שבלוח גדולה מכדי להדביק אותה
+the picture's size doesn't match its pixels⇒גודל התמונה אינו מתאים לפיקסלים שלה
+the picture file is larger than 200 MB⇒קובץ התמונה גדול מ־200 מ"ב
+wait for the active print submission before changing settings⇒יש להמתין לסיום שליחת ההדפסה לפני שינוי ההגדרות
+printer discovery or submission is already active⇒חיפוש מדפסות או שליחה להדפסה כבר פועלים
+printing to the system print dialog isn't available here; export a PDF instead⇒חלון ההדפסה של המערכת אינו זמין כאן; אפשר לייצא ל־PDF במקום זה
+the selected pages and copies exceed the print-job page limit⇒העמודים והעותקים שנבחרו חורגים ממגבלת העמודים להדפסה אחת
+the app chooser reported an error⇒חלון בחירת התוכנה דיווח על שגיאה
+the app chooser's service stopped⇒השירות של בחירת התוכנה נעצר
+this system has no app chooser WordCraft can use⇒אין במערכת הזאת חלון בחירת תוכנה ש־WordCraft יכול להשתמש בו
+a copy can't have the same name as the open document: choose another name⇒לעותק אי אפשר לתת את השם של המסמך הפתוח: יש לבחור שם אחר
+only Word documents (.docx, .docm, .dotx, .dotm) and OpenDocument text files (.odt, .ott) can be saved with a password, and it can't be empty⇒אפשר לשמור עם סיסמה רק מסמכי Word (.docx, .docm, .dotx, .dotm) וקובצי טקסט של OpenDocument (.odt, .ott), והסיסמה אינה יכולה להיות ריקה
+select a text box that isn't linked yet first⇒יש לבחור קודם תיבת טקסט שעדיין אינה מקושרת
+the document was not saved, so it stays open⇒המסמך לא נשמר, ולכן הוא נשאר פתוח
+3D Models⇒דגמי תלת־ממד
+Add-ins⇒תוספות
+Get Add-ins⇒הורדת תוספות
+Ink Equation⇒משוואה בכתב יד
+Media⇒מדיה
+Online Pictures⇒תמונות מקוונות
+Online Video⇒סרטון מקוון
+Screenshot⇒צילום מסך
+changes to this document are tracked⇒השינויים במסמך הזה נרשמים במעקב
+only comments are allowed in this document⇒במסמך הזה מותר רק להוסיף הערות
+stop protection before changing a content control's properties⇒יש להפסיק את ההגנה לפני שינוי המאפיינים של פקד תוכן
+stop protection before inserting a content control⇒יש להפסיק את ההגנה לפני הוספת פקד תוכן
+stop protection before removing a content control⇒יש להפסיק את ההגנה לפני הסרת פקד תוכן
+the document is protected (read only)⇒המסמך מוגן (לקריאה בלבד)
+Couldn't save “{name}”: {error}⇒לא ניתן היה לשמור את "{name}": {error}
+Finish the save in progress before starting another.⇒יש להמתין לסיום השמירה הנוכחית לפני שמתחילים שמירה נוספת.
+Saved “{name}”⇒נשמר: "{name}"
+Just now⇒ממש עכשיו
+Yesterday⇒אתמול
+Not a hex color⇒זה אינו קוד צבע הקסדצימלי
+The system clipboard can't be reached. Paste works with what was copied in this app.⇒אין גישה ללוח של המערכת. אפשר להדביק רק מה שהועתק ביישום הזה.
+What's on the clipboard is too large to paste (more than {limit}).⇒התוכן שבלוח גדול מכדי להדביק אותו (יותר מ־{limit}).
+the system clipboard can't be reached⇒אין גישה ללוח של המערכת
+the clipboard is busy⇒הלוח תפוס כרגע
+none of the formats can be put on the clipboard⇒אי אפשר להכניס ללוח אף אחת מהתבניות
+the image's pixels don't match its size⇒הפיקסלים של התמונה אינם מתאימים לגודל שלה
+the image on the clipboard couldn't be read⇒לא ניתן היה לקרוא את התמונה שבלוח
+Couldn't use the clipboard: {error}⇒לא ניתן היה להשתמש בלוח: {error}
+In Default apps, choose {app} for the file types you want it to open.⇒בחלון "אפליקציות ברירת מחדל" יש לבחור את {app} לסוגי הקבצים שהוא צריך לפתוח.
+{app} is now the default app for {types}.⇒{app} הוא כעת יישום ברירת המחדל עבור {types}.
+Couldn't make {app} the default: {error}⇒לא ניתן היה להגדיר את {app} כברירת מחדל: {error}
+Couldn't open {name}: {error}⇒לא ניתן היה לפתוח את {name}: {error}
+Couldn't place {name}: {error}⇒לא ניתן היה להציב את {name}: {error}
+{path}: the path is not valid Unicode; rename the file and open it again.⇒{path}: הנתיב אינו Unicode תקין; יש לשנות את שם הקובץ ולפתוח אותו שוב.
+{path}: the path is not valid Unicode; save under another name.⇒{path}: הנתיב אינו Unicode תקין; יש לשמור בשם אחר.
+The file no longer exists⇒הקובץ כבר אינו קיים
+Could not reveal the file in the system file manager⇒לא ניתן היה להציג את הקובץ במנהל הקבצים של המערכת
+Couldn't make a private temporary folder: {error}⇒לא ניתן היה ליצור תיקייה זמנית פרטית: {error}
+This file changed on disk. Reload shows the new version and drops your unsaved changes; Save replaces it with this version.⇒הקובץ השתנה בדיסק. טעינה מחדש תציג את הגרסה החדשה ותבטל את השינויים שלא נשמרו; שמירה תחליף אותה בגרסה שכאן.
+Reloaded “{name}”: it changed on disk.⇒הקובץ "{name}" נטען מחדש: הוא השתנה בדיסק.
+New Action…⇒פעולה חדשה…
+Set Options…⇒אפשרויות הקבוצה…
+Start Recording⇒התחלת הקלטה
+Insert Stop…⇒הוספת עצירה…
+Batch…⇒עיבוד קבוצתי…
+Clear All Actions⇒ניקוי כל הפעולות
+Reset Actions…⇒איפוס הפעולות…
+Load Actions…⇒טעינת פעולות…
+Replace Actions…⇒החלפת הפעולות…
+Save Actions…⇒שמירת הפעולות…
+Button Mode⇒מצב לחצנים
+Duplicate⇒שכפול
+Record Again⇒הקלטה מחדש
+Insert Menu Item…⇒הוספת פריט תפריט…
+Insert Path⇒הוספת נתיב
+Playback Options…⇒אפשרויות הפעלה…
+Allow Tool Recording⇒הקלטה גם של כלים
+Reset Zoom⇒איפוס הזום
+Show Tints/Shades⇒הצגת גוונים בהירים וכהים
+Show Warm/Cool⇒הצגת גוונים חמים וקרים
+Show Vivid/Muted⇒הצגת גוונים עזים ועמומים
+Save Colors as Swatches⇒שמירת הצבעים כדוגמיות
+Color Guide Options…⇒אפשרויות מדריך הצבעים…
+Hue Cube⇒קוביית גוון
+Brightness Cube⇒קוביית בהירות
+Color Wheel⇒גלגל הצבעים
+Grayscale Slider⇒מחוון גווני אפור
+RGB Sliders⇒מחווני RGB
+HSB Sliders⇒מחווני HSB
+CMYK Sliders⇒מחווני CMYK
+Lab Sliders⇒מחווני Lab
+Web Color Sliders⇒מחווני צבעי אינטרנט
+Copy Color as HTML⇒העתקת הצבע כ־HTML
+Copy Color's Hex Code⇒העתקת הקוד ההקסדצימלי של הצבע
+RGB Spectrum⇒ספקטרום RGB
+CMYK Spectrum⇒ספקטרום CMYK
+Grayscale Ramp⇒רצף גווני אפור
+Current Colors⇒הצבעים הנוכחיים
+Make Ramp Web Safe⇒הגבלת הרצף לצבעי אינטרנט
+Hide Options⇒הסתרת האפשרויות
+Show Recent Colors⇒הצגת צבעים אחרונים
+Invert⇒היפוך צבעים
+Complement⇒צבע משלים
+Create New Swatch…⇒יצירת דוגמית חדשה…
+New Color Sampler…⇒נקודת דגימת צבע חדשה…
+Delete Color Sampler⇒מחיקת נקודת דגימת הצבע
+Clear All Color Samplers⇒ניקוי כל נקודות דגימת הצבע
+New Swatch…⇒דוגמית חדשה…
+New Swatch Group…⇒קבוצת דוגמיות חדשה…
+Import Swatches…⇒ייבוא דוגמיות…
+Replace Swatches…⇒החלפת הדוגמיות…
+Export Swatches…⇒ייצוא הדוגמיות…
+Export Swatches as ACT…⇒ייצוא הדוגמיות כ־ACT…
+Export Swatches for Exchange…⇒ייצוא הדוגמיות לתוכנות אחרות…
+Reset Swatches⇒איפוס הדוגמיות
+Add New Artboard⇒הוספת משטח עבודה חדש
+Make Selection…⇒הפיכה לבחירה…
+Fill Path…⇒מילוי הנתיב…
+Stroke Path…⇒קו לאורך הנתיב…
+Save Path…⇒שמירת הנתיב…
+Duplicate Path…⇒שכפול הנתיב…
+Rename Path…⇒שינוי שם הנתיב…
+Delete Path⇒מחיקת הנתיב
+Slice Options…⇒אפשרויות פרוסה…
+Divide…⇒חלוקה…
+Slices From Guides⇒פרוסות לפי קווי העזר
+Show Alternates⇒הצגת צורות חלופיות
+Page to the Left⇒העמוד שמשמאל
+Page to the Right⇒העמוד שמימין
+Add a sticky note⇒הוספת פתק
+Add a text box⇒הוספת תיבת טקסט
+Add a callout⇒הוספת תיבת הסבר
+Attach file⇒צירוף קובץ
+Freehand-Highlight⇒סימון ביד חופשית
+Squiggly underline⇒קו תחתון גלי
+Insert text⇒הוספת טקסט
+Replace text⇒החלפת טקסט
+Connected lines⇒קווים מחוברים
+Cloud⇒ענן
+New Annotation...⇒הערה חדשה...
+Cursor chat⇒צ'אט ליד הסמן
+Stop following⇒הפסקת המעקב אחר משתתף
+Commit Text⇒אישור הטקסט
+Faux Bold⇒הדגשה מלאכותית
+Faux Italic⇒הטיה מלאכותית
+Hyphenate⇒מיקוף
+Reduce Leading⇒הקטנת המרווח בין השורות
+Increase Leading⇒הגדלת המרווח בין השורות
+Reduce Leading More⇒הקטנה רבה של המרווח בין השורות
+Increase Leading More⇒הגדלה רבה של המרווח בין השורות
+Raise Baseline⇒הגבהת קו הבסיס
+Lower Baseline⇒הנמכת קו הבסיס
+Raise Baseline More⇒הגבהה רבה של קו הבסיס
+Lower Baseline More⇒הנמכה רבה של קו הבסיס
+Tighten Tracking⇒צמצום המרווח בין התווים
+Loosen Tracking⇒הרחבת המרווח בין התווים
+Tighten Tracking More⇒צמצום רב של המרווח בין התווים
+Loosen Tracking More⇒הרחבה רבה של המרווח בין התווים
+Cancel Text⇒ביטול הטקסט
+Character Panel⇒חלונית התווים
+Clear Override⇒ניקוי העיצוב הנוסף
+Redefine Style⇒הגדרת הסגנון מחדש
+New Style⇒סגנון חדש
+Duplicate Style⇒שכפול הסגנון
+Select All Unused⇒בחירת כל מה שאינו בשימוש
+Hand (Hold)⇒יד (בלחיצה ממושכת)
+Zoom In (Hold)⇒הגדלת התצוגה (בלחיצה ממושכת)
+Zoom Out (Hold)⇒הקטנת התצוגה (בלחיצה ממושכת)
+Rotate View (Hold)⇒סיבוב התצוגה (בלחיצה ממושכת)
+Panel Options…⇒אפשרויות החלונית…
+Fit on Screen⇒התאמה למסך
+Print Size⇒גודל הדפסה
+Fit Artboard on Screen⇒התאמת משטח העבודה למסך
+Fit Layer(s) on Screen⇒התאמת השכבות למסך
+Rotate View Clockwise⇒סיבוב התצוגה עם כיוון השעון
+Rotate View Counterclockwise⇒סיבוב התצוגה נגד כיוון השעון
+Reset Rotation⇒איפוס הסיבוב
+New Guide…⇒קו עזר חדש…
+Clear Guides⇒ניקוי קווי העזר
+Delete Guide⇒מחיקת קו העזר
+Lock Guides⇒נעילת קווי העזר
+Unlock Guides⇒ביטול הנעילה של קווי העזר
+Resize Column…⇒שינוי רוחב העמודה…
+Move Column Left⇒הזזת העמודה שמאלה
+Move Column Right⇒הזזת העמודה ימינה
+Move⇒הזזה
+Show or Hide Panels⇒הצגה או הסתרה של החלוניות
+Show or Hide Panels Except Tools⇒הצגה או הסתרה של החלוניות, חוץ מהכלים
+Next Pane⇒החלונית הבאה
+Previous Pane⇒החלונית הקודמת
+Focus Menu Bar⇒מעבר לשורת התפריטים
+Next Tool Window⇒חלון הכלים הבא
+Previous Tool Window⇒חלון הכלים הקודם
+Quit⇒יציאה
+Delete mask⇒מחיקת המסכה
+Apply the mask to the layer before removing it?⇒להחיל את המסכה על השכבה לפני הסרתה?
+Delete vector mask⇒מחיקת המסכה הווקטורית
+Delete the vector mask?⇒למחוק את המסכה הווקטורית?
+Tile All Vertically⇒כל המסמכים זה לצד זה
+Tile All Horizontally⇒כל המסמכים זה מעל זה
+2-up Vertical⇒שני מסמכים זה לצד זה
+2-up Horizontal⇒שני מסמכים זה מעל זה
+3-up Vertical⇒שלושה מסמכים זה לצד זה
+3-up Horizontal⇒שלושה מסמכים זה מעל זה
+3-up Stacked⇒מסמך גדול ולצידו שניים זה מעל זה
+4-up⇒ארבעה מסמכים
+6-up⇒שישה מסמכים
+Consolidate All to Tabs⇒איסוף הכול לכרטיסיות
+Cascade⇒סידור מדורג
+Tile⇒סידור כאריחים
+Float in Window⇒פתיחה בחלון צף
+Float All in Windows⇒פתיחת הכול בחלונות צפים
+New Window for Document⇒חלון חדש למסמך
+Match Zoom⇒השוואת הזום
+Match Location⇒השוואת המיקום
+Match Rotation⇒השוואת הסיבוב
+Match All⇒השוואת הכול
+Float Tab Group⇒הצפת קבוצת הכרטיסיות
+Dock Panel⇒עיגון החלונית
+Move Panel To…⇒העברת החלונית אל…
+Move Group To…⇒העברת הקבוצה אל…
+Close Other Panels in Group⇒סגירת החלוניות האחרות בקבוצה
+Move Group Up⇒הזזת הקבוצה למעלה
+Move Group Down⇒הזזת הקבוצה למטה
+Reset Workspace⇒איפוס סביבת העבודה
+New Workspace…⇒סביבת עבודה חדשה…
+Delete Workspace…⇒מחיקת סביבת עבודה…
+Lock Workspace⇒נעילת סביבת העבודה
+Save Workspace Changes⇒שמירת השינויים בסביבת העבודה
+Edit Workspaces…⇒עריכת סביבות העבודה…
+Hide Section⇒הסתרת החלק
+Fold Section⇒קיפול החלק
+Unfold Section⇒פתיחת החלק
+Pin Section⇒הצמדת החלק
+Unpin Section⇒ביטול הצמדת החלק
+Move Section Up⇒הזזת החלק למעלה
+Move Section Down⇒הזזת החלק למטה
+Reset Sections⇒איפוס החלקים
+Move to Start⇒העברה להתחלה
+Move to End⇒העברה לסוף
+Move to Top⇒העברה לראש
+Move to Bottom⇒העברה לתחתית
+Delete Group⇒מחיקת הקבוצה
+Rename Group…⇒שינוי שם הקבוצה…
+Grid View⇒תצוגת רשת
+List View⇒תצוגת רשימה
+New Group…⇒קבוצה חדשה…
+Load…⇒טעינה…
+Save…⇒שמירה…
+Show Folder⇒הצגת התיקייה
+Thumbnail size⇒גודל התמונות הממוזערות
+Preset actions⇒פעולות להגדרות הקבועות
+Preset menu⇒תפריט ההגדרות הקבועות
+Move to⇒העברה אל
+No presets⇒אין הגדרות קבועות
+No presets match⇒אין הגדרות קבועות מתאימות
+Loaded {file}⇒נטען: {file}
+Saved {file}⇒נשמר: {file}
+Could not read {file}: {reason}⇒לא ניתן היה לקרוא את {file}: {reason}
+Could not save {file}: {reason}⇒לא ניתן היה לשמור את {file}: {reason}
+the file was not found⇒הקובץ לא נמצא
+access was denied⇒הגישה נדחתה
+this is not available here⇒זה אינו זמין כאן
+the file system reported an error⇒מערכת הקבצים דיווחה על שגיאה
+Edit {name}⇒עריכת {name}
+{name} (built-in)⇒{name} (מובנה)
+A preset with this name already exists.⇒כבר יש הגדרה קבועה בשם הזה.
+This name can't be used.⇒אי אפשר להשתמש בשם הזה.
+Manage presets⇒ניהול ההגדרות הקבועות
+Save as New Preset…⇒שמירה כהגדרה קבועה חדשה…
+Preset name⇒שם ההגדרה הקבועה
+Preset Type⇒סוג ההגדרה הקבועה
+No presets of this type.⇒אין הגדרות קבועות מהסוג הזה.
+Standard Screen Mode⇒מצב מסך רגיל
+Full Screen Mode With Menu Bar⇒מצב מסך מלא עם שורת התפריטים
+Full Screen Mode⇒מצב מסך מלא
+Focus Screen Mode⇒מצב מסך ממוקד
+Immersive Screen Mode⇒מצב מסך בלי סרגלים
+Cycle Screen Mode⇒מצב המסך הבא
+Cycle Screen Mode Backwards⇒מצב המסך הקודם
+Remove from Recent⇒הסרה מהאחרונים
+Clear Recent Files⇒ניקוי הקבצים האחרונים
+Show in Folder⇒הצגה בתיקייה
+Align Left Edges⇒יישור הקצוות השמאליים
+Align Horizontal Centers⇒יישור המרכזים לרוחב
+Align Right Edges⇒יישור הקצוות הימניים
+Align Top Edges⇒יישור הקצוות העליונים
+Align Vertical Centers⇒יישור המרכזים לאורך
+Align Bottom Edges⇒יישור הקצוות התחתונים
+Distribute Top Edges⇒פיזור הקצוות העליונים
+Distribute Vertical Centers⇒פיזור המרכזים לאורך
+Distribute Bottom Edges⇒פיזור הקצוות התחתונים
+Distribute Left Edges⇒פיזור הקצוות השמאליים
+Distribute Horizontal Centers⇒פיזור המרכזים לרוחב
+Distribute Right Edges⇒פיזור הקצוות הימניים
+Distribute Horizontally⇒פיזור לרוחב
+Distribute Vertically⇒פיזור לאורך
+Commit⇒אישור
+Rotation compass⇒מצפן הסיבוב
+Zoom all open document windows when using the Zoom Tool⇒שינוי גודל התצוגה בכל חלונות המסמכים הפתוחים בעת השימוש בכלי הזום
+Scrubby Zoom⇒זום בגרירה
+Click and drag left to zoom out or right to zoom in continuously.⇒לחיצה וגרירה שמאלה מקטינה את התצוגה ברציפות, וימינה מגדילה אותה.
+Visible area horizontal position⇒המיקום לרוחב של האזור המוצג
+Visible area vertical position⇒המיקום לאורך של האזור המוצג
+Document preview⇒תצוגה מקדימה של המסמך
+Vertical guide⇒קו עזר אנכי
+Horizontal guide⇒קו עזר אופקי
+{distance} left of centre⇒{distance} משמאל למרכז
+{distance} right of centre⇒{distance} מימין למרכז
+{distance} above centre⇒{distance} מעל המרכז
+{distance} below centre⇒{distance} מתחת למרכז
+Centre⇒מרכז
+Diameter:⇒קוטר:
+Hardness:⇒קשיות:
+Opacity:⇒אטימות:
+Density:⇒צפיפות:
+Dissolve⇒המסה
+Behind⇒מאחור
+Pass Through⇒מעבר דרך
+Darken⇒הכהיה
+Multiply⇒הכפלה
+Color Burn⇒צריבת צבע
+Linear Burn⇒צריבה לינארית
+Lighten⇒הבהרה
+Screen⇒מסך
+Color Dodge⇒הבהרת צבע
+Linear Dodge⇒הבהרה לינארית
+Overlay⇒כיסוי
+Soft Light⇒אור רך
+Hard Light⇒אור קשה
+Vivid Light⇒אור עז
+Linear Light⇒אור לינארי
+Pin Light⇒אור נקודתי
+Hard Mix⇒ערבוב קשה
+Difference⇒הפרש
+Exclusion⇒אי־הכללה
+Luminosity⇒הארה
+Next Blend Mode⇒מצב המיזוג הבא
+Previous Blend Mode⇒מצב המיזוג הקודם
+Opacity 1⇒אטימות 1
+Opacity 2⇒אטימות 2
+Opacity 3⇒אטימות 3
+Opacity 4⇒אטימות 4
+Opacity 5⇒אטימות 5
+Opacity 6⇒אטימות 6
+Opacity 7⇒אטימות 7
+Opacity 8⇒אטימות 8
+Opacity 9⇒אטימות 9
+Opacity 0⇒אטימות 0
+Flow or Fill 1⇒זרימה או מילוי 1
+Flow or Fill 2⇒זרימה או מילוי 2
+Flow or Fill 3⇒זרימה או מילוי 3
+Flow or Fill 4⇒זרימה או מילוי 4
+Flow or Fill 5⇒זרימה או מילוי 5
+Flow or Fill 6⇒זרימה או מילוי 6
+Flow or Fill 7⇒זרימה או מילוי 7
+Flow or Fill 8⇒זרימה או מילוי 8
+Flow or Fill 9⇒זרימה או מילוי 9
+Flow or Fill 0⇒זרימה או מילוי 0
+Measurement Scale⇒קנה המידה של המדידה
+Scratch Sizes⇒גודל הזיכרון הזמני
+Timing⇒זמנים
+Layer Count⇒מספר השכבות
+Doc: {flat}/{layered}⇒מסמך: {flat}/{layered}
+Scratch: {used}/{available}⇒זיכרון זמני: {used}/{available}
+{width} x {height} ({resolution} ppi)⇒{width} x {height} ({resolution} ppi)
+Timing: {value}⇒זמן: {value}
+not available: {reason}⇒לא זמין: {reason}
+Unable to fit document to one page: content on the final page exceeds limits for aesthetic page reduction.⇒אי אפשר להתאים את המסמך לעמוד אחד: בעמוד האחרון יש יותר מדי תוכן.
+DEFINED takes one argument⇒הפונקציה DEFINED מקבלת ארגומנט אחד
+IF takes three arguments: a condition, the value when it is true, and the value when it is false⇒הפונקציה IF מקבלת שלושה ארגומנטים: תנאי, הערך כשהוא מתקיים והערך כשאינו מתקיים
+MOD takes two arguments⇒הפונקציה MOD מקבלת שני ארגומנטים
+ROUND takes two arguments⇒הפונקציה ROUND מקבלת שני ארגומנטים
+a [ needs a closing ]⇒סוגר מרובע נפתח ולא נסגר
+a group needs a name⇒לקבוצה חייב להיות שם
+a tab needs a name⇒לכרטיסייה חייב להיות שם
+a phonetic guide goes over plain text (no objects, tabs or breaks)⇒מדריך פונטי אפשרי רק מעל טקסט רגיל (בלי אובייקטים, טאבים ומעברים)
+draw a rectangle (at least 12 pt each way) outside a table, or a straight horizontal or vertical line across table cells⇒יש לצייר מלבן (לפחות 12 נק' לכל כיוון) מחוץ לטבלה, או קו ישר לרוחב או לאורך על פני תאי הטבלה
+lists go in the main text⇒רשימות נכנסות רק לטקסט הראשי
+no enclosed characters at the selection⇒אין תווים מוקפים בבחירה
+no ink stroke there⇒אין שם קו דיו
+none of the selected strokes looks like a shape⇒אף אחד מהקווים שנבחרו אינו דומה לצורה
+nothing selected has an outline to recolour⇒לאף פריט שנבחר אין קו מתאר שאפשר לשנות את צבעו
+only a table in the main text can be moved⇒אפשר להזיז רק טבלה שבטקסט הראשי
+select one full-width character or up to two half-width characters⇒יש לבחור תו אחד ברוחב מלא, או עד שני תווים ברוחב חצי
+the copied table is missing⇒הטבלה שהועתקה חסרה
+the drawing canvas is full⇒בד הציור מלא
+the index follows text in its paragraph, where it can't be updated; put it at the start of its own paragraph in the main text⇒לפני האינדקס יש טקסט באותה פסקה, ושם אי אפשר לעדכן אותו; יש להעביר אותו לתחילת פסקה משלו בטקסט הראשי
+the index is in a table, text box, header or footer, where it can't be updated; move it into the main text, then use Update Index⇒האינדקס נמצא בטבלה, בתיבת טקסט או בכותרת, ושם אי אפשר לעדכן אותו; יש להעביר אותו לטקסט הראשי ואז להשתמש בעדכון האינדקס
+the list of Language packs hasn't been fetched⇒רשימת חבילות השפה עדיין לא התקבלה
+the new name is empty⇒השם החדש ריק
+the table can't take another row or column⇒אי אפשר להוסיף לטבלה עוד שורה או עמודה
+this item can't go down a level (it needs an item before it at its level)⇒אי אפשר להוריד את הפריט רמה אחת (צריך להיות לפניו פריט באותה רמה)
+this item has no shape of its own: it is text in another item's shape⇒לפריט הזה אין צורה משלו: הוא טקסט בתוך הצורה של פריט אחר
+this spreadsheet file is a web page (HTML), not a workbook; open it in a spreadsheet program, save it as .xlsx or .csv and select it again⇒הקובץ הוא דף אינטרנט (HTML) ולא חוברת עבודה; יש לפתוח אותו בתוכנת גיליונות, לשמור כ־.xlsx או .csv ולבחור אותו שוב
+this spreadsheet file is an XML spreadsheet, not a workbook; open it in a spreadsheet program, save it as .xlsx or .csv and select it again⇒הקובץ הוא גיליון XML ולא חוברת עבודה; יש לפתוח אותו בתוכנת גיליונות, לשמור כ־.xlsx או .csv ולבחור אותו שוב
+use Stop Protection to lift the document's protection⇒המסמך מוגן; יש ללחוץ קודם על "הפסקת ההגנה"
+The radio choices overlap or span multiple paragraphs.⇒אפשרויות הבחירה חופפות זו לזו או פרוסות על פני כמה פסקאות.
+a shape can't leave its drawing canvas⇒צורה אינה יכולה לצאת מבד הציור שלה
+a shape inside a drawing canvas is selected⇒נבחרה צורה שבתוך בד ציור
+only groups in the body text, headers and footers can be ungrouped in line with text⇒קבוצה שבשורה עם הטקסט אפשר לפרק רק בטקסט הראשי ובכותרות העליונות והתחתונות
+stop protection before changing the user name⇒יש להפסיק את ההגנה לפני שינוי שם המשתמש
+stop protection before restoring a version⇒יש להפסיק את ההגנה לפני שחזור גרסה
+the document is protected; stop protection to change whether moves are tracked⇒המסמך מוגן; יש להפסיק את ההגנה כדי לשנות את המעקב אחר העברות
+the document tracks formatting changes: Fit One Page cannot record its style changes as formatting revisions⇒המסמך במעקב אחר עיצוב: ההתאמה לעמוד אחד אינה יכולה לרשום את שינויי הסגנון שלה במעקב
+this content control takes no paragraph breaks⇒אי אפשר להוסיף מעברי פסקה בפקד התוכן הזה
+this selection can't be collected⇒אי אפשר לאסוף את הבחירה הזאת
+only the editable regions of this protected document can change⇒במסמך המוגן הזה אפשר לשנות רק את האזורים הפתוחים לעריכה
+Match {n} of {total}⇒התאמה {n} מתוך {total}
+Selected the first of {n} runs with similar formatting; the others are not selected.⇒נבחר הקטע הראשון מתוך {n} קטעים בעיצוב דומה; האחרים אינם נבחרים.
+default⇒ברירת מחדל
+basic⇒בסיסית
+lines⇒עם קווים
+shaded⇒מוצללת
+casual⇒לא רשמית
+centered⇒ממורכזת
+minimalist⇒מינימליסטית
+Choose an entry from the list.⇒יש לבחור פריט מהרשימה.
+Click the check box (or use Toggle Check Box) to change it.⇒כדי לשנות את תיבת הסימון יש ללחוץ עליה.
+Column selection: the arrow keys extend the block, Esc ends it⇒בחירת טור: מקשי החיצים מרחיבים את הבחירה, ו־Esc מסיים אותה
+Every font the document shows is installed⇒כל הגופנים שהמסמך מציג מותקנים
+Fonts that aren't installed are shown in fonts that measure the same: line breaks don't move⇒גופנים שאינם מותקנים מוצגים בגופנים באותן מידות: מעברי השורות אינם זזים
+Text to display was not applied: the selection is linked with its own text.⇒הטקסט לתצוגה לא הוחל: הקישור נוסף לבחירה עם הטקסט שלה.
+The Normal template couldn't be applied, so this document uses WordCraft's built-in formatting.⇒לא ניתן היה להחיל את תבנית Normal, ולכן המסמך משתמש בעיצוב המובנה של WordCraft.
+The contents of this content control can't be edited.⇒אי אפשר לערוך את התוכן של פקד התוכן הזה.
+This content control can't be deleted.⇒אי אפשר למחוק את פקד התוכן הזה.
+This content control holds a picture.⇒פקד התוכן הזה מכיל תמונה.
+The table's text is already marked deleted; accept or reject the change first.⇒הטקסט של הטבלה כבר מסומן כמחוק; יש לקבל או לדחות קודם את השינוי.
+the clipboard picture is damaged (its size doesn't match its pixels)⇒התמונה שבלוח פגומה (הגודל שלה אינו מתאים לפיקסלים)
+unsupported or unreadable picture⇒התמונה אינה נתמכת או שאי אפשר לקרוא אותה
+cancelling a print job isn't available here⇒אי אפשר לבטל כאן הדפסה
+native printer discovery is unavailable here⇒חיפוש מדפסות אינו זמין כאן
+no graphic is selected⇒לא נבחרה דיאגרמה
+All done. We made {n} replacements.⇒הסתיים. מספר ההחלפות שבוצעו: {n}.
+- (hyphen)⇒- (מקף)
+. (period)⇒. (נקודה)
+: (colon)⇒: (נקודתיים)
+— (em dash)⇒— (קו מפריד ארוך)
+– (en dash)⇒– (קו מפריד)
+Couldn't copy the picture: {error}⇒לא ניתן היה להעתיק את התמונה: {error}

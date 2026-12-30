@@ -7,3 +7,26 @@
 {n} font not installed⇒{n} fonts not installed⇒גופנים לא מותקנים: {n}⇒{n} גופנים לא מותקנים
 …and {n} more⇒…and {n} more⇒…ועוד {n}⇒…ועוד {n}
 {n} missing font can be downloaded⇒{n} missing fonts can be downloaded⇒גופנים חסרים שאפשר להוריד: {n}⇒אפשר להוריד {n} גופנים חסרים
+Undo {n} Action⇒Undo {n} Actions⇒ביטול פעולה אחת ({n})⇒ביטול {n} פעולות
+{n} star⇒{n} stars⇒{n} כוכב⇒{n} כוכבים
+{n} shortcut is assigned more than once⇒{n} shortcuts are assigned more than once⇒קיצורים שמוקצים יותר מפעם אחת: {n}⇒{n} קיצורים מוקצים יותר מפעם אחת
+{n} shortcut also works in another scope⇒{n} shortcuts also work in another scope⇒קיצורים שפועלים גם בתחום אחר: {n}⇒{n} קיצורים פועלים גם בתחום אחר
+{n} saved shortcut could not be used⇒{n} saved shortcuts could not be used⇒קיצורים שמורים שלא ניתן היה להשתמש בהם: {n}⇒לא ניתן היה להשתמש ב־{n} קיצורים שמורים
+{n} entry was ignored: too many commands⇒{n} entries were ignored: too many commands⇒רשומות שלא נקלטו כי יש יותר מדי פקודות: {n}⇒{n} רשומות לא נקלטו: יותר מדי פקודות
+{n} command will change⇒{n} commands will change⇒פקודות שישתנו: {n}⇒{n} פקודות ישתנו
+{n} item not matched⇒{n} items not matched⇒פריטים שלא הותאמו: {n}⇒{n} פריטים לא הותאמו
+{n} item without a shortcut⇒{n} items without a shortcut⇒פריטים ללא קיצור: {n}⇒{n} פריטים ללא קיצור
+{n} item could not be read⇒{n} items could not be read⇒פריטים שלא ניתן היה לקרוא: {n}⇒לא ניתן היה לקרוא {n} פריטים
+{n} key read approximately⇒{n} keys read approximately⇒מקשים שנקראו בקירוב: {n}⇒{n} מקשים נקראו בקירוב
+{n} entry cut at a limit⇒{n} entries cut at a limit⇒רשומות שנקטעו בגלל מגבלה: {n}⇒{n} רשומות נקטעו בגלל מגבלה
+{n} entry beyond the suggestion limit⇒{n} entries beyond the suggestion limit⇒רשומות מעבר למגבלת ההצעות: {n}⇒{n} רשומות מעבר למגבלת ההצעות
+{n} command changed⇒{n} commands changed⇒פקודות שהשתנו: {n}⇒{n} פקודות השתנו
+{n} contributor⇒{n} contributors⇒{n} תורם⇒{n} תורמים
+{n} PR⇒{n} PRs⇒{n} PR⇒{n} PR
+{n} file is protected. Enter a password to open it.⇒{n} files are protected. Enter a password to open them.⇒קובץ אחד ({n}) מוגן. יש להזין סיסמה כדי לפתוח אותו.⇒{n} קבצים מוגנים. יש להזין סיסמה כדי לפתוח אותם.
+{n} file has security restrictions. Enter its permissions password to lift them.⇒{n} files have security restrictions. Enter their permissions password to lift them.⇒בקובץ אחד ({n}) יש הגבלות אבטחה. יש להזין את סיסמת ההרשאות כדי להסיר אותן.⇒ב־{n} קבצים יש הגבלות אבטחה. יש להזין את סיסמת ההרשאות כדי להסיר אותן.
+{n} session has unsaved changes:⇒{n} sessions have unsaved changes:⇒בהפעלה אחת ({n}) יש שינויים שלא נשמרו:⇒ב־{n} הפעלות יש שינויים שלא נשמרו:
+{n} color stop⇒{n} color stops⇒{n} נקודת צבע⇒{n} נקודות צבע
+{n} opacity stop⇒{n} opacity stops⇒{n} נקודת אטימות⇒{n} נקודות אטימות
+{n} stop⇒{n} stops⇒{n} נקודה⇒{n} נקודות
+{n} preset⇒{n} presets⇒{n} הגדרה קבועה⇒{n} הגדרות קבועות
