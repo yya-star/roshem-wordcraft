@@ -4,7 +4,7 @@ const { spawn, execFileSync } = require('child_process')
 const { createRequire } = require('module')
 const main = path.resolve(__dirname, '../../code/tests/chrome/run-all.js')
 const pup = createRequire(fs.existsSync(main) ? main : __filename)('puppeteer-core')
-const { python, root, bridge } = require('./program.cjs')
+const { python, root, bridge, channel, report } = require('./program.cjs')
 const wait = ms => new Promise(r => setTimeout(r, ms))
 const focus = pid => execFileSync('python', ['-c', `
 import ctypes,sys
@@ -27,13 +27,19 @@ print('front' if program.to_front(windows.main_window(${pid})) else 'behind')
   const doc = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'focus-')), 'try.docx')
   fs.copyFileSync(path.join(__dirname, '../samples/דוגמה.docx'), doc)
   const py = spawn(python, bridge(doc, '--info'), { env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=9333' } })
-  let bad = 0
+  let bad = 0, b, page
   try {
-    await new Promise(r => py.stdout.once('data', r))
-    let b
+    const info = await new Promise(r => { let b = ''; py.stdout.on('data', d => { b += d; if (b.includes('\n')) r(JSON.parse(b)) }) })
+    // חלונית שנסגרה בפעם הקודמת נשארת סגורה, ואז אין בכלל דפדפן להתחבר אליו
+    const wc = await channel(info.port, info.token)
+    await wc.run('ui.roshemPane', { value: true })
     for (let i = 0; i < 200 && !b; i++) b = (await wait(300), await pup.connect({ browserURL: 'http://127.0.0.1:9333', defaultViewport: null }).catch(() => null))
-    if (!b) throw Error('no debugging port')
-    const page = (await b.pages())[0]
+    if (!b) {
+      const list = execFileSync('powershell', ['-NoProfile', '-c', `Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | % { $_.ProcessId.ToString() + ' < ' + $_.ParentProcessId + ' ' + $_.CommandLine.Substring(0, [Math]::Min(700, $_.CommandLine.Length)) }`]).toString()
+      console.log('  [state] WordCraft', py.exitCode, JSON.stringify((await wc.call('ui.inspect')).result?.panes ?? null)?.slice(0, 500), '\n  [state] WebView2 processes\n' + list)
+      throw Error('no debugging port')
+    }
+    page = (await b.pages())[0]
     let f
     while (!(f = page.frames().find(f => f.url().includes('/pane/index.html')))) await wait(100)
     await f.waitForFunction(() => window.RoshemPane?.last && RoshemPane.cursor.sel, { timeout: 30000 })
@@ -59,7 +65,7 @@ print('front' if program.to_front(windows.main_window(${pid})) else 'behind')
     console.log('found', found)
     if (!/מתוך/.test(found)) bad++
     b.disconnect()
-  } catch (e) { console.log(e.stack); bad++ }
+  } catch (e) { console.log(e.stack); await report(page); bad++ }
   spawn('taskkill', ['/PID', String(py.pid), '/T', '/F'])
   await wait(500)
   console.log(bad ? 'FAILED' : 'all good')

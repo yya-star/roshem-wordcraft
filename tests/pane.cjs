@@ -1,37 +1,14 @@
 // בדיקת השילוב: node pane.cjs <docx> – WordCraft האמיתי, הגשר, והחלונית ב־Chrome
 // node pane.cjs <docx> --times – רק מדידה: העמודים הראשונים, ומאות שהוקלדה עד שהיא בעימוד. שורת JSON (speed.py)
-const path = require('path'), net = require('net'), fs = require('fs')
+const path = require('path'), fs = require('fs')
 const { spawn } = require('child_process')
 const { createRequire } = require('module')
 // מחוץ למחשב הפיתוח: npm i puppeteer-core בתיקייה הזאת, ו־CHROME – הנתיב של הדפדפן
 const main = path.resolve(__dirname, '../../code/tests/chrome/run-all.js')
 const pup = createRequire(fs.existsSync(main) ? main : __filename)('puppeteer-core')
 const wait = ms => new Promise(r => setTimeout(r, ms))
-const { out, python, bridge } = require('./program.cjs')
+const { out, python, bridge, channel, report } = require('./program.cjs')
 const TIMES = process.argv.includes('--times')
-
-function channel(port, token) {
-  const s = net.connect(port, '127.0.0.1'), waiting = []
-  let rest = '', n = 0
-  s.setEncoding('utf8')
-  s.on('error', () => {})
-  s.on('data', d => {
-    rest += d
-    let i
-    while ((i = rest.indexOf('\n')) >= 0) {
-      const a = JSON.parse(rest.slice(0, i))
-      rest = rest.slice(i + 1)
-      waiting.shift()?.(a)
-    }
-  })
-  const call = (method, params = {}) => new Promise(r => { waiting.push(r); s.write(JSON.stringify({ id: ++n, method, params }) + '\n') })
-  const run = async (command, params = {}) => {
-    const a = await call('engine.execute', { command, params })
-    if (!a.ok) throw Error(command + ': ' + a.error)
-    return a.result
-  }
-  return call('auth', { token }).then(() => ({ call, run }))
-}
 
 ;(async () => {
   const src = path.resolve(process.argv[2]), doc = path.join(out, 'pane-' + path.basename(src))
@@ -44,9 +21,12 @@ function channel(port, token) {
   const browser = await pup.launch({ executablePath: process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, defaultViewport: { width: 760, height: 1000 } })
   const fail = []
   const ok = (what, good, more = '') => (console.log(good ? 'ok  ' : 'FAIL', what, good ? '' : more), good || fail.push(what))
-  let wc, first
+  const failed = []
+  let wc, first, page
   try {
-    const page = await browser.newPage()
+    page = await browser.newPage()
+    page.on('requestfailed', r => failed.push(r.url().split('/').slice(4).join('/') + ' ' + r.failure()?.errorText))
+    page.on('console', m => m.type() === 'error' && failed.push('console: ' + m.text().slice(0, 200)))
     page.on('pageerror', e => fail.push('pageerror ' + e.message))
     page.on('response', async r => r.status() >= 400 && !r.url().endsWith('favicon.ico') && fail.push(r.status() + ' ' + r.url().split('/').slice(4).join('/') + ' ' + (await r.text().catch(() => ''))))
     await page.goto(info.url)
@@ -164,9 +144,12 @@ function channel(port, token) {
     const now = () => f.evaluate(() => JSON.stringify([RoshemPane.book.doc.textContent, RoshemPane.result.pages.length, RoshemPane.settings.values.template]))
     const before = await now()
     await page.screenshot({ path: path.join(out, 'pane.png') })
+    failed.length = 0
+    since = Date.now()
     await page.reload()
     while (!(f = page.frames().find(f => f.url().includes('/pane/index.html')))) await wait(50)
-    await f.waitForFunction(() => window.RoshemPane?.last, { timeout: 30000 })
+    await f.waitForFunction(() => window.RoshemPane?.last, { timeout: 60000 }) // כמו בטעינה הראשונה
+    console.log('  loaded again after', Date.now() - since, 'ms')
     await wait(1500)
     ok('the same after a reload', before === (await now()))
     await wc.run('file.save')
@@ -177,6 +160,7 @@ function channel(port, token) {
     console.log('  ' + xml.trim())
   } catch (e) {
     fail.push(e.stack)
+    await report(page, failed)
   } finally {
     await browser.close().catch(() => {})
     if (wc) await Promise.race([wc.call('app.quit').catch(() => {}), wait(300)])
