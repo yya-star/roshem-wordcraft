@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 YYA_STAR
 // בניית אלמנטים. החלק שבתוך העורך יושב במסמך אחר, ולכן כל בונה קשור למסמך שלו
 export const builder = document => {
   /** @param {string} tag @param {any} [props] on… – מאזין; שם עם מקף, class ו־role – מאפיין; השאר – תכונה של האלמנט */

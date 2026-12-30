@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 YYA_STAR
 // הערות שהוקלדו ביד: סימן בתוך הטקסט, כמו (א) או [1], ורשימה של אותם סימנים בהמשך. כאן מוצאים מה שייך למה
 import { valueOf } from './hebrew.js'
 

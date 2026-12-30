@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 YYA_STAR
 // הגדרות העימוד: מה שנבחר בחלונית. נשמרות במסמך; מה שנבחר לאחרונה הוא גם נקודת המוצא של מסמך שאין בו הגדרות
 import { pref, setPref } from '../shared/prefs.js'
 import { systemDefaults } from './book.js'

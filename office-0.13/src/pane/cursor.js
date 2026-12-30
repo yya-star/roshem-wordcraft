@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 YYA_STAR
 // הסמן והסימון של העורך, מצוירים בעמודים המעומדים, ומקום בעמוד ← לחיצה, גרירה וחיצים.
 // הטקסט שבעמוד מתאים לטקסט של הפסקה תו מול תו, חוץ ממה שהעימוד לא מצייר: רווחים בסוף שורה ומעברי שורה
 import { drawNear } from 'roshem/ui/pages/linepages.js'

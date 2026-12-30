@@ -20,6 +20,6 @@
 
 **מה לא נלקח:** `src/addon` (התוסף לעורך של ONLYOFFICE), `src/host`, `src/ui` (החלון של רושם אופיס; המעטפת כאן היא `shell-src/`), `upstream/`, `app/`, היכולות שאין להן חלק בעימוד, ו־`features/roshem-files` (ייצוא ל־‎.ktav ול־Word מתוך העימוד, שהמעטפת לא מבקשת; `pane.js` טוען אותו רק כשמבקשים). אין כאן אף קובץ של ONLYOFFICE או של Ascensio System SIA.
 
-**רישיון:** רושם אופיס כולו הוא AGPL-3.0 עם התנאים הנוספים של ONLYOFFICE, כי הוא בנוי על ONLYOFFICE. הקבצים כאן הם החלק של YYA_STAR בלבד (כתוב בראש כל קובץ: `SPDX-License-Identifier: AGPL-3.0-only`), והמנוע של רושם נמסר ברושם אופיס תחת אותו רישיון (`LICENSE.txt` כאן – נוסח הרישיון כמו ברושם אופיס: AGPL עם התנאים הנוספים של ONLYOFFICE, שחלים על רושם אופיס כולו). הספריות והגופנים שב־`engine/source/vendor` – לפי `NOTICES.md` ובקובצי הרישיון שלידו. מקורות הגופן Taamey Frank CLM (‏`.sfd`) לא הועתקו; הם ב־`engine/source/vendor/fonts-src` של רושם אופיס.
+**רישיון:** הקבצים כאן הם של YYA_STAR, בלי קוד של ONLYOFFICE. ראו `NOTICE.md`.
 
 **בנייה:** `python build-pane.py` בתיקייה שמעל. הכלים שב־`src/shared` וב־`src/features/*/window` מועתקים לתיקייה אחת עם המעטפת, והייבוא ביניהם מקבל את שם הקובץ לבד.

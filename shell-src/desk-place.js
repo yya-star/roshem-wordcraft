@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 YYA_STAR
 // בחירת מקום אחר להערה: הפסקה מוצגת בשולחן, ולוחצים על המילה שההערה תבוא אחריה
 const TOKEN = /[\p{L}\p{M}\p{N}"'׳״־]+|\u0002|[^\s\ufffc]/gu
 

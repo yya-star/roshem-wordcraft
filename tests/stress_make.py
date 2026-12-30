@@ -103,7 +103,9 @@ if __name__ == '__main__':
     if '--check' in sys.argv:
         fresh = Path(tempfile.mkdtemp()) / dst.name
         write(fresh, body, notes)
-        same = dst.exists() and fresh.read_bytes() == dst.read_bytes()
+        # התוכן ולא הבתים: הדחיסה של ZIP שונה ממחשב למחשב
+        parts = lambda f: {n: z.read(n) for z in [zipfile.ZipFile(f)] for n in z.namelist()}
+        same = dst.exists() and parts(fresh) == parts(dst)
         print('same' if same else f'FAIL {dst.name} differs from what stress_make.py makes')
         sys.exit(not same)
     write(dst, body, notes)

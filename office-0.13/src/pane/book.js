@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 YYA_STAR
 // מה שהעורך שלח ← החיבור של רושם. צומת של פסקה שלא השתנתה נשאר אותו אובייקט, וכך המנוע לא מודד אותה שוב
 import { schema } from 'roshem/doc/schema.js'
 import { setZones } from 'roshem/doc/headers.js'

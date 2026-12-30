@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 YYA_STAR
 """Assemble the pagination pane: Roshem's layout engine (as is, from code/source) and the files next to this script.
 
     python build.py <code/source> <out>

@@ -722,10 +722,10 @@ def report(found, cat, project, args, cat_dir):
     return direct
 
 
-def merge_into(target_dir, project):
+def merge_into(target_dir, project, replace=False):
     """כותב את השורות שלנו לקטלוג העברי של עותק craft-i18n: מחליף שורה עם אותו מפתח, ומוסיף את השאר בגוש בסוף."""
     path = Path(target_dir) / 'locales/he/wordcraft.tsv'
-    begin, end = '# --- duet: wordcraft/he-app.txt, he-plural.txt (tools/he_coverage.py --merge-into) ---', '# --- duet end ---'
+    begin, end = '# --- roshem: wordcraft/he-app.txt, he-plural.txt (tools/he_coverage.py --merge-into) ---', '# --- roshem end ---'
     text = path.read_text(encoding='utf-8-sig')
     if begin in text:
         head, rest = text.split(begin, 1)
@@ -742,13 +742,15 @@ def merge_into(target_dir, project):
         except ValueError:
             continue
         if key in project and key not in placed:
-            lines[i] = '\t'.join([cols[0], cols[1], escape(project[key])])
+            # תרגום שכבר קיים בקטלוג נשאר: ייתכן שנבחר ביד
+            if replace or not cols[2].strip():
+                lines[i] = '\t'.join([cols[0], cols[1], escape(project[key])])
             placed.add(key)
     block = [begin] + ['\t'.join(map(escape, (k[0], k[1], v))) for k, v in project.items() if k not in placed] + [end]
     out = '\n'.join(lines).rstrip('\n') + '\n\n' + '\n'.join(block) + '\n'
     path.write_text(out, encoding='utf-8')
     rows, problems = read_catalog(path)
-    print(f'merged into {path}: {len(placed)} replaced, {len(block) - 2} added; {len(rows)} rows, {len(problems)} problems')
+    print(f'merged into {path}: {len(placed)} already there, {len(block) - 2} added; {len(rows)} rows, {len(problems)} problems')
     for p in problems:
         print('  ' + p)
     return 1 if problems else 0
@@ -764,6 +766,7 @@ def main():
     ap.add_argument('--lint', action='store_true')
     ap.add_argument('--json')
     ap.add_argument('--merge-into')
+    ap.add_argument('--replace', action='store_true')
     ap.add_argument('--framework', action='store_true', help='also the craft-libs words (framework dialogs and menus)')
     ap.add_argument('--craft-libs', help='craft-libs checkout (default: the one cargo fetched for the rev in Cargo.toml)')
     args = ap.parse_args()
@@ -796,7 +799,7 @@ def main():
         for p in cat_problems[:20]:
             print('  ' + p)
     if args.merge_into:
-        return 1 if problems else merge_into(args.merge_into, project)
+        return 1 if problems else merge_into(args.merge_into, project, args.replace)
     if not args.lint:
         src = Path(args.src)
         if not (src / 'crates/ui-egui/src').is_dir():

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 YYA_STAR
 // שולחן הערות: כל ההערות ברצף, כל אחת עם המילים שהיא עליהן, ועורכים אותה במקום. אפשר לסמן כמה ולהעביר אותן יחד למערכת אחרת
 import { builder, select } from './dom.js'
 import { difference, rowsOf } from './desk-edit.js'

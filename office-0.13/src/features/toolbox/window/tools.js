@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 YYA_STAR
 // כלי הטקסט: מה ישתנה בכל פסקה והערה. כל פונקציה מקבלת את הטקסט של החיבור (addon/word/text.js) ומחזירה שינויים בשבילו
 const HEB = 'א-ת',
   MARKS = '֑-ׇ'

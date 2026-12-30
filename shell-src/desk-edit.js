@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 YYA_STAR
 const OBJECT = /[\u0002\ufffc]/
 
 /** רק מה שהשתנה באמצע, כדי שהעיצוב של שאר ההערה יישאר

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 YYA_STAR
 // בורר הגופנים, בכל מקום שהעורך מציג את שלו: קודם הגופנים שיש בהם עברית, וכל אחד בדוגמה עברית שלו
 import { pref, setPref } from './prefs.js'
 import { builder } from './dom.js'

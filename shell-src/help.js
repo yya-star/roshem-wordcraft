@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 YYA_STAR
 // המדריך בסרגל הצד, עם חיפוש
 import { builder } from './dom.js'
 import { TOPICS } from './help-topics.js'

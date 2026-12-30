@@ -40,13 +40,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          path: duet
+          path: roshem
 
       - name: WordCraft source with the Roshem patch
         run: |
           git clone --depth 1 --branch $env:WORDCRAFT_TAG https://github.com/storytold/wordcraft src
           cd src
-          git apply --whitespace=nowarn ../duet/wordcraft/roshem.patch
+          git apply --whitespace=nowarn ../roshem/wordcraft/roshem.patch
           if ($LASTEXITCODE -ne 0) { throw 'roshem.patch does not apply' }
 
       - name: craft-i18n at the pinned commit, with the Hebrew rows of this package
@@ -56,7 +56,8 @@ jobs:
           git -C craft-i18n remote add origin https://github.com/storytold/craft-i18n
           git -C craft-i18n fetch --depth 1 origin $rev
           git -C craft-i18n checkout -q FETCH_HEAD
-          python duet/tools/he_coverage.py --merge-into craft-i18n --src src
+          Copy-Item roshem/wordcraft/locale-he/*.tsv craft-i18n/locales/he/ -Force
+          python roshem/tools/he_coverage.py --merge-into craft-i18n --src src
           if ($LASTEXITCODE -ne 0) { throw 'Hebrew merge failed' }
 
       - uses: actions/cache@v4
@@ -66,7 +67,7 @@ jobs:
             ~/.cargo/registry/cache
             ~/.cargo/git/db
             target
-          key: wc-${{ env.WORDCRAFT_TAG }}-${{ hashFiles('duet/wordcraft/roshem.patch') }}
+          key: wc-${{ env.WORDCRAFT_TAG }}-${{ hashFiles('roshem/wordcraft/roshem.patch') }}
           restore-keys: wc-${{ env.WORDCRAFT_TAG }}-
 
       - name: Build WordCraft
@@ -84,19 +85,19 @@ jobs:
 
       - name: Build the pane
         run: |
-          cd duet
+          cd roshem
           python build-pane.py
           if ($LASTEXITCODE -ne 0) { throw 'build-pane failed' }
 
       - name: Stage the files
         run: |
-          $stage = 'duet/installer/stage'
+          $stage = 'roshem/installer/stage'
           New-Item -ItemType Directory -Force $stage, "$stage/app-hebrew", "$stage/python" | Out-Null
           Copy-Item target/x86_64-pc-windows-msvc/release/wordcraft.exe, target/x86_64-pc-windows-msvc/release/wordcraft-cli.exe "$stage/app-hebrew/"
           Copy-Item src/assets/app-icon/wordcraft.ico "$stage/app-hebrew/"
           Copy-Item src/NOTICE, src/ATTRIBUTION.md, src/LICENSE-MIT, src/LICENSE-APACHE "$stage/app-hebrew/"
-          foreach ($d in 'bridge', 'pane', 'shell-src', 'samples', 'addons') { Copy-Item -Recurse "duet/$d" "$stage/$d" }
-          Copy-Item duet/NOTICE.md, duet/README.md, duet/start.cmd $stage
+          foreach ($d in 'bridge', 'pane', 'shell-src', 'samples', 'addons') { Copy-Item -Recurse "roshem/$d" "$stage/$d" }
+          Copy-Item roshem/NOTICE.md, roshem/README.md, roshem/start.cmd $stage
           Remove-Item -Recurse -Force "$stage/bridge/__pycache__" -ErrorAction SilentlyContinue
           # The bridge writes its profile, log and backups in the user's folder when this file is there
           Set-Content "$stage/installed.txt" 'installed' -Encoding utf8
@@ -119,13 +120,13 @@ jobs:
         run: |
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
-          & $iscc "/DAppVersion=${{ steps.v.outputs.version }}" duet/installer/roshem.iss
+          & $iscc "/DAppVersion=${{ steps.v.outputs.version }}" roshem/installer/roshem.iss
           if ($LASTEXITCODE -ne 0) { throw 'ISCC failed' }
 
       - uses: actions/upload-artifact@v4
         with:
           name: Roshem-WordCraft-Setup
-          path: duet/dist/*.exe
+          path: roshem/dist/*.exe
           if-no-files-found: error
 
       - name: Pre-release
@@ -134,6 +135,6 @@ jobs:
         shell: bash
         run: |
           tag="installer-${{ steps.v.outputs.version }}"
-          gh release create "$tag" duet/dist/*.exe --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+          gh release create "$tag" roshem/dist/*.exe --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
             --title "רושם בוורדקראפט – מתקין ${{ steps.v.outputs.version }}" \
             --notes "מתקין ל־Windows מהענף ${GITHUB_REF_NAME}. WordCraft 0.22.0 עם roshem.patch והממשק העברי, החלונית של רושם, הגשר עם Python מוטמע, ומסמך הדגמה. תוסף האיות בעברית לא מותקן אוטומטית (addons\\hebrew-spelling)."

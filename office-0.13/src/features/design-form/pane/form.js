@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 YYA_STAR
 // טופס העיצוב, לצד העמודים: לשונית לכל נושא, ובכל אחת מה שמשתמשים בו הרבה, והשאר תחת "עוד אפשרויות".
 // מה שאין לו משמעות בתבנית הנוכחית לא מוצג
 import { PAPERS, SPACING, HEAD, placesOf } from '../../../pane/settings.js'

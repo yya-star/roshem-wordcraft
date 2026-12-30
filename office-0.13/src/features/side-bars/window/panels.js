@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 YYA_STAR
 // שתי חלוניות בסרגל הצד: רשימת ההערות, ובדיקה לפני הדפסה
 import { builder, select } from '../../../shared/dom.js'
 import { check } from '../../toolbox/window/tools.js'

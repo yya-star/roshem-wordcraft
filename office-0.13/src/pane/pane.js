@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 YYA_STAR
 // העימוד: מקבל מהעורך את מה שהשתנה, מעמד במנוע של רושם, ומציג את העמודים שליד המסך – לצד הכתיבה, או במקומה
 import { openPrefs } from '../shared/prefs.js'
 import { Book, buildMeta, looksOf } from './book.js'

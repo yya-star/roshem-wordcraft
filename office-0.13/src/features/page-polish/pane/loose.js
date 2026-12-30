@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 YYA_STAR
 // סימון על המסך של שורות מיושרות שהרווחים בהן רחבים מדי: ככל שהצבע חזק יותר, השורה מרווחת יותר
 import { lineStats, looseLevel } from 'roshem/layout/justify.js'
 

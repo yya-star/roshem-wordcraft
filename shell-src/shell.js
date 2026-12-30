@@ -126,7 +126,7 @@ const runCheck = () => {
   check.run()
   more.replaceChildren(
     ...roshemChecks(editor.texts()).flatMap(g => [
-      el('div', { class: 'rf-section' }, el('button', { type: 'button', class: 'rf-btn rf-fix', onclick: () => fix(g.edits) }, g.each ? `${g.label} של הכול` : g.label), `${g.name} (${g.found.length})`),
+      el('div', { class: 'rf-section' }, el('button', { type: 'button', class: 'rf-btn rf-fix', onclick: () => fix(g.edits) }, g.label), `${g.name} (${g.found.length})`),
       ...g.found.slice(0, 30).map(f => el('button', { type: 'button', class: 'rf-hit', onclick: () => go({ id: f.id, unit: f.from }, { id: f.id, unit: f.to }) }, f.text.trim()))
     ])
   )

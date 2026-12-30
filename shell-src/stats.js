@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 YYA_STAR
 // נתוני החיבור: כמה מילים, אותיות והערות, לפי מערכת ולפי פרק; ורשימת מראי המקומות שכתובים בו
 import { builder } from './dom.js'
 import { valueOf } from './hebrew.js'

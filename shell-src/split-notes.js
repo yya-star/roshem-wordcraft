@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 YYA_STAR
 // הפרדת הערות השוליים של מסמך Word רגיל למערכות, לפי מה שרואים בהן
 import { builder, select } from './dom.js'
 

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 YYA_STAR
 // התבניות ששמר המשתמש. הן קבצים בתיקייה שמשותפת לתוכנות של רושם, והחלון של התוכנה הוא שקורא וכותב אותם
 import { checkRecord, recordsIn, STYLE_KEYS } from './record.js'
 

@@ -172,7 +172,7 @@ Zotero works with the WordCraft desktop app⇒Zotero פועל עם יישום ש
 Zotero isn't asking anything⇒Zotero אינו ממתין לתשובה
 {n} match⇒התאמה {n}
 AutoSave stopped and did not write over {name}: another program changed or removed it. Your changes are still open here. Save As keeps both versions; Save asks before it replaces the file.⇒השמירה האוטומטית נעצרה ולא כתבה מעל {name}: תוכנה אחרת שינתה או מחקה אותו. השינויים שלכם עדיין פתוחים כאן. "שמירה בשם" שומרת את שתי הגרסאות; "שמירה" תשאל לפני שתחליף את הקובץ.
-Roshem⇒רושם
+Roshem⇒רב־טקסט
 Add a Note⇒הוספת הערה
 Add a note at the caret: {name}⇒הוספת הערה במקום הסמן: {name}
 Plain\nFootnote⇒הערת שוליים\nרגילה

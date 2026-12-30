@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 YYA_STAR
 // כותרות העמוד שהמנוע לא מכיר: עמוד ראשון שונה, וכותרות אחרות בכל מקטע. הן נכנסות אחרי העימוד, למקום שהמנוע השאיר להן
 import { fillZone } from 'roshem/doc/headers.js'
 import { pageNumText } from 'roshem/layout/engine/pages.js'

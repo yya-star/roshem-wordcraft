@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 YYA_STAR
 // תבנית של רושם (‎.ktlayout) ← הגדרות החלונית, ובחזרה. מבנה הקובץ: docs/KTLAYOUT-FORMAT.md.
 // מערכת מזוהה לפי התפקיד שלה ולא לפי השם, כדי שהתבנית תתאים גם למסמך שהמערכות בו נקראות אחרת
 import { checkRecord as check, layoutsInFile, RECORD_KIND } from 'roshem/doc/mylayout.js'

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 YYA_STAR
 // החלונות של כלי הטקסט: ניקוי, סוגריים, מילים ראשונות ותווים מיוחדים
 import { pref, setPref } from '../../../shared/prefs.js'
 import { builder, select } from '../../../shared/dom.js'

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 YYA_STAR
 // הסרגל של החלונית: בחירה של תבנית מוכנה או שמורה, ושני תפריטים – לתבניות השמורות ולהדפסה.
 // החלונית יושבת בתוך חלון ממקור אחר, והדפדפן חוסם בה חלונות של prompt ו־confirm. לכן השם והאישור נכתבים בתפריט עצמו
 import { TEMPLATES } from '../../../pane/settings.js'

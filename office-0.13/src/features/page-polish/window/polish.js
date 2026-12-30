@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 YYA_STAR
 // חלונית הליטוש: התאמות של פסקה אחת לעימוד. הן נשמרות במסמך, ולא משנות את דפי הכתיבה ואת Word
 import { builder, select } from '../../../shared/dom.js'
 

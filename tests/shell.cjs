@@ -83,7 +83,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     ok('flow', await f.evaluate(() => document.body.classList.contains('flow') && document.querySelectorAll('#pages .ln').length > 3))
     await page.screenshot({ path: path.join(out, `shell-${tag}-flow.png`) })
     // ברציף הביאורים סגורים (כמו ברושם אופיס 0.13), והכפתור פותח את כולם ובחזרה
-    const inNotes = () => f.evaluate(() => document.querySelectorAll('#pages [data-nid] .ln').length)
+    const inNotes = () => f.evaluate(() => document.querySelectorAll('#pages .flow-piece[data-flow-id^="n"] .ln').length)
     const closed = await inNotes()
     was = await turn()
     await page.click('#strip-folds')

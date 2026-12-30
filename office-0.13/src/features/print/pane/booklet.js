@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 YYA_STAR
 // הדפסה כחוברת: שני עמודים על כל צד של דף רחב, בסדר שמתאים לקיפול באמצע. הכריכה בימין
 /** @returns {[number, number][]} לכל צד: העמוד השמאלי והימני; 0 – צד ריק */
 export function bookletOrder(n) {
