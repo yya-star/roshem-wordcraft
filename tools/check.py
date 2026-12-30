@@ -286,7 +286,8 @@ def main():
             note = more if ok else (more + ' ' if more else '') + ('; '.join(fails) or f'exit {r.returncode}, see {log.relative_to(ROOT)}')
         rows.append((state, name, note))
         print(f'{state:<5} {name} ({took}){": " + note if note else ""}', flush=True)
-        if verbose or (state == 'FAIL' and not fails):
+        # מי שנתקעה: כל הפלט, כי שורת הזמן לבדה לא אומרת איפה
+        if verbose or (state == 'FAIL' and (not fails or 'timed out after' in out)):
             print('      ' + out.strip().replace('\n', '\n      ')[-3000:])
     if hasattr(made_docs, 'dir'):
         shutil.rmtree(made_docs.dir, ignore_errors=True)
