@@ -56,6 +56,7 @@ TICK = 0.12  # שניות בין שאלות
 WAIT = 2.0  # הכי הרבה שמחכים להודעה על שינוי, כדי לראות מדי פעם שהתוכנה עוד פתוחה
 GAP = 0.04  # אחרי שינוי – הפסקה קטנה, כדי ששינויים צפופים בהקלדה ייקראו יחד
 CALM = 0.25  # שינוי שאינו הקלדה בפסקה אחת נקרא אחרי שקט כזה
+PICTURE_TRIES = 12  # כמה פעמים לחכות שהמסמך ייקרא שוב, כשפריט זז בזמן שציירו אותו
 CHECK = 1.2  # אחרי הפסקה כזאת בכתיבה כל המסמך נקרא שוב, למקרה שמשהו לא נתפס
 LONGEST = 900_000  # שורה ארוכה ממיליון תווים נדחית בערוץ
 PLACES = 20_000  # תוצאות חיפוש של פסקה אחת בבקשה אחת, כדי שגם פסקה ענקית תיכנס בשורה כזאת
@@ -99,6 +100,8 @@ class Bridge:
         self.fonts = None
         self.copy = Path(tempfile.mkdtemp(prefix='roshem-wc-')) / 'doc.json'
         self.times = []
+        # תמונות של צורות מבוקשות בערוץ משלהן, אחת בכל פעם: ציור במסמך ארוך יכול להימשך, והקלדה לא מחכה לו
+        self.artist, self.drawing = None, threading.Lock()
         self.user_save = None  # האם יש ב־WordCraft ui.save; None – עוד לא ידוע
         self.edition = 0  # מספר השליחה האחרונה של המסמך: תוצאות של חיפוש בטקסט קודם אינן מסומנות
         self.found, self.marked, self.can_mark = [], [], True  # תוצאות החיפוש שהחלונית ביקשה לסמן, ומה שנשלח בשבילן ל־WordCraft
@@ -258,6 +261,38 @@ class Bridge:
         self.tell({'type': 'closed'})
         self.tell(None)
         time.sleep(1)  # שההודעה תגיע לחלון העימוד לפני שהגשר יוצא
+
+    def picture(self, key):
+        """הפריט כתמונה מ־WordCraft (object.png). None – המסמך השתנה והמפתח כבר לא בו; {} – אי אפשר לצייר אותו.
+
+        lock נתפס רק כדי למצוא את המקום, ולא בזמן הציור. לכן נשאלת אחריו גם הפסקה: אם היא כבר אחרת, במקום הזה יכול היה
+        לעמוד פריט אחר, והתמונה לא נמסרת. מחכים שהמסמך ייקרא שוב ומנסים במקום החדש."""
+        with self.drawing:
+            for _ in range(PICTURE_TRIES):
+                with self.lock:
+                    at = self.reader.drawing(key)
+                    para = at and dict(self.reader.stored(at['story'], at['path']))
+                if not at:
+                    return None
+                try:
+                    if self.artist is None:
+                        self.artist = Channel(self.port, self.token)
+                    got, now = self.artist.many([execute('object.png', at=at, scale=2), execute('document.paragraph', story=at['story'], path=at['path'])], quiet=True)
+                except OSError as e:
+                    # ניתוק, או WordCraft שלא ענה: חיבור חדש בפעם הבאה
+                    log.info('object.png: %s', e)
+                    if self.artist:
+                        self.artist.close()
+                    self.artist = None
+                    now = got = None
+                if not isinstance(now, (CommandError, type(None))) and self.reader.same(para, now['paragraph']):
+                    if not isinstance(got, CommandError):
+                        return got
+                    if NOT_RUN not in str(got):
+                        log.info('object.png: %s', got)
+                        return {}
+                time.sleep(CALM)
+        return {}
 
     def refresh(self, started=None):
         """קורא את כל המסמך ושולח את מה שהשתנה."""
@@ -673,20 +708,20 @@ def handler(bridge, key):
 
         def drawing(self, key):
             """צורה, תרשים או תמונה שהחלונית לא מציירת: WordCraft מצייר אותם כ־PNG (object.png)."""
-            with bridge.lock:
-                at = bridge.reader.drawing(key)
-                try:
-                    got = at and bridge.channel.run('object.png', at=at, scale=2)
-                except CommandError:
-                    log.exception('object.png')
-                    got = None
-            if not got or not got.get('png'):
+            got = bridge.picture(key)
+            if got is None:
+                return self.send_error(410)  # כבר לא במסמך: אין מה לסמן במקומו
+            if not got.get('png'):
                 return self.send_error(404)
-            self.give(base64.b64decode(got['png']), 'image/png')
+            # המקום בעמוד של WordCraft, בנקודות – לתמונה צפה בכותרת (shell-src/pane-heads.js)
+            place = {k: got[k] for k in ('x', 'y', 'width', 'height', 'pageWidth', 'pageHeight', 'page') if got.get(k) is not None}
+            self.give(base64.b64decode(got['png']), 'image/png', {'X-Place': json.dumps(place)})
 
-        def give(self, body, kind):
+        def give(self, body, kind, more=None):
             self.send_response(200)
             self.send_header('Content-Type', kind)
+            for k, v in (more or {}).items():
+                self.send_header(k, v)
             self.send_header('X-Content-Type-Options', 'nosniff')
             self.send_header('Content-Length', str(len(body)))
             self.send_header('Cache-Control', 'no-cache')

@@ -8,6 +8,8 @@ import re
 MARK = '\ufffc'
 BREAKS = {'\n': 'br', '\f': 'page', '\x0e': 'col'}
 QUIET = ('bookmarkStart', 'bookmarkEnd', 'commentStart', 'commentEnd', 'controlStart', 'controlEnd', 'fieldEnd', 'moveStart', 'moveEnd')
+# מה ש־WordCraft מצייר ולא החלונית. אלה השמות של type במסמך: תרשים, דיאגרמה ודיו הם graphic, וקבוצה וגם קנבס – group
+DRAWINGS = ('shape', 'graphic', 'group', 'opaque')
 XE = re.compile(r'^\s*XE\s+"((?:[^"\\]|\\.)*)"(.*)$', re.I | re.S)
 
 
@@ -25,6 +27,16 @@ def term_of(code):
     term, *sub = re.findall(r'(?:[^:\\]|\\.)+', m[1]) or ['']
     see = re.search(r'\\t\s+"((?:[^"\\]|\\.)*)"', m[2], re.I)
     return {'term': plain(term), 'sub': plain(':'.join(sub)), 'see': re.sub(r'^ראה\s+', '', plain(see[1])) if see else ''}
+
+
+def name_of(o):
+    """השם של פריט מצויר, לסימן שבא במקומו כשאי אפשר להציג אותו."""
+    kind = o.get('type')
+    if kind == 'graphic':
+        return {'chart': 'תרשים', 'diagram': 'דיאגרמה', 'ink': 'כתב יד'}.get((o.get('graphic') or {}).get('kind'), 'תרשים')
+    if kind == 'shape' and o.get('story') is not None:
+        return 'תיבת טקסט'
+    return {'image': 'תמונה', 'shape': 'צורה', 'group': 'קבוצת צורות'}.get(kind, 'פריט')
 
 
 def pieces(para, inside=None):
@@ -66,7 +78,7 @@ def object_piece(o, inside, hidden):
         return size(text), 'text' if text else 'none', text
     if kind == 'image':
         return 1, 'image', o
-    if kind in ('shape', 'chart', 'opaque', 'picture', 'diagram', 'ink'):
+    if kind in DRAWINGS:
         return 1, 'missing', o
     return 0, 'none', o
 

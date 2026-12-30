@@ -1,7 +1,7 @@
 """הדף של המסמך: מידות, שוליים, מקטעים, וכותרות עליונות ותחתונות כשלושה אזורים – ימין, מרכז ושמאל."""
 import re
 
-from text import MARK
+from text import DRAWINGS, MARK, name_of
 
 HEBREW = re.compile('[\u0590-\u05ff\ufb1d-\ufb4f]')
 START = {'continuous': 'continuous', 'oddPage': 'odd', 'evenPage': 'even'}
@@ -67,25 +67,56 @@ def field(o):
     return o.get('result') or ''
 
 
+def by_page(reader, o):
+    """האם הטקסט שבפריט אחר בכל עמוד (מספר העמוד בתוך צורה). תמונה אחת לכל העמודים הייתה מראה מספר לא נכון."""
+    return any(re.match(r'\s*(PAGE|NUMPAGES|SECTIONPAGES|SECTION|STYLEREF)\b', x.get('instr') or '', re.I)
+               for part in reader.boxes_in(o) for _, p in reader.paras_in(part.get('blocks') or []) for x in p.get('objects') or [])
+
+
+def sign(reader, p, o, at):
+    """תמונה או צורה בכותרת. האזורים הם טקסט בלבד, ולכן במקומה בא סימן גלוי, וב־pics מה שצריך כדי להציג אותה במקומו (shell-src/pane-heads.js).
+
+    לפני הסימן כתוב המספר שלה ב־pics, בתווים שלא נראים, ואחריו תו כזה: כך הוא לא מתבלבל עם טקסט שהמשתמש כתב."""
+    place = o.get('float') or {}
+    if place.get('hidden'):
+        return ''
+    run, (w, h) = reader.drawing_of(o, p, at), reader.extent(o)
+    wrap = place.get('wrap') or 'inline'
+    n, digits = len(reader.pics), ''
+    reader.pics.append(None if run.get('missing') or by_page(reader, o) else {
+        'img': run['img'], 'mm': mm(w), 'high': mm(h), 'inline': wrap == 'inline', 'behind': wrap == 'behindText',
+        'moves': (place.get('hRel') or 'column') in ('column', 'margin', 'character')})  # זזה עם השוליים, כשהם מתחלפים בין עמוד לעמוד
+    while n or not digits:
+        n, digits = n // 4, chr(0x2061 + n % 4) + digits
+    return f'{digits}[לא מוצג: {name_of(o)}]\u2060'
+
+
 def read_line(reader, p):
-    """@returns הטקסט, והגופן והגודל של תחילתו."""
-    raw, at, objects, text, look = p['text'].encode(), 0, iter(p.get('objects') or []), '', None
+    """@returns הטקסט, הגופן והגודל של תחילת המילים שבו, ואלה של הסימן הראשון שבו."""
+    raw, at, objects, text, look, of_sign = p['text'].encode(), 0, iter(p.get('objects') or []), '', None, None
     own = reader.style((p.get('props') or {}).get('style') or reader.normal)[1]
     for run in p['runs']:
         part, props = raw[at:at + run['len']].decode(), run.get('props') or {}
-        at += run['len']
-        shown = ''
+        skip, shown, words = props.get('hidden') or props.get('del') is not None, '', ''
         for ch in part:
             o = next(objects, {}) if ch == MARK else None
-            shown += field(o) if o and o.get('type') == 'field' else '' if o is not None else ' ' if ch == '\n' else ch
-        if props.get('hidden') or props.get('del') is not None:
+            if o and o.get('type') in ('image', *DRAWINGS):
+                shown += '' if skip else sign(reader, p, o, at)
+            else:
+                word = field(o) if o and o.get('type') == 'field' else '' if o is not None else ' ' if ch == '\n' else ch
+                shown, words = shown + word, words + word
+            at += len(ch.encode())
+        if skip:
             continue
         text += shown
-        if look is None and shown.strip():
+        # לרצף של תמונה אין בדרך כלל גופן משלו. אם הוא היה קובע, הכותרת שלידה הייתה משנה גופן וגודל
+        seen = words if words.strip() else shown
+        if seen.strip() and (look is None if seen is words else of_sign is None):
             q = own | {k: v for k, v in props.items() if v is not None}
-            end = 'Cs' if HEBREW.search(shown) or shown.strip()[0] == '{' else ''
-            look = {'font': q.get('font' + end) or q.get('font') or '', 'size': q.get('size' + end) or q.get('size') or 0}
-    return text, look
+            end = 'Cs' if HEBREW.search(seen) or seen.strip()[0] == '{' else ''
+            found = {'font': q.get('font' + end) or q.get('font') or '', 'size': q.get('size' + end) or q.get('size') or 0}
+            look, of_sign = (found, of_sign) if seen is words else (look, found)
+    return text, look, of_sign
 
 
 def areas(reader, p, text):
@@ -107,12 +138,12 @@ def read_part(reader, id):
     part = reader.doc['parts'].get(str(id)) if id is not None else None
     if not part:
         return None
-    zones, look, rule = ['', '', ''], None, False
+    zones, look, of_sign, rule = ['', '', ''], None, None, False
 
     def line_of(p):
-        nonlocal look, rule
-        text, own = read_line(reader, p)
-        look = look or own
+        nonlocal look, of_sign, rule
+        text, *own = read_line(reader, p)
+        look, of_sign = look or own[0], of_sign or own[1]
         borders = (reader.style((p.get('props') or {}).get('style') or reader.normal)[0] | {k: v for k, v in (p.get('props') or {}).items() if v is not None}).get('borders') or {}
         rule = rule or bool(borders.get('bottom') or borders.get('top'))
         return areas(reader, p, text)
@@ -131,7 +162,7 @@ def read_part(reader, id):
         else:
             for _, p in reader.paras_in([b]):
                 add(line_of(p))
-    return {'zones': zones, 'look': look, 'rule': rule} if any(zones) else None
+    return {'zones': zones, 'look': look or of_sign, 'rule': rule} if any(zones) else None
 
 
 def read_page(reader, first):
@@ -143,6 +174,7 @@ def read_page(reader, first):
     # הכותרות של המקטע הראשון שיש לו. מקטע בלי כותרת משלו ממשיך את הקודם
     with_heads = next((s for s in sections if (s.get('headers') or {}).get('default') is not None or (s.get('footers') or {}).get('default') is not None), first)
     settings = doc['settings']
+    reader.pics = []  # התמונות והצורות שבכותרות, לפי הסדר של הסימנים שלהן
 
     def both(which):
         return {'top': read_part(reader, (with_heads.get('headers') or {}).get(which)), 'bottom': read_part(reader, (with_heads.get('footers') or {}).get(which))}
@@ -153,7 +185,9 @@ def read_page(reader, first):
         if before is not None and before >= len(doc['body']):
             continue
         out.append({'before': before, 'start': START.get(s.get('start'), 'page'), 'cols': min(6, max(1, c.get('count') or 1)), 'gap': mm(c.get('space')), 'rule': bool(c.get('separator'))})
+    heads = {'odd': both('default'), 'even': both('even') if settings.get('evenOddHeaders') else None, 'first': both('first') if with_heads.get('titlePage') else None}
+    # סימן המים הוא של כל המסמך ולא חלק מהכותרות: סימן בתוכן היה בא במקום הכותרת ומספר העמוד של העימוד. pane-heads.js רושם אותו בשוליים
+    lost = ['סימן מים'] if ((settings.get('watermark') or {}).get('text') or '').strip() else []
     return {'sections': out, 'w': mm(first['pageW']), 'h': mm(first['pageH']), 'top': mm(first['marginTop']), 'bottom': mm(first['marginBottom']),
             'left': mm(first['marginLeft']), 'right': mm(first['marginRight']), 'gutter': mm(first.get('gutter')), 'head': mm(first.get('header')), 'foot': mm(first.get('footer')),
-            'mirror': bool(settings.get('mirrorMargins')), 'start': max(1, first.get('pageNumStart') or 1), 'letters': with_heads.get('pageNumFormat') in ('hebrew1', 'hebrew2'),
-            'odd': both('default'), 'even': both('even') if settings.get('evenOddHeaders') else None, 'first': both('first') if with_heads.get('titlePage') else None}
+            'mirror': bool(settings.get('mirrorMargins')), 'start': max(1, first.get('pageNumStart') or 1), 'letters': with_heads.get('pageNumFormat') in ('hebrew1', 'hebrew2')} | heads | ({'pics': reader.pics} if reader.pics else {}) | ({'lost': lost} if lost else {})

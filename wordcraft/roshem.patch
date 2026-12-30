@@ -1286,16 +1286,20 @@ index a06869b..87e7bf9 100644
  mod specs;
 diff --git a/crates/engine/src/cmd/objects/png.rs b/crates/engine/src/cmd/objects/png.rs
 new file mode 100644
-index 0000000..cad8e71
+index 0000000..75ef93f
 --- /dev/null
 +++ b/crates/engine/src/cmd/objects/png.rs
-@@ -0,0 +1,127 @@
+@@ -0,0 +1,228 @@
 +//! A picture of one drawing object (`object.png`): a picture, shape, text box, group, chart,
 +//! diagram or ink drawn alone, as its page draws it, on a transparent canvas the size of the
 +//! area it covers. For a program that shows the pages its own way and can't draw these itself
 +//! (shapes, charts, metafile and TIFF pictures). It reads the document and changes nothing.
 +
 +use super::{CmdError, CmdResult, InlineObject, Session, Value, json, p};
++use wordcraft_doc::StoryRef;
++use wordcraft_geom::Rect;
++use wordcraft_layout::display::{DisplayOptions, Draw, ItemDisplay};
++use wordcraft_layout::{Page, Placed};
 +
 +/// Pixels per point when none is asked for.
 +const DEFAULT_SCALE: f32 = 2.0;
@@ -1344,6 +1348,86 @@ index 0000000..cad8e71
 +    s
 +}
 +
++/// The frame an object is drawn in, its page frame `rect` made wide enough to hold its line: a level
++/// or upright line has no height or width of its own, and its stroke and arrowheads are around it.
++/// A program that shows the picture works out the same size from the document.
++fn drawn_frame(o: &InlineObject, rect: Rect) -> Rect {
++    let InlineObject::Shape { stroke_width, extra, .. } = o else { return rect };
++    let thick = if extra.arrow_start || extra.arrow_end { 5.0 * stroke_width.max(2.0) } else { *stroke_width };
++    let (dx, dy) = ((thick - rect.w).max(0.0) / 2.0, (thick - rect.h).max(0.0) / 2.0);
++    Rect::new(rect.x - dx, rect.y - dy, rect.w + 2.0 * dx, rect.h + 2.0 * dy)
++}
++
++/// The story a placed item is in; `None` for a table's or paragraph's lines and shading, which
++/// don't say.
++fn story_of(it: &Placed) -> Option<StoryRef> {
++    match it {
++        Placed::Lines { story, .. }
++        | Placed::Cell { story, .. }
++        | Placed::Object { story, .. }
++        | Placed::Image { story, .. }
++        | Placed::Graphic { story, .. } => Some(*story),
++        Placed::Shape { object, .. } => object.as_ref().map(|at| at.story),
++        Placed::Clip { items, .. } => items.iter().find_map(story_of),
++        Placed::Rule { .. } | Placed::Fill { .. } => None,
++    }
++}
++
++/// What the text boxes showing `stories` on `page` hold, in the `area` of their object: their
++/// text, tables and floating objects, and those of text boxes in them, drawn as the page draws
++/// them (turned, bent and clipped with their box).
++fn box_content(s: &Session, page: &Page, mut stories: Vec<u32>, area: Rect, opts: &DisplayOptions) -> Vec<Draw> {
++    let lists = [&page.items, &page.header, &page.footer];
++    let mut k = 0;
++    while let Some(&id) = stories.get(k) {
++        k += 1;
++        for it in lists.into_iter().flatten() {
++            if let Placed::Object { story: StoryRef::Part(at), text_box, group_boxes, .. } = it
++                && *at == id
++            {
++                for inner in text_box.iter().copied().chain(group_boxes.iter().map(|(_, b)| *b)) {
++                    if !stories.contains(&inner) {
++                        stories.push(inner);
++                    }
++                }
++            }
++        }
++    }
++    let inside = |story: StoryRef| matches!(story, StoryRef::Part(id) if stories.contains(&id));
++    let shown = ItemDisplay::new(&s.doc, page);
++    let mut out = Vec::new();
++    for items in lists {
++        // A box's items are placed together: lines and shading that don't say whose they are
++        // belong to it when they are in its area and next to one that does.
++        let mut after = vec![false; items.len()];
++        let mut next = false;
++        for (it, after) in items.iter().zip(&mut after).rev() {
++            next = story_of(it).map_or(next, inside);
++            *after = next;
++        }
++        let mut before = false;
++        for (it, after) in items.iter().zip(after) {
++            let story = story_of(it).map(inside);
++            before = story.unwrap_or(before);
++            if story.unwrap_or_else(|| (before || after) && within(it, area)) {
++                out.extend(shown.draws(it, opts));
++            }
++        }
++    }
++    out
++}
++
++/// Is a line or a shading inside `area`?
++fn within(it: &Placed, area: Rect) -> bool {
++    let (left, top, right, bottom) = match it {
++        Placed::Rule { x0, y0, x1, y1, .. } => (x0.min(*x1), y0.min(*y1), x0.max(*x1), y0.max(*y1)),
++        Placed::Fill { rect, .. } => (rect.x, rect.y, rect.right(), rect.bottom()),
++        _ => return false,
++    };
++    let area = area.expand(1.0);
++    left >= area.x && top >= area.y && right <= area.right() && bottom <= area.bottom()
++}
++
 +/// `object.png`: the object whose U+FFFC is at `at`, drawn alone (see the module's note).
 +pub(super) fn object_png(s: &mut Session, v: &Value) -> CmdResult {
 +    let at = v
@@ -1361,34 +1445,45 @@ index 0000000..cad8e71
 +    let max_pixels = p::u64(v, "maxPixels").unwrap_or(DEFAULT_MAX_PIXELS).clamp(1, wordcraft_geom::MAX_RASTER_PIXELS);
 +    let opts = wordcraft_render::RenderOptions { display: crate::strict::png_display(), ..Default::default() };
 +    // Where the page puts it: its size there (a share of the page or margin, a cell's fit) and
-+    // a text box's text. An object the layout leaves out (hidden) is drawn at its own size.
++    // the text in it. An object the layout leaves out (hidden) is drawn at its own size.
 +    let layout = s.page_layout();
 +    let hint = layout.page_of(&at).unwrap_or(0);
 +    let at_page = layout.object(&at, hint).and_then(|hit| Some((layout.pages.get(hit.page)?, hit)));
-+    let (rect, area, page) = match &at_page {
-+        Some((_, hit)) => (hit.rect, hit.bounds(), Some(hit.page)),
++    let has_text = obj.text_boxes().iter().any(|id| s.doc.parts.get(id).is_some_and(|p| p.kind == wordcraft_doc::PartKind::TextBox));
++    if at_page.is_none() && has_text {
++        // Its text is only laid out on a page: an empty box would pass for the real one.
++        return Err(CmdError::Failed("the text box is not on any page, so its text can't be drawn".into()));
++    }
++    let spin = obj.frame().map(|(_, _, float)| float.spin()).unwrap_or_default();
++    let (rect, area) = match &at_page {
++        Some((_, hit)) => (hit.rect, hit.spin.bounds(drawn_frame(&obj, hit.rect))),
 +        None => {
-+            let (w, h, float) = obj.frame().ok_or_else(|| CmdError::Failed("not a drawing".into()))?;
-+            let rect = wordcraft_geom::Rect::new(0.0, 0.0, w, h);
-+            (rect, float.spin().bounds(rect), None)
++            let (w, h, _) = obj.frame().ok_or_else(|| CmdError::Failed("not a drawing".into()))?;
++            let rect = Rect::new(0.0, 0.0, w, h);
++            (rect, spin.bounds(drawn_frame(&obj, rect)))
 +        }
 +    };
-+    let items = match &obj {
++    let mut items = match &obj {
 +        // A chart or diagram is drawn from its own items, as its page draws it, turned with it.
-+        InlineObject::Graphic { graphic, float, .. } => {
++        InlineObject::Graphic { graphic, .. } => {
 +            let items = wordcraft_layout::display::graphic_draws(&s.doc, graphic, rect, 1.0);
-+            let spin = float.spin();
-+            if spin.is_identity() {
-+                items
-+            } else {
-+                vec![wordcraft_layout::display::Draw::Rotated { cx: rect.x + rect.w / 2.0, cy: rect.y + rect.h / 2.0, spin, items }]
-+            }
++            if spin.is_identity() { items } else { vec![Draw::Rotated { cx: rect.x + rect.w / 2.0, cy: rect.y + rect.h / 2.0, spin, items }] }
 +        }
-+        _ => match &at_page {
-+            Some((page, hit)) => wordcraft_layout::display::object_display(&s.doc, page, &obj, rect, hit.text_box, &opts.display),
-+            None => wordcraft_layout::display::object_display(&s.doc, &wordcraft_layout::Page::default(), &obj, rect, None, &opts.display),
-+        },
++        _ => wordcraft_layout::display::object_display(&s.doc, &Page::default(), &obj, rect, None, &opts.display),
 +    };
++    if let Some((page, hit)) = &at_page {
++        let mut stories: Vec<u32> = hit.text_box.into_iter().collect();
++        if matches!(obj, InlineObject::Group { .. }) {
++            let boxes = page.items.iter().chain(&page.header).chain(&page.footer).filter_map(|it| match it {
++                Placed::Object { story, path, off, group_boxes, .. } if (*story, path, *off) == (hit.story, &hit.path, hit.off) => Some(group_boxes),
++                _ => None,
++            });
++            stories.extend(boxes.flatten().map(|(_, id)| *id));
++        }
++        if !stories.is_empty() {
++            items.extend(box_content(s, page, stories, area, &opts.display));
++        }
++    }
 +    let fine = |x: f32| x.is_finite() && x.abs() <= MAX_SIDE_PT * 4.0;
 +    if ![area.x, area.y].into_iter().all(fine) || ![area.w, area.h].into_iter().all(|x| x.is_finite() && (0.0..=MAX_SIDE_PT).contains(&x)) {
 +        return Err(CmdError::Failed("the object's size can't be drawn".into()));
@@ -1407,8 +1502,14 @@ index 0000000..cad8e71
 +        "pixelHeight": img.height,
 +        "scale": scale,
 +        "kind": kind(s, &obj),
-+        "page": page.map(|p| p + 1),
++        "page": at_page.as_ref().map(|(_, hit)| hit.page + 1),
 +    });
++    if let Some((page, _)) = &at_page {
++        out["x"] = json!(area.x);
++        out["y"] = json!(area.y);
++        out["pageWidth"] = json!(page.w);
++        out["pageHeight"] = json!(page.h);
++    }
 +    if let Some(f) = format(&obj) {
 +        out["format"] = json!(f);
 +    }
@@ -1419,10 +1520,10 @@ index 0000000..cad8e71
 +mod tests;
 diff --git a/crates/engine/src/cmd/objects/png/tests.rs b/crates/engine/src/cmd/objects/png/tests.rs
 new file mode 100644
-index 0000000..7b6949c
+index 0000000..4d83f11
 --- /dev/null
 +++ b/crates/engine/src/cmd/objects/png/tests.rs
-@@ -0,0 +1,260 @@
+@@ -0,0 +1,525 @@
 +//! Tests for `object.png`: one drawing object as a picture of its own, for a program that shows
 +//! the pages its own way and can't draw shapes, charts or metafiles itself.
 +
@@ -1683,8 +1784,273 @@ index 0000000..7b6949c
 +    assert_size_matches(&r, &img, 2.0);
 +    assert!(is_red(img.get_pixel(img.width() / 2, 4)) && is_red(img.get_pixel(img.width() / 2, img.height() - 4)), "the bar runs top to bottom");
 +}
++
++/// How many pixels of `img` between `x0`..`x1` and `y0`..`y1` (shares of its sides) are dark.
++fn dark(img: &image::RgbaImage, (x0, x1): (f32, f32), (y0, y1): (f32, f32)) -> usize {
++    let (w, h) = (img.width() as f32, img.height() as f32);
++    img.enumerate_pixels()
++        .filter(|(x, y, p)| {
++            let (x, y) = (*x as f32 / w, *y as f32 / h);
++            x >= x0 && x < x1 && y >= y0 && y < y1 && p[3] > 128 && p[0] < 90 && p[1] < 90 && p[2] < 90
++        })
++        .count()
++}
++
++/// A session over the same document with the drawing at `at` changed by `f`.
++fn with_drawing(s: &Session, at: &Pos, f: impl FnOnce(&mut InlineObject)) -> Session {
++    let mut d = s.doc.clone();
++    f(d.para_mut(at.story, &at.path).unwrap().object_at_mut(at.off).unwrap());
++    Session::new(d)
++}
++
++/// Give text box `id` the text `text`.
++fn fill_box(s: &mut Session, id: u32, text: &str) {
++    s.run(
++        "select.range",
++        &json!({"anchor": {"story": {"part": id}, "path": [0], "off": 0}, "focus": {"story": {"part": id}, "path": [0], "off": 0}}),
++    )
++    .unwrap();
++    s.run("text.insert", &json!({"text": text})).unwrap();
++}
++
++/// A group of a red box (left half) and a text box with no fill (right half) in the paragraph
++/// at the caret; the text box's story and the group's position.
++fn insert_group(s: &mut Session) -> (u32, Pos) {
++    let id = s.run("insert.textBox", &json!({})).unwrap()["story"].as_u64().unwrap() as u32;
++    let (at, boxed) = drawings_in(s, StoryRef::Body).pop().unwrap();
++    let InlineObject::Shape { story: Some(_), .. } = &boxed else { panic!("a text box: {boxed:?}") };
++    let mut member = boxed;
++    member.set_size(100.0, 60.0);
++    if let InlineObject::Shape { fill, stroke, .. } = &mut member {
++        (*fill, *stroke) = (None, None);
++    }
++    let red = InlineObject::Shape {
++        kind: wordcraft_doc::para::ShapeKind::Rectangle,
++        w: 100.0,
++        h: 60.0,
++        fill: Some(wordcraft_doc::fill::Fill::solid(wordcraft_doc::props::Rgb(255, 0, 0))),
++        stroke: None,
++        stroke_width: 0.0,
++        float: Default::default(),
++        story: None,
++        freeform: None,
++        effects: Default::default(),
++        extra: Default::default(),
++    };
++    let child = |x: f32, obj| wordcraft_doc::para::GroupChild { x, y: 0.0, obj };
++    let group = InlineObject::Group {
++        w: 200.0,
++        h: 60.0,
++        float: Default::default(),
++        ch_w: 200.0,
++        ch_h: 60.0,
++        children: vec![child(0.0, red), child(100.0, member)],
++        canvas: None,
++    };
++    *s = with_drawing(s, &at, |o| *o = group);
++    (id, at)
++}
++
++/// The text in a group's text boxes is in the group's picture, where its box is, and a change of
++/// it changes the picture.
++#[test]
++fn a_group_is_drawn_with_the_text_of_its_text_boxes() {
++    let mut s = Session::new(wordcraft_doc::Document::new());
++    let (id, at) = insert_group(&mut s);
++    let (r, empty) = picture_of(&mut s, &at, json!({}));
++    assert_eq!(r["kind"], "group");
++    assert_size_matches(&r, &empty, 2.0);
++    assert!(is_red(empty.get_pixel(20, 20)), "the shape beside it");
++    assert_eq!(dark(&empty, (0.5, 1.0), (0.0, 1.0)), 0, "no text yet");
++    fill_box(&mut s, id, "alpha beta");
++    let (_, img) = picture_of(&mut s, &at, json!({}));
++    assert!(dark(&img, (0.5, 1.0), (0.0, 1.0)) > 40, "the box's text: {} dark pixels", dark(&img, (0.5, 1.0), (0.0, 1.0)));
++    assert_eq!(dark(&img, (0.0, 0.49), (0.0, 1.0)), 0, "and only in its box");
++}
++
++/// A text box's table has its lines in the picture, and a floating shape anchored in the box is
++/// there too: nothing the box shows on its page is left out. Lines of the text around the box
++/// are not.
++#[test]
++fn a_text_box_is_drawn_with_its_table_lines_and_floating_shapes() {
++    let mut s = Session::new(wordcraft_doc::Document::new());
++    s.run("insert.textBox", &json!({"width": 200, "height": 100})).unwrap();
++    let (at, obj) = drawings_in(&s, StoryRef::Body).pop().unwrap();
++    let id = obj.text_box().unwrap();
++    let mut s = with_drawing(&s, &at, |o| {
++        o.set_size(200.0, 100.0);
++        if let InlineObject::Shape { stroke, .. } = o {
++            *stroke = None;
++        }
++    });
++    let caret = |s: &mut Session| {
++        let at = json!({"story": {"part": id}, "path": [0], "off": 0});
++        s.run("select.range", &json!({"anchor": at, "focus": at})).unwrap();
++    };
++    let (_, img) = picture_of(&mut s, &at, json!({}));
++    assert_eq!(dark(&img, (0.0, 1.0), (0.0, 1.0)), 0, "an empty box");
++    caret(&mut s);
++    s.run("insert.table", &json!({"rows": 2, "cols": 2})).unwrap();
++    let (_, img) = picture_of(&mut s, &at, json!({}));
++    let lines = dark(&img, (0.0, 1.0), (0.0, 1.0));
++    assert!(lines > 400, "the table's lines: {lines} dark pixels");
++
++    s.run("insert.shape", &json!({"kind": "rectangle", "width": 20, "height": 12, "fill": "FF0000", "stroke": "FF0000"})).unwrap();
++    let (inner, _) = drawings_in(&s, StoryRef::Part(id)).pop().unwrap();
++    let mut s = with_drawing(&s, &inner, |o| o.float_mut().unwrap().wrap = wordcraft_doc::para::Wrap::InFrontOfText);
++    let (_, img) = picture_of(&mut s, &at, json!({}));
++    let reds = img.pixels().filter(|p| is_red(p)).count();
++    assert!(reds > 700, "the floating shape in it: {reds} red pixels");
++}
++
++/// A shape in a header is drawn, and the reply says where on its page it is, so that a program
++/// showing the pages its own way can put it in the same place.
++#[test]
++fn an_object_in_a_header_is_drawn_and_says_where_it_is() {
++    let mut s = Session::new(wordcraft_doc::Document::new());
++    s.run("text.insert", &json!({"text": "alpha"})).unwrap();
++    s.run("insert.editHeader", &json!({"page": 0})).unwrap();
++    let story = s.sel.focus.story;
++    assert_ne!(story, StoryRef::Body, "in the header");
++    s.run("insert.shape", &json!({"kind": "rectangle", "width": 60, "height": 20, "fill": "FF0000", "stroke": "FF0000"})).unwrap();
++    let at = only_drawing(&s, story);
++    let (r, img) = picture_of(&mut s, &at, json!({}));
++    assert_size_matches(&r, &img, 2.0);
++    assert!(is_red(img.get_pixel(img.width() / 2, img.height() / 2)));
++    let n = |k: &str| r[k].as_f64().unwrap_or_else(|| panic!("`{k}` in {r}"));
++    assert!(n("x") > 0.0 && n("x") + n("width") < n("pageWidth"), "across the page: {} of {}", n("x"), n("pageWidth"));
++    assert!(n("y") > 0.0 && n("y") + n("height") < n("pageHeight") / 4.0, "at its top: {} of {}", n("y"), n("pageHeight"));
++}
++
++/// A text box the layout puts on no page (one in an even page's header, when there is only one
++/// page) has no text to draw: it is refused, not drawn as an empty box.
++#[test]
++fn a_text_box_on_no_page_is_refused_not_drawn_empty() {
++    let mut s = Session::new(wordcraft_doc::Document::new());
++    s.run("insert.textBox", &json!({"text": "alpha"})).unwrap();
++    let (at, _) = drawings_in(&s, StoryRef::Body).pop().unwrap();
++    let mut s = with_drawing(&s, &at, |o| o.float_mut().unwrap().hidden = true);
++    let e = s.run("object.png", &json!({"at": crate::cmd::pos_json(&at)})).unwrap_err().to_string();
++    assert!(e.contains("not on any page"), "{e}");
++}
++
++/// A level line has no height of its own: its picture is as thick as its stroke, and shows it.
++#[test]
++fn a_level_line_is_drawn_as_thick_as_its_stroke() {
++    let mut s = Session::new(wordcraft_doc::Document::new());
++    s.run("insert.shape", &json!({"kind": "rectangle", "width": 80, "height": 30, "fill": "FF0000", "stroke": "FF0000"})).unwrap();
++    let at = only_drawing(&s, StoryRef::Body);
++    let mut s = with_drawing(&s, &at, |o| {
++        if let InlineObject::Shape { kind, h, fill, stroke_width, .. } = o {
++            (*kind, *h, *fill, *stroke_width) = (wordcraft_doc::para::ShapeKind::Line, 0.0, None, 3.0);
++        }
++    });
++    let (r, img) = picture_of(&mut s, &at, json!({"scale": 4}));
++    assert!((r["height"].as_f64().unwrap() - 3.0).abs() < 0.01, "{}", r["height"]);
++    let reds = img.pixels().filter(|p| is_red(p)).count() as f32 / (img.width() * img.height()) as f32;
++    assert!(reds > 0.8, "the whole stroke, not a part of it: {reds}");
++}
++
++fn le16(vals: &[i16]) -> Vec<u8> {
++    vals.iter().flat_map(|v| v.to_le_bytes()).collect()
++}
++
++/// A square placeable WMF, 100 units each way (one inch), that fills its right half with red.
++fn red_right_half_wmf() -> Vec<u8> {
++    let record = |f: u16, params: &[i16]| {
++        let mut v = (3 + params.len() as u32).to_le_bytes().to_vec();
++        v.extend(f.to_le_bytes());
++        v.extend(le16(params));
++        v
++    };
++    let records = [
++        record(0x020B, &[0, 0]),
++        record(0x020C, &[100, 100]),
++        record(0x02FC, &[0, 0x00FF, 0, 0]),
++        record(0x012D, &[0]),
++        record(0x041B, &[100, 100, 0, 50]),
++        record(0, &[]),
++    ];
++    let mut head = 0x9AC6_CDD7u32.to_le_bytes().to_vec();
++    head.extend(le16(&[0, 0, 0, 100, 100, 100, 0, 0]));
++    let sum = head.chunks(2).fold(0u16, |a, c| a ^ u16::from_le_bytes([c[0], c[1]]));
++    head.extend(sum.to_le_bytes());
++    let words = 9 + records.iter().map(|r| r.len() as u32 / 2).sum::<u32>();
++    head.extend(le16(&[1, 9, 0x0300]));
++    head.extend(words.to_le_bytes());
++    head.extend(le16(&[1]));
++    head.extend(7u32.to_le_bytes());
++    head.extend(le16(&[0]));
++    head.extend(records.concat());
++    head
++}
++
++/// An uncompressed RGB TIFF of `w` × `h` pixels, its right half red and its left half blue.
++fn red_right_half_tiff(w: u16, h: u16) -> Vec<u8> {
++    let pixels: Vec<u8> = (0..h).flat_map(|_| (0..w).flat_map(|x| if x >= w / 2 { [255, 0, 0] } else { [0, 0, 255] })).collect();
++    let mut v = b"II*\0".to_vec();
++    let (bits, data) = (8u32, 14u32);
++    let ifd = data + pixels.len() as u32;
++    v.extend(ifd.to_le_bytes());
++    v.extend(le16(&[8, 8, 8]));
++    v.extend(&pixels);
++    let entries: [(u16, u16, u32, u32); 9] = [
++        (256, 3, 1, w.into()),
++        (257, 3, 1, h.into()),
++        (258, 3, 3, bits),
++        (259, 3, 1, 1),
++        (262, 3, 1, 2),
++        (273, 4, 1, data),
++        (277, 3, 1, 3),
++        (278, 3, 1, h.into()),
++        (279, 4, 1, pixels.len() as u32),
++    ];
++    v.extend((entries.len() as u16).to_le_bytes());
++    for (tag, typ, n, val) in entries {
++        v.extend(tag.to_le_bytes());
++        v.extend(typ.to_le_bytes());
++        v.extend(n.to_le_bytes());
++        v.extend(val.to_le_bytes());
++    }
++    v.extend(0u32.to_le_bytes());
++    v
++}
++
++/// WMF and TIFF pictures, which a browser can't show, are drawn from the file itself, not as a
++/// grey placeholder.
++#[test]
++fn wmf_and_tiff_pictures_are_drawn_from_their_files() {
++    for (bytes, ext, left_is_empty) in [(red_right_half_wmf(), "wmf", true), (red_right_half_tiff(20, 20), "tiff", false)] {
++        let mut d = wordcraft_doc::Document::new();
++        let media = d.add_media(bytes, ext);
++        let mut p = wordcraft_doc::Paragraph::new();
++        let obj = InlineObject::Image {
++            media,
++            w: 70.0,
++            h: 70.0,
++            alt: String::new(),
++            float: Default::default(),
++            crop: [0.0; 4],
++            fx: Default::default(),
++            ole: None,
++        };
++        p.insert_object(0, obj, &Default::default()).unwrap();
++        d.body = vec![wordcraft_doc::para_block(p)];
++        let mut s = Session::new(d);
++        let at = only_drawing(&s, StoryRef::Body);
++        let (r, img) = picture_of(&mut s, &at, json!({}));
++        assert_eq!(r["kind"], "picture", "{ext}");
++        let (right, left) = (img.get_pixel(img.width() * 3 / 4, img.height() / 2), img.get_pixel(img.width() / 4, img.height() / 2));
++        assert!(is_red(right), "{ext}, its right half: {right:?}");
++        if left_is_empty {
++            assert_eq!(left[3], 0, "{ext}, its left half: {left:?}");
++        } else {
++            assert!(left[2] > 180 && left[0] < 80, "{ext}, its left half: {left:?}");
++        }
++    }
++}
 diff --git a/crates/engine/src/cmd/objects/specs.rs b/crates/engine/src/cmd/objects/specs.rs
-index cc0689e..0d9dc9b 100644
+index cc0689e..ca1cba2 100644
 --- a/crates/engine/src/cmd/objects/specs.rs
 +++ b/crates/engine/src/cmd/objects/specs.rs
 @@ -4,6 +4,7 @@ use super::group::{add_object, group, ungroup};
@@ -1701,7 +2067,7 @@ index cc0689e..0d9dc9b 100644
              .when(has_embedded_file),
 +        CommandSpec::new("object.png", "Object Picture", "Picture and Shape Format", object_png)
 +            .pure()
-+            .params(r#"{"at": Pos (the object's U+FFFC: {"story": "body" | {"part": n}, "path": [n…], "off": UTF-8 byte offset}), "scale"?: px per pt (default 2, 0.5–8), "maxPixels"?: n (cap on width × height, default 4000000: over it the whole object is drawn smaller)} → {png: base64, width: pt, height: pt (the area the object covers on its page: a turned object's turned bounds), pixelWidth, pixelHeight, scale (the one used), kind: "picture|ole|shape|textBox|group|canvas|chart|diagram|ink", format?: a picture's file type ("png", "emf", "wmf", "tiff"…), page: 1-based page it is on, or null when the layout leaves it out}  (one picture, shape, text box, group, chart, diagram or ink drawn alone, as its page draws it, on a transparent canvas; changes nothing, not the selection; refused where there is no drawing)"#),
++            .params(r#"{"at": Pos (the object's U+FFFC: {"story": "body" | {"part": n}, "path": [n…], "off": UTF-8 byte offset}), "scale"?: px per pt (default 2, 0.5–8), "maxPixels"?: n (cap on width × height, default 4000000: over it the whole object is drawn smaller)} → {png: base64, width: pt, height: pt (the area the object covers on its page: a turned object's turned bounds), pixelWidth, pixelHeight, scale (the one used), kind: "picture|ole|shape|textBox|group|canvas|chart|diagram|ink", format?: a picture's file type ("png", "emf", "wmf", "tiff"…), page: 1-based page it is on, or null when the layout leaves it out, x?, y?: pt (the top left corner of that area on its page), pageWidth?, pageHeight?: pt (with a page)}  (one picture, shape, text box, group, chart, diagram or ink drawn alone, as its page draws it, with what the text boxes in it hold, on a transparent canvas; changes nothing, not the selection; refused where there is no drawing, and for a text box that is on no page)"#),
          CommandSpec::new("picture.corrections", "Corrections", "Picture Format › Adjust", |s, v| {
              each_picture(s, |s| {
                  let b = p::f32(v, "brightness").unwrap_or(0.0).clamp(-100.0, 100.0);

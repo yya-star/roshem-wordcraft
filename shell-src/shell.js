@@ -16,6 +16,7 @@ import { createSplit } from './split-notes.js'
 import { createHelp } from './help.js'
 import { createDesk } from './desk.js'
 import { createVersions } from './versions.js'
+import { createPictures } from './pictures.js'
 
 const $ = id => document.getElementById(id)
 const el = builder(document)
@@ -70,6 +71,8 @@ const toPane = message => {
   if (ready) pane.contentWindow.postMessage(message, PANE)
   else waiting.push(message)
 }
+/** לחלונית אין גישה לקובצי המסמך, ולכן התמונות נשלחות אליה */
+const pictures = createPictures(toPane)
 const label = s => (!s ? '' : s.main ? 'הערת שוליים' : s.name.replace(/^רושם – /, ''))
 
 // ---------- הכלים ----------
@@ -300,13 +303,8 @@ addEventListener('message', async e => {
     if (m.anchor) go(m.anchor)
   } else if (m.type === 'pages') {
     if (m.issues) issues = m.issues
-  } else if (m.type === 'image') {
-    // לחלונית אין גישה לקובצי המסמך, ולכן התמונה נשלחת אליה
-    // תמונה מהמסמך (media/), או פריט ש־WordCraft מצייר בשבילה (object/: צורה, תרשים, EMF)
-    const [, kind, name] = m.src.match(/^(media|object)\/([^/]+)$/) || [],
-      r = kind && (await fetch(kind + '/' + encodeURIComponent(name)).catch(() => null))
-    if (r?.ok) toPane({ type: 'image', src: m.src, blob: await r.blob() })
-  } else if (m.type === 'settings') ask({ type: 'settings', text: m.text, quiet: !!m.quiet })
+  } else if (m.type === 'image' || m.type === 'head-picture') pictures.ask(m.src, m.type)
+  else if (m.type === 'settings') ask({ type: 'settings', text: m.text, quiet: !!m.quiet })
   else if (m.type === 'resend') ask({ type: 'resend' })
   else if (m.type === 'save') ask({ type: 'save' })
   else if (m.type === 'close') ask({ type: 'hide' })
@@ -342,6 +340,7 @@ events.onmessage = e => {
     editor.read(m.data)
     editor.edition = m.edition
     toPane({ type: 'document', data: { ...m.data, flow, again: !!m.again, edits } })
+    pictures.sent([m.data.blocks, m.data.page], m.data.whole)
     notes.changed()
     polish.changed()
     find.changed()

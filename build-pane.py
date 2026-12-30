@@ -40,4 +40,10 @@ for f in tools:
     (out / f.name).write_text(flat(f), encoding='utf-8', newline='')
 for f in [office / 'panels.css', *(here / 'shell-src').iterdir()]:
     shutil.copy2(f, out)
+# תמונות בכותרות העמוד: קובץ שלנו שרץ בתוך החלונית, אחרי שהיא נטענה. נוסף לדף הבנוי, כדי שהעותק ב־office-0.13 יישאר כמו שהוא
+(out / 'pane-heads.js').rename(out / 'pane/pane-heads.js')
+page, last = out / 'pane/index.html', '<script type="module" src="pane/pane.js"></script>'
+html = page.read_text(encoding='utf-8')
+assert html.count(last) == 1, 'the pane page has changed: where does pane-heads.js go?'
+page.write_text(html.replace(last, last + '\n<script type="module" src="pane-heads.js"></script>'), encoding='utf-8', newline='')
 print('engine', tag)

@@ -60,7 +60,7 @@ export class Editor {
         notes.push([text.length, r.note])
         text += NOTE
         seen?.push(r)
-      } else if (r.img || r.missing) text += PICTURE
+      } else if (r.img || r.missing || r.hidden) text += PICTURE
       else for (const k in SIGN) if (r[k]) text += SIGN[k]
     }
     return { text, looks, notes }

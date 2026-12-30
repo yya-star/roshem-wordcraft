@@ -1,11 +1,12 @@
 """המסמך של WordCraft (העותק המלא ב־JSON) ← הנתונים שחלונית העימוד של רושם מקבלת."""
 import hashlib
 import json
+import math
 import re
 
 import marks
 from pages import HEBREW, letters, read_page
-from text import byte_ranges, off_at, pieces, unit_at, units_in
+from text import DRAWINGS, byte_ranges, name_of, off_at, pieces, unit_at, units_in
 
 OURS = 'רושם – '
 INNER = 'רושם בתוך הערה – '
@@ -43,7 +44,7 @@ def spacing(line):
 class Reader:
     def __init__(self):
         self.next_id = 0
-        # WordCraft שלנו מצייר צורות, תרשימים ותמונות EMF/WMF/TIFF כתמונה (object.png). ברשמי אין, ואז "פריט לא מוצג"
+        # WordCraft שלנו מצייר צורות, תרשימים ותמונות EMF/WMF/TIFF כתמונה (object.png). ברשמי אין, ואז במקומם סימן "לא מוצג"
         self.drawn = False
         self.reset()
 
@@ -53,7 +54,7 @@ class Reader:
         self.note_block = {}  # הערה ← מספר הפסקה שבה הציון
         self.note_cell = {}  # הערה שהציון שלה בתא ← המקום בטבלה (r-c-k)
         self.skips = {}  # הערה ← כמה רווחים הושמטו בתחילתה
-        self.drawings = {}  # מפתח של פריט שמצויר ב־WordCraft ← (הפסקה עצמה, הבית שבו הפריט)
+        self.drawings = {}  # מפתח של פריט שמצויר ב־WordCraft ← המקומות שלו: (id של הפסקה, הבית שבו הפריט) ← הפסקה עצמה
         self.index = {}
 
     # ---- סגנונות
@@ -152,22 +153,70 @@ class Reader:
         cut = [round(max(0, v) * 100, 2) for v in (top, right, bottom, left)]
         return {'img': 'media/' + o['media'], 'w': round(100 * o['w'] / self.width, 1), 'mm': mm(o['w']), 'crop': cut if any(cut) else None}
 
+    def object_run(self, o, para, at):
+        """תמונה, צורה או פריט אחר: תמיד תו אחד בעימוד, כמו ב־pieces."""
+        if (o.get('float') or {}).get('hidden'):
+            # ב־Word פריט מוסתר לא נראה ולא תופס מקום. הדף שסביב החלונית לא עונה על הכתובת הזאת, ולכן לא נראה כלום
+            return {'img': 'hidden/', 'w': 0, 'mm': 0, 'crop': None}
+        pic = self.picture(o) if o.get('type') == 'image' else {'missing': True}
+        return self.drawing_of(o, para, at) if pic.get('missing') else pic
+
+    def extent(self, o):
+        """הרוחב והגובה שהפריט תופס בעמוד, בנקודות: כמו התמונה ש־object.png מחזיר."""
+        w, h, place, extra = o.get('w') or 0, o.get('h') or 0, o.get('float') or {}, o.get('extra') or {}
+        if (extra.get('hr') or {}).get('pct'):
+            w = self.width * min(100, extra['hr']['pct']) / 100  # קו מפריד: הרוחב שלו הוא חלק מהשורה
+        share = place.get('relW') or {}
+        whole = {'margin': self.width, 'page': self.paper}.get(share.get('from'))
+        if share.get('pct') and whole:
+            w = whole * share['pct'] / 100_000
+        # לקו ישר אין רוחב או גובה, ומה שנראה ממנו הוא העובי שלו
+        thick = o.get('stroke_width') or 0
+        if extra.get('arrowStart') or extra.get('arrowEnd'):
+            thick = 5 * max(thick, 2)  # ראש חץ רחב מהקו; אותו כלל כמו ב־object.png
+        w, h, turn = max(w, thick), max(h, thick), math.radians(place.get('rot') or 0)
+        c, s = abs(math.cos(turn)), abs(math.sin(turn))
+        return w * c + h * s, w * s + h * c
+
     def drawing_of(self, o, para, at):
         """פריט שהחלונית לא יודעת לצייר: כתובת שהגשר עונה עליה ב־PNG מ־WordCraft, באותו גודל."""
-        if not self.drawn or not o.get('w') or o.get('type') not in ('shape', 'chart', 'diagram', 'ink', 'picture', 'image'):
-            return {'missing': True}
-        # המפתח לפי התוכן, כדי שקריאה חוזרת של אותו מסמך תיתן אותה כתובת והחלונית לא תבקש שוב
-        base = hashlib.sha1(json.dumps(o, sort_keys=True, default=str).encode()).hexdigest()[:16]
-        key, k = base, 1
-        while key in self.drawings and self.drawings[key] != (para, at):
-            k += 1
-            key = f'{base}-{k}'
-        self.drawings[key] = (para, at)
-        return {'img': 'object/' + key, 'w': round(100 * o['w'] / self.width, 1), 'mm': mm(o['w']), 'crop': None}
+        w, h = self.extent(o)
+        if not self.drawn or not w or not h or o.get('type') not in ('image', *DRAWINGS[:3]):
+            # img – הסימן שהדף מצייר במקום הפריט, ו־missing – שייספר גם בשורת המצב
+            w, h = (w, h) if w and h else (90, 18)
+            return {'img': f'lost/{name_of(o)}/{round(mm(w))}x{round(mm(h))}', 'missing': True, 'w': round(100 * w / self.width, 1), 'mm': mm(w), 'crop': None}
+        # המפתח לפי התוכן, כדי שקריאה חוזרת של אותו מסמך תיתן אותה כתובת והחלונית לא תבקש שוב. לשני פריטים זהים תמונה אחת
+        key = hashlib.sha1(json.dumps([o, self.box_text(o)], sort_keys=True, default=str).encode()).hexdigest()[:16]
+        self.drawings.setdefault(key, {})[id(para), at] = para
+        return {'img': 'object/' + key, 'w': round(100 * w / self.width, 1), 'mm': mm(w), 'crop': None}
+
+    def boxes_in(self, o):
+        """תיבות הטקסט של פריט (חלקים של המסמך): שלו, של מה שבקבוצה, ושל מה שבתוך הטקסט שלהן."""
+        parts, todo, seen, out = self.doc.get('parts') or {}, [o], set(), []
+        while todo:
+            x = todo.pop()
+            todo += [c['obj'] for c in x.get('children') or []]
+            n = x.get('story')
+            # תיבה מקושרת מציגה את ההמשך של הטקסט שבתיבה שלפניה
+            while n is not None and n not in seen:
+                seen.add(n)
+                part = parts.get(str(n)) or {}
+                out.append(part)
+                for _, p in self.paras_in(part.get('blocks') or []):
+                    todo += p.get('objects') or []
+                n = self.linked.get(n)
+        return out
+
+    def box_text(self, o):
+        """בפריט עצמו כתוב רק מספר התיבה. בלי הטקסט והסגנונות שלו התמונה הייתה נשארת ישנה אחרי עריכה בתיבה."""
+        boxes = self.boxes_in(o)
+        if boxes and self.look_key is None:
+            self.look_key = hashlib.sha1(json.dumps(self.doc['styles'], sort_keys=True).encode()).hexdigest()
+        return [boxes, self.look_key] if boxes else None
 
     def drawing(self, key):
         """המקום ב־WordCraft של פריט שהחלונית ביקשה, או None כשהמסמך השתנה."""
-        para, at = self.drawings.get(key, (None, None))
+        (_, at), para = next(iter(self.drawings.get(key, {}).items()), ((None, None), None))
         if para is None:
             return None
         for story, paras in [('body', self.paras_in(self.doc['body']))] + [({'part': int(n)}, self.paras_in(part['blocks'])) for n, part in (self.doc.get('parts') or {}).items() if str(n).lstrip('-').isdigit()]:
@@ -195,11 +244,8 @@ class Reader:
                 style = (first.get('props') or {}).get('style') or self.normal
                 out.append({'note': f"n{what['id']}", 'sys': self.system_of(what['id']), 'runs': self.note_runs(what['id']), 'own': self.own(self.style(style)[1]),
                             'sign': self.sign(what, style, props, own, plain)})
-            elif kind == 'image':
-                pic = self.picture(what)
-                out.append(self.drawing_of(what, para, at) if pic.get('missing') else pic)
-            elif kind == 'missing':
-                out.append(self.drawing_of(what, para, at))
+            elif kind in ('image', 'missing'):
+                out.append(self.object_run(what, para, at))
         return out
 
     def sign(self, ref, style, props, own, plain):
@@ -391,6 +437,10 @@ class Reader:
                 runs.pop()
                 if not runs and not self.breaks[i]:
                     data = []
+            # פסקה שיש בה רק פריט מוסתר: החלונית משמיטה תמונה שעומדת לבדה ולא הגיעה, והשורה הייתה נעלמת. מעבר שורה הוא גם תו אחד,
+            # והפסקה נראית כמו פסקה ריקה; לפי hidden הכלים (editor.js) יודעים שיש בה פריט
+            if data and [r.get('img') for r in data[0].get('runs') or []] == ['hidden/']:
+                data[0]['runs'] = [{'br': True, 'hidden': True}]
         else:
             data = []
         for n, here in self.found:
@@ -409,7 +459,11 @@ class Reader:
         last = doc['lastSection']
         section = next((b['section'] for b in doc['body'] if b.get('section')), last)
         self.width = max(50, section['pageW'] - section['marginLeft'] - section['marginRight'] - (section.get('gutter') or 0))
+        self.paper = section['pageW']
         self.note_block, self.note_cell, self.skips = {}, {}, {}
+        # כל קריאה מתחילה מחדש: פריט שזז בתוך הפסקה או נמחק לא משאיר אחריו מקום ישן
+        self.drawings, self.look_key = {}, None
+        self.linked = {(part.get('body') or {}).get('next'): int(n) for n, part in (doc.get('parts') or {}).items() if (part.get('body') or {}).get('next') is not None}
         self.label = self.number()
         ends = [b['kind'] == 'para' and b['text'].endswith('\f') for b in doc['body']]
         self.breaks = [False] + ends[:-1]
@@ -461,10 +515,17 @@ class Reader:
 
     def one(self, story, path, para):
         """רק הפסקה הזאת השתנתה."""
-        self.stored(story, path).update({k: para.get(k) for k in ('text', 'runs', 'props', 'objects')})
+        stored = self.stored(story, path)
+        stored.update({k: para.get(k) for k in ('text', 'runs', 'props', 'objects')})
         i = path[0] if story == 'body' else self.note_block.get(story['part'])
         if i is None:
             return None
+        # המקומות של הפריטים בפסקה הזאת השתנו; אלה שנשארו נרשמים שוב ב־block
+        for key, places in list(self.drawings.items()):
+            for spot in [s for s, p in places.items() if p is stored]:
+                del places[spot]
+            if not places:
+                del self.drawings[key]
         data = self.block(i)
         text = json.dumps(data, ensure_ascii=False)
         if text == self.items[i][1]:
