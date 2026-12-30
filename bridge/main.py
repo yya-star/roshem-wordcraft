@@ -57,11 +57,13 @@ GAP = 0.04  # אחרי שינוי – הפסקה קטנה, כדי ששינויי
 CALM = 0.25  # שינוי שאינו הקלדה בפסקה אחת נקרא אחרי שקט כזה
 CHECK = 1.2  # אחרי הפסקה כזאת בכתיבה כל המסמך נקרא שוב, למקרה שמשהו לא נתפס
 LONGEST = 900_000  # שורה ארוכה ממיליון תווים נדחית בערוץ
+PLACES = 20_000  # תוצאות חיפוש של פסקה אחת בבקשה אחת, כדי שגם פסקה ענקית תיכנס בשורה כזאת
 # התשובות של file.save עם ifUnchanged (גם ב־0.22.0 הרשמית): הקובץ שונה בחוץ, או שאין רישום שלו להשוות אליו
 OTHERS = 'was changed or removed by another program'
 UNCHECKED = 'could not be checked against the file'
 # כך עונה גרסה שאין בה ui.save (0.22.0 הרשמית): הפקודה לא מוכרת
 USER_SAVE = 'unknown command `ui.save`'
+MARKS = 'unknown command `view.markFound`'  # כנ"ל: בגרסה בלי הפקודה התוצאות מסומנות רק בעימוד
 NOT_RUN = 'timeout: not run'  # כך WordCraft עונה כשהחלון לא צייר בזמן: ממוזער, מכוסה, או מחשב עמוס
 KEPT = 'המסמך לא נשמר: תוכנה אחרת שינתה או מחקה את הקובץ מאז שנפתח או נשמר כאן, ולכן לא נכתב עליו דבר. ' \
        'השינויים שלכם עדיין פתוחים. כדי לשמור את שתי הגרסאות, השתמשו ב"שמירה בשם" בחלון WordCraft.'
@@ -84,6 +86,9 @@ class Bridge:
         self.copy = Path(tempfile.mkdtemp(prefix='roshem-wc-')) / 'doc.json'
         self.times = []
         self.user_save = None  # האם יש ב־WordCraft ui.save; None – עוד לא ידוע
+        self.edition = 0  # מספר השליחה האחרונה של המסמך: תוצאות של חיפוש בטקסט קודם אינן מסומנות
+        self.found, self.marked, self.can_mark = [], [], True  # תוצאות החיפוש שהחלונית ביקשה לסמן, ומה שנשלח בשבילן ל־WordCraft
+        self.found_in = 0  # ובאיזו שליחה היא חיפשה אותן
 
     # ---- WordCraft
     def open(self, url=None):
@@ -175,6 +180,7 @@ class Bridge:
                         with self.lock:
                             self.reader.reset()
                             self.layout = self.caret = None
+                            self.found, self.marked = [], []  # היו של המסמך הקודם, ו־WordCraft לא מראה אותם באחר
                         due = now
                 asks = [execute('document.selection'), execute('edit.undoHistory')]
                 if spot:
@@ -259,7 +265,40 @@ class Bridge:
     # ---- חלון העימוד
     def send(self, data, started):
         if data:
-            self.tell({'type': 'document', 'data': data, 'title': self.title, 'at': time.time() - (time.monotonic() - started)})
+            self.edition += 1
+            self.tell({'type': 'document', 'data': data, 'edition': self.edition, 'title': self.title, 'at': time.time() - (time.monotonic() - started)})
+        elif self.found and self.found_in == self.edition and self.reader.found_in(self.found) != self.marked:
+            # השתנה משהו שהחלונית לא רואה (סימנייה, למשל), ולכן היא לא תחפש שוב; המקומות בבתים זזו
+            self.mark(self.found)
+
+    def mark(self, hits):
+        """תוצאות החיפוש מסומנות בדפי הכתיבה. סימון על המסך בלבד: כישלון שלו נרשם ביומן ולא מפריע לחיפוש."""
+        if self.reader.doc is None or not self.can_mark:
+            return
+        self.found, self.marked, self.found_in = hits, self.reader.found_in(hits), self.edition
+        asks, part, long = [], [], 0
+        for p in self.marked:
+            for i in range(0, len(p['at']), PLACES):
+                piece = p | {'at': p['at'][i:i + PLACES]}
+                n = len(json.dumps(piece, ensure_ascii=False))
+                if part and long + n > LONGEST:
+                    asks, part, long = asks + [part], [], 0
+                part.append(piece)
+                long += n
+        asks.append(part)  # גם רשימה ריקה: היא מוחקת את הסימון
+        try:
+            # doc: מסמך אחר שנפתח בינתיים לא יקבל סימנים של זה
+            self.channel.many([('engine.execute', {'doc': self.document, 'command': 'view.markFound', 'params': {'paras': part, 'add': i > 0}})
+                               for i, part in enumerate(asks)])
+        except (CommandError, OSError) as e:
+            self.can_mark = MARKS not in str(e)
+            if not self.can_mark:
+                self.found, self.marked = [], []  # ואין מה לחשב שוב בכל קריאה
+            log.info('mark: %s', e)
+
+    def unmark(self):
+        if self.found:
+            self.mark([])
 
     def tell(self, message):
         for q in list(self.pages):
@@ -270,11 +309,12 @@ class Bridge:
         if self.fonts is None:
             self.fonts = fonts.shown(ROOT / 'pane/pane/fonts.css')
         with self.lock:
+            self.unmark()  # דף שנטען מחדש מתחיל כשהחיפוש סגור
             q.put({'type': 'fonts', 'list': self.fonts})
             q.put({'type': 'templates', 'list': templates.texts()})
             if self.reader.doc:
                 q.put(self.look())
-                q.put({'type': 'document', 'data': self.reader.everything(), 'title': self.title, 'at': time.time()})
+                q.put({'type': 'document', 'data': self.reader.everything(), 'edition': self.edition, 'title': self.title, 'at': time.time()})
                 if self.caret:
                     q.put(self.caret)
             self.pages.append(q)
@@ -318,13 +358,17 @@ class Bridge:
         with self.lock:
             if kind == 'resend':
                 if self.reader.doc:
-                    self.tell({'type': 'document', 'data': self.reader.everything(), 'title': self.title, 'at': time.time(), 'again': True})
+                    self.tell({'type': 'document', 'data': self.reader.everything(), 'edition': self.edition, 'title': self.title, 'at': time.time(), 'again': True})
                 return
             if kind == 'settings':
                 if m['text'] != self.layout:
                     self.layout = m['text']
                     self.keep(m['text'], bool(m.get('quiet')))
                 return
+            if kind == 'found':
+                if m['hits'] and m['edition'] != self.edition:
+                    return  # חיפוש בטקסט שכבר השתנה (החלפה): מסמך חדש בדרך לחלונית, והיא תחפש בו שוב
+                return self.mark(m['hits'])
             if kind in ('template-save', 'template-drop'):
                 templates.save(m['id'], m['name'], m['text']) if kind == 'template-save' else templates.drop(m['id'])
                 return
@@ -481,7 +525,10 @@ def handler(bridge, key):
             except OSError:
                 pass
             finally:
-                bridge.pages.remove(q)
+                with bridge.lock:
+                    bridge.pages.remove(q)
+                    if not bridge.pages:
+                        bridge.unmark()
 
         def do_POST(self):
             if self.mine() != 'do':

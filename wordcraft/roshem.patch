@@ -1705,6 +1705,104 @@ index cc0689e..0d9dc9b 100644
          CommandSpec::new("picture.corrections", "Corrections", "Picture Format › Adjust", |s, v| {
              each_picture(s, |s| {
                  let b = p::f32(v, "brightness").unwrap_or(0.0).clamp(-100.0, 100.0);
+diff --git a/crates/engine/src/cmd/packs.rs b/crates/engine/src/cmd/packs.rs
+index 22c6310..bf68fd7 100644
+--- a/crates/engine/src/cmd/packs.rs
++++ b/crates/engine/src/cmd/packs.rs
+@@ -11,12 +11,16 @@ use crate::{CmdError, CmdResult, CommandSpec, Session, p};
+ pub fn specs() -> Vec<CommandSpec> {
+     vec![
+         CommandSpec::new("proof.packs", "Language Packs", "File › Options › Language", list)
+-            .params(r#"{"refresh"?: bool (fetch the pinned index again; only while downloading is on; in the app it runs in the background: see "refreshing")} — opens nothing. Returns {"packs": [{"locale", "name", "size" (bytes), "licence" (SPDX), "class", "source" (where the data comes from), "archive" (the download), "spelling", "hyphenation", "installed"}], "languages": [{"tags", "pack", "installed", "size", "proofing" (built_in, installed, own_dictionary, system_dictionary, install, grammar_built_in, not_available), "default"}] (Options › Language › Your languages), "installed": [{"locale", "name", "licence"}], "installing": [{"locale", "done", "total"} (bytes)], "refreshing": bool, "errors": {locale or "" (the list): message} (the last failure of each), "index_override": string|null (a test index in use instead of the pinned one), "network": bool (downloading on), "available": bool (a font store to install into)}"#)
++            .params(r#"{"refresh"?: bool (fetch the pinned index again; only while downloading is on; in the app it runs in the background: see "refreshing")} — opens nothing. Returns {"packs": [{"locale", "name", "size" (bytes), "licence" (SPDX), "class", "source" (where the data comes from), "archive" (the download), "spelling", "hyphenation", "installed"}], "languages": [{"tags", "pack", "installed", "size", "proofing" (built_in, installed, own_dictionary, system_dictionary, install, grammar_built_in, not_available), "default"}] (Options › Language › Your languages), "installed": [{"locale", "name", "licence"}], "installing": [{"locale", "done", "total"} (bytes)], "refreshing": bool, "errors": {locale or "" (the list): message} (the last failure of each), "index_override": string|null (a test index in use instead of the pinned one), "network": bool (downloading on), "closedOffers": [locale] (the bar over the page doesn't offer these), "available": bool (a font store to install into)}"#)
+             .pure(),
+         CommandSpec::new("proof.installPack", "Install Language Pack", "File › Options › Language", install)
+             .params(r#"{"locale": string (a pack's locale from proof.packs, like nl or pt-pt)} — downloads, verifies (sha256) and installs it; spelling and hyphenation in that language use it at once. Needs downloading on (only the person in the app can turn it on). Opens nothing. In the app it runs in the background and returns {"started": true}: follow it with proof.packs ("installing", then "installed" or "errors"); elsewhere it returns when installed."#)
+             .pure()
+             .when(available),
++        CommandSpec::new("proof.closePackOffer", "Don't Offer This Language Pack", "File › Options › Language", close_offer)
++            .params(r#"{"locale": string (a pack's, or a language tag), "value"?: bool (default true; false offers it again)} — the bar over the page that offers a missing pack no longer does for this language, in any document. The pack can still be installed. Opens nothing."#)
++            .pure()
++            .when(available),
+         CommandSpec::new("proof.removePack", "Remove Language Pack", "File › Options › Language", remove)
+             .params(r#"{"locale": string} — removes the installed pack. Opens nothing."#)
+             .pure()
+@@ -63,6 +67,7 @@ fn list(s: &mut Session, v: &Value) -> CmdResult {
+         "network": backend.as_ref().is_some_and(|b| b.network_on()),
+         // The packs come from a test index (`CRAFT_LANGUAGE_PACK_INDEX`), not the pinned one.
+         "index_override": packs::index_override(),
++        "closedOffers": s.prefs.closed_pack_offers,
+         "available": backend.is_some(),
+     }))
+ }
+@@ -82,6 +87,24 @@ fn install(s: &mut Session, v: &Value) -> CmdResult {
+     Ok(json!({"locale": done.locale, "name": done.name, "licence": done.licence, "installed": true}))
+ }
+ 
++/// The missing-pack bar's ×: a preference, so the front end saves it with the others.
++fn close_offer(s: &mut Session, v: &Value) -> CmdResult {
++    let locale = locale_param(v)?;
++    let close = p::bool(v, "value").unwrap_or(true);
++    let closed = &mut s.prefs.closed_pack_offers;
++    // Offered again: also what was closed by another tag of the same language, before the list of
++    // packs was known (`he-il` for `he`).
++    let same = |l: &String| packs::tag_closed(std::slice::from_ref(l), &locale) || packs::tag_closed(std::slice::from_ref(&locale), l);
++    closed.retain(|l| *l != locale && (close || !same(l)));
++    if close {
++        if closed.len() >= packs::MAX_CLOSED_OFFERS {
++            closed.remove(0);
++        }
++        closed.push(locale.clone());
++    }
++    Ok(json!({"locale": locale, "closed": close}))
++}
++
+ fn remove(s: &mut Session, v: &Value) -> CmdResult {
+     let locale = locale_param(v)?;
+     packs::remove(&locale).map_err(CmdError::Failed)?;
+@@ -149,6 +172,42 @@ mod tests {
+         });
+     }
+ 
++    /// The bar's × is a preference: no edit, no layout, and it leaves installing alone.
++    #[test]
++    fn closing_an_offer_is_kept_by_language() {
++        let mut b = FixedBackend::sample();
++        for locale in ["de", "de-ch"] {
++            b.packs.push(packs::Pack { locale: locale.into(), ..b.packs[0].clone() });
++        }
++        with_backend(b, |s, _| {
++            let pack = |l: &str| packs::available().into_iter().find(|p| p.locale == l).unwrap();
++            let (rev, dirty) = (s.rev(), s.dirty);
++            let r = s.run("proof.closePackOffer", &json!({"locale": "NL"})).unwrap();
++            assert_eq!(r, json!({"locale": "nl", "closed": true}));
++            s.run("proof.closePackOffer", &json!({"locale": "nl"})).unwrap();
++            assert_eq!(s.run("proof.packs", &json!({})).unwrap()["closedOffers"], json!(["nl"]), "once");
++            assert_eq!((s.rev(), s.dirty), (rev, dirty), "no edit");
++            // Closed with the list known, or before it: the same language either way.
++            assert!(packs::offer_closed(&s.prefs.closed_pack_offers, &pack("nl")));
++            assert!(packs::tag_closed(&s.prefs.closed_pack_offers, "nl-NL"));
++            assert!(!packs::offer_closed(&s.prefs.closed_pack_offers, &pack("pl")) && !packs::tag_closed(&s.prefs.closed_pack_offers, "pl-PL"));
++            // A regional pack is its own: Swiss German, by its tag, leaves German.
++            s.run("proof.closePackOffer", &json!({"locale": "de-CH"})).unwrap();
++            assert!(packs::offer_closed(&s.prefs.closed_pack_offers, &pack("de-ch")));
++            assert!(!packs::offer_closed(&s.prefs.closed_pack_offers, &pack("de")), "German is still offered");
++            s.run("proof.closePackOffer", &json!({"locale": "nl", "value": false})).unwrap();
++            assert!(!packs::offer_closed(&s.prefs.closed_pack_offers, &pack("nl")), "offered again");
++            s.run("proof.closePackOffer", &json!({"locale": "nl-NL"})).unwrap();
++            s.run("proof.closePackOffer", &json!({"locale": "nl", "value": false})).unwrap();
++            assert!(!packs::offer_closed(&s.prefs.closed_pack_offers, &pack("nl")), "also when closed by another tag of it");
++            // It can't grow without end.
++            for n in 0..packs::MAX_CLOSED_OFFERS * 2 {
++                s.run("proof.closePackOffer", &json!({"locale": format!("x{n}")})).unwrap();
++            }
++            assert_eq!(s.prefs.closed_pack_offers.len(), packs::MAX_CLOSED_OFFERS);
++        });
++    }
++
+     /// The bar's missing-pack cache keys on `index_generation`, so a refresh that returns a list
+     /// of the same length must still change it (CodeRabbit on #5208).
+     #[test]
 diff --git a/crates/engine/src/cmd/para.rs b/crates/engine/src/cmd/para.rs
 index 2fa63dc..73b3949 100644
 --- a/crates/engine/src/cmd/para.rs
@@ -2578,6 +2676,199 @@ index 7e0b7fd..cbd4eb3 100644
      let (from, rep) = match found {
          Some(r) => (start, Some(r)),
          None if ac.replace_text && word.len() > 3 && word.ends_with("...") => (start + word.len() - 3, Some("…".to_string())),
+diff --git a/crates/engine/src/cmd/view.rs b/crates/engine/src/cmd/view.rs
+index 22c181a..7cdc9ed 100644
+--- a/crates/engine/src/cmd/view.rs
++++ b/crates/engine/src/cmd/view.rs
+@@ -25,6 +25,9 @@ pub fn specs() -> Vec<CommandSpec> {
+         })
+         .key("Mod+Shift+8 / Mod+8")
+         .pure(),
++        CommandSpec::new("view.markFound", "Highlight All", "Home › Editing › Find", crate::found_marks::mark_found)
++            .params(r#"{"paras"?: [{"story"?: "body" | {"part": n}, "path": [n, …], "len"?: bytes of the paragraph's text, "at": [[from, to], …] (byte ranges)}] (shown on the page as found, instead of the last ones; [] clears), "add"?: bool (keep the last ones too), "list"?: bool (return the places shown now)} — for a program that searches by its own rules. On the screen only: the document, its undo steps and the user's own Find don't change. A paragraph of another length than `len`, and one edited later, isn't marked. Returns {"marked": n, "dropped": n}, with `list` {"paras": […]}"#)
++            .pure(),
+         CommandSpec::new("view.printLayout", "Print Layout", "View › Views", |s, _| mode(s, ViewMode::Print, false)).key("Mod+Alt+P").pure(),
+         CommandSpec::new("view.webLayout", "Web Layout", "View › Views", |s, _| mode(s, ViewMode::Web, false)).pure(),
+         CommandSpec::new("view.draft", "Draft", "View › Views", |s, _| mode(s, ViewMode::Draft, false)).key("Mod+Alt+N").pure(),
+diff --git a/crates/engine/src/found_marks.rs b/crates/engine/src/found_marks.rs
+new file mode 100644
+index 0000000..7138d25
+--- /dev/null
++++ b/crates/engine/src/found_marks.rs
+@@ -0,0 +1,173 @@
++//! The places a program working beside the page asks the window to show as found
++//! (`view.markFound`): the search of the Roshem pane marks its results on the page with it.
++//!
++//! They are drawn on the screen only. Nothing of the document, its undo steps or its saved file
++//! knows of them, and the user's own Find keeps its results.
++
++use std::collections::HashMap;
++use std::hash::{DefaultHasher, Hash, Hasher};
++
++use serde_json::{Value, json};
++use wordcraft_doc::{Paragraph, Path, StoryRef};
++
++use crate::{CmdError, CmdResult, Session, p};
++
++/// The most places kept. Every letter of a long book is fewer; past it they are dropped, and the
++/// command says how many.
++const MAX_PLACES: usize = 500_000;
++
++/// The marks of one document. A single set serves the window: a program marks what it searched,
++/// and the marks show only while that document does.
++#[derive(Clone, Debug, Default)]
++pub struct FoundMarks {
++    document: u64,
++    /// The document revision the paragraphs were last compared at.
++    checked: u64,
++    generation: u64,
++    places: usize,
++    paras: HashMap<StoryRef, HashMap<Path, MarkedPara>>,
++}
++
++#[derive(Clone, Debug)]
++struct MarkedPara {
++    /// [`Paragraph::rev`] when last found unchanged.
++    rev: u64,
++    len: usize,
++    text: u64,
++    /// Byte ranges, in the order given.
++    at: Vec<(usize, usize)>,
++    /// Whether the paragraph there now is still the one that was marked. One that changed keeps
++    /// its marks hidden, so Undo shows them again.
++    live: bool,
++}
++
++impl FoundMarks {
++    /// Changes whenever other places show.
++    pub fn generation(&self) -> u64 {
++        self.generation
++    }
++
++    /// The byte ranges to show in the paragraph at `path` of `story`.
++    pub fn at(&self, story: StoryRef, path: &Path) -> &[(usize, usize)] {
++        self.paras.get(&story).and_then(|paras| paras.get(path)).filter(|p| p.live).map_or(&[], |p| p.at.as_slice())
++    }
++
++    fn clear(&mut self) {
++        self.paras.clear();
++        self.places = 0;
++    }
++
++    fn list(&self) -> Vec<Value> {
++        let mut live: Vec<(&StoryRef, &Path, &MarkedPara)> =
++            self.paras.iter().flat_map(|(s, paras)| paras.iter().filter(|(_, p)| p.live).map(move |(path, p)| (s, path, p))).collect();
++        live.sort_by_key(|(s, path, _)| (**s, *path));
++        live.into_iter().map(|(story, path, p)| json!({"story": story, "path": path, "len": p.len, "at": p.at})).collect()
++    }
++}
++
++fn text_hash(text: &str) -> u64 {
++    let mut h = DefaultHasher::new();
++    text.hash(&mut h);
++    h.finish()
++}
++
++impl Session {
++    /// The marks to show in the active document; `None` with none. The paragraphs are compared
++    /// with the marked ones once per revision.
++    pub fn found_marks(&mut self) -> Option<&FoundMarks> {
++        if self.found_marks.places == 0 || self.found_marks.document != self.document_id() {
++            return None;
++        }
++        if self.found_marks.checked != self.rev() {
++            let mut changed = false;
++            for (story, paras) in &mut self.found_marks.paras {
++                for (path, marked) in paras {
++                    let live = match self.doc.para(*story, path) {
++                        Some(now) if now.rev == marked.rev => true,
++                        Some(now) if now.text.len() == marked.len && text_hash(&now.text) == marked.text => {
++                            marked.rev = now.rev;
++                            true
++                        }
++                        _ => false,
++                    };
++                    changed |= live != marked.live;
++                    marked.live = live;
++                }
++            }
++            self.found_marks.checked = self.rev();
++            self.found_marks.generation = self.found_marks.generation.wrapping_add(u64::from(changed));
++        }
++        Some(&self.found_marks)
++    }
++
++    /// Adds the ranges of `at` that fall inside `para` on character boundaries.
++    fn mark_para(marks: &mut FoundMarks, story: StoryRef, path: Path, para: &Paragraph, at: &[Value]) -> usize {
++        let room = MAX_PLACES.saturating_sub(marks.places);
++        let end = |v: &Value| v.as_u64().and_then(|n| usize::try_from(n).ok()).filter(|n| para.text.is_char_boundary(*n));
++        let ranges: Vec<(usize, usize)> = at
++            .iter()
++            .filter_map(|r| match r.as_array()?.as_slice() {
++                [from, to] => Some((end(from)?, end(to)?)).filter(|(from, to)| from < to),
++                _ => None,
++            })
++            .take(room)
++            .collect();
++        if ranges.is_empty() {
++            return 0;
++        }
++        let n = ranges.len();
++        let text = text_hash(&para.text);
++        let entry = marks.paras.entry(story).or_default().entry(path).or_insert_with(|| MarkedPara {
++            rev: para.rev,
++            len: para.text.len(),
++            text,
++            at: Vec::new(),
++            live: true,
++        });
++        if entry.len != para.text.len() || entry.text != text {
++            marks.places -= entry.at.len();
++            *entry = MarkedPara { rev: para.rev, len: para.text.len(), text, at: Vec::new(), live: true };
++        }
++        entry.at.extend(ranges);
++        marks.places += n;
++        n
++    }
++}
++
++/// `view.markFound`.
++pub(crate) fn mark_found(s: &mut Session, v: &Value) -> CmdResult {
++    let mut out = json!({});
++    if let Some(paras) = v.get("paras") {
++        let paras = paras.as_array().ok_or_else(|| CmdError::Params("`paras` must be a list".into()))?;
++        let mut marks = std::mem::take(&mut s.found_marks);
++        if p::bool(v, "add") != Some(true) || marks.document != s.document_id() {
++            marks.clear();
++        }
++        // The marks that stay are compared again with the document of this moment.
++        marks.document = s.document_id();
++        marks.checked = s.rev().wrapping_sub(1);
++        marks.generation = marks.generation.wrapping_add(1);
++        let (mut marked, mut asked) = (0_usize, 0_usize);
++        for one in paras {
++            let at = one.get("at").and_then(Value::as_array).map_or(&[][..], Vec::as_slice);
++            asked += at.len();
++            let story = one.get("story").map_or(Some(StoryRef::Body), |v| serde_json::from_value(v.clone()).ok());
++            let path: Option<Path> = one.get("path").and_then(|v| serde_json::from_value(v.clone()).ok());
++            let (Some(story), Some(path)) = (story, path) else { continue };
++            // Another length: the caller read the paragraph before it changed, so its places are
++            // of other text.
++            let Some(para) = s.doc.para(story, &path).filter(|q| one.get("len").and_then(Value::as_u64).is_none_or(|n| n == q.text.len() as u64))
++            else {
++                continue;
++            };
++            marked += Session::mark_para(&mut marks, story, path, para, at);
++        }
++        s.found_marks = marks;
++        out = json!({"marked": marked, "dropped": asked - marked});
++    }
++    if p::bool(v, "list") == Some(true) {
++        let paras = s.found_marks().map(FoundMarks::list).unwrap_or_default();
++        out["paras"] = Value::Array(paras);
++    }
++    Ok(out)
++}
 diff --git a/crates/engine/src/io.rs b/crates/engine/src/io.rs
 index 5f6c000..56e7926 100644
 --- a/crates/engine/src/io.rs
@@ -2613,10 +2904,18 @@ index 5f6c000..56e7926 100644
      #[cfg(not(target_arch = "wasm32"))]
      fn of(meta: &std::fs::Metadata) -> FileStamp {
 diff --git a/crates/engine/src/lib.rs b/crates/engine/src/lib.rs
-index 288aa66..f2581c1 100644
+index 288aa66..06d7897 100644
 --- a/crates/engine/src/lib.rs
 +++ b/crates/engine/src/lib.rs
-@@ -36,7 +36,7 @@ use std::collections::HashMap;
+@@ -11,6 +11,7 @@ pub mod cmd;
+ pub mod custom_dict;
+ pub(crate) mod doc_state;
+ pub mod file_access;
++pub mod found_marks;
+ pub(crate) mod ime;
+ pub mod io;
+ mod io_ext;
+@@ -36,7 +37,7 @@ use std::collections::HashMap;
  use serde_json::Value;
  
  pub use io::Password;
@@ -2650,10 +2949,28 @@ index 7e13c40..c855379 100644
  /// ([`set_bookmark_error`]); `None` until the shell sets it (English).
  static BOOKMARK_ERROR: RwLock<Option<Arc<str>>> = RwLock::new(None);
 diff --git a/crates/engine/src/packs.rs b/crates/engine/src/packs.rs
-index b28eb2c..1ec6379 100644
+index b28eb2c..555e6e2 100644
 --- a/crates/engine/src/packs.rs
 +++ b/crates/engine/src/packs.rs
-@@ -720,7 +720,8 @@ pub fn caret_language(s: &Session) -> Option<String> {
+@@ -637,14 +637,13 @@ pub fn document_languages(s: &Session) -> Vec<String> {
+         let style = p.props.style.as_deref();
+         for (range, c) in p.run_ranges() {
+             let Some(text) = p.text.get(range) else { continue };
+-            if !text.chars().any(char::is_alphabetic) {
+-                continue;
+-            }
++            let Some(letter) = text.chars().find(|c| c.is_alphabetic()) else { continue };
+             let rc = s.doc.styles.resolve_char_in(style, None, c);
+             if rc.no_proof {
+                 continue;
+             }
+-            let tag = rc.lang.unwrap_or_else(|| "en-US".into());
++            // A run of Hebrew or Arabic is proofed in its complex-script language, as the caret in it is.
++            let tag = crate::cmd::proof_lang::char_lang(&rc, letter).unwrap_or_else(|| "en-US".into());
+             if !out.contains(&tag) {
+                 out.push(tag);
+                 if out.len() >= MAX_DOC_LANGUAGES {
+@@ -720,7 +719,8 @@ pub fn caret_language(s: &Session) -> Option<String> {
      if rc.no_proof {
          return None;
      }
@@ -2663,6 +2980,98 @@ index b28eb2c..1ec6379 100644
  }
  
  /// The languages the missing-pack bar looks at: the body text's ([`document_languages`]), then
+@@ -735,6 +735,27 @@ pub fn wanted_languages(s: &Session) -> Vec<String> {
+     out
+ }
+ 
++/// The most closed offers kept ([`crate::Prefs::closed_pack_offers`]); there are fewer packs.
++pub const MAX_CLOSED_OFFERS: usize = 200;
++
++/// Whether the person closed the missing-pack bar for `pack`: for the pack itself, or for a
++/// language tag it serves, closed before the list was known (`kl-gl` for `kl`). Closing `de-ch`
++/// leaves `de`: a closed tag is the pack it finds in the whole list.
++pub fn offer_closed(closed: &[String], pack: &Pack) -> bool {
++    if closed.is_empty() {
++        return false;
++    }
++    let index = INDEX.lock().unwrap_or_else(PoisonError::into_inner);
++    let index = index.as_deref().unwrap_or_default();
++    closed.iter().any(|tag| *tag == pack.locale || pack_for_tag(tag, index).is_some_and(|p| p.locale == pack.locale))
++}
++
++/// Whether the person closed the missing-pack bar for the language `tag`, asked while there is no
++/// list of packs: as that tag, or as the pack it may have (`he` for `he-IL`).
++pub fn tag_closed(closed: &[String], tag: &str) -> bool {
++    !closed.is_empty() && pack_candidates(tag).iter().any(|c| closed.contains(c))
++}
++
+ /// The packs the document's text (or the caret's typing language) asks for that are available
+ /// and not installed: what the missing-pack bar offers. Never a language without a pack, nor one
+ /// proofing can't use.
+diff --git a/crates/engine/src/prefs.rs b/crates/engine/src/prefs.rs
+index 40d09fc..d316af8 100644
+--- a/crates/engine/src/prefs.rs
++++ b/crates/engine/src/prefs.rs
+@@ -72,6 +72,11 @@ pub struct Prefs {
+     pub ignore_uppercase: bool,
+     pub ignore_numbers: bool,
+     pub ignore_internet: bool,
++    /// The Language packs whose missing-pack bar was closed (`proof.closePackOffer`): pack locales,
++    /// or language tags closed before the list of packs was known. The bar never offers them
++    /// again; File › Options › Language still does.
++    #[serde(deserialize_with = "lenient_closed_offers")]
++    pub closed_pack_offers: Vec<String>,
+     /// AutoCorrect Options: replacements, capitalization and AutoFormat As You Type (per user, as
+     /// in Word). A damaged saved value reads as the defaults.
+     #[serde(deserialize_with = "crate::cmd::tools::lenient_autocorrect")]
+@@ -106,6 +111,7 @@ impl Default for Prefs {
+             ignore_internet: true,
+             detect_language: true,
+             default_language: None,
++            closed_pack_offers: Vec::new(),
+             autocorrect: Default::default(),
+         }
+     }
+@@ -128,6 +134,19 @@ fn lenient_default_language<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Op
+     Ok(value.as_str().and_then(wordcraft_proof::lang::normalize_tag))
+ }
+ 
++/// The closed offers that can be a pack's locale or a language tag, without repeats and at most
++/// [`crate::packs::MAX_CLOSED_OFFERS`]; anything else saved there is ignored.
++fn lenient_closed_offers<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<String>, D::Error> {
++    let value = serde_json::Value::deserialize(d)?;
++    let mut out: Vec<String> = Vec::new();
++    for tag in value.as_array().into_iter().flatten().filter_map(serde_json::Value::as_str) {
++        if crate::packs::valid_locale(tag) && !out.iter().any(|t| t == tag) && out.len() < crate::packs::MAX_CLOSED_OFFERS {
++            out.push(tag.to_string());
++        }
++    }
++    Ok(out)
++}
++
+ fn lenient_paper_color<'de, D: serde::Deserializer<'de>>(d: D) -> Result<crate::cmd::view::PaperColor, D::Error> {
+     let value = serde_json::Value::deserialize(d)?;
+     Ok(serde_json::from_value(value).unwrap_or_default())
+@@ -150,6 +169,19 @@ mod tests {
+     use super::Prefs;
+     use crate::cmd::view::ReadPageColor;
+ 
++    #[test]
++    fn closed_pack_offers_load_from_old_and_damaged_prefs() {
++        let old: Prefs = serde_json::from_str(r#"{"checkSpelling":false}"#).unwrap();
++        assert!(old.closed_pack_offers.is_empty());
++        for bad in [r#"{"closedPackOffers":"he","checkSpelling":false}"#, r#"{"closedPackOffers":[5,null,"","../x","HE"],"checkSpelling":false}"#] {
++            let prefs: Prefs = serde_json::from_str(bad).unwrap();
++            assert!(prefs.closed_pack_offers.is_empty() && !prefs.check_spelling, "{bad}");
++        }
++        let saved: Prefs = serde_json::from_str(r#"{"closedPackOffers":["he","kl-gl","he"]}"#).unwrap();
++        assert_eq!(saved.closed_pack_offers, ["he", "kl-gl"]);
++        assert_eq!(serde_json::to_value(saved).unwrap()["closedPackOffers"], serde_json::json!(["he", "kl-gl"]));
++    }
++
+     #[test]
+     fn read_page_color_loads_from_old_and_damaged_prefs() {
+         let old: Prefs = serde_json::from_str(r#"{"checkSpelling":false}"#).unwrap();
 diff --git a/crates/engine/src/ribbon.rs b/crates/engine/src/ribbon.rs
 index b0d94d2..9a7db9b 100644
 --- a/crates/engine/src/ribbon.rs
@@ -2679,10 +3088,19 @@ index b0d94d2..9a7db9b 100644
  pub const CONTEXTUAL_TABS: [&str; 7] =
      ["Table Design", "Table Layout", "Picture Format", "Shape Format", "Equation", "Chart Design", "SmartArt Design"];
 diff --git a/crates/engine/src/session.rs b/crates/engine/src/session.rs
-index 32de5ad..dc13b5a 100644
+index 32de5ad..a50ee26 100644
 --- a/crates/engine/src/session.rs
 +++ b/crates/engine/src/session.rs
-@@ -262,6 +262,11 @@ pub struct Session {
+@@ -103,6 +103,8 @@ pub struct Session {
+     /// Items collected by Copy and Cut this session, for the Clipboard pane.
+     pub clip_history: crate::cmd::edit::ClipHistory,
+     pub find: FindState,
++    /// Places a program beside the page shows as found (`view.markFound`), stamped with their document.
++    pub(crate) found_marks: crate::found_marks::FoundMarks,
+     /// Page x the caret tries to keep on Up/Down.
+     pub goal_x: Option<f32>,
+     /// Page the caret was last on (headers/footers repeat on many pages).
+@@ -262,6 +264,11 @@ pub struct Session {
      /// `None` is WordCraft's default, US English. The front end sets it from the interface
      /// language with [`Session::set_editing_language`] (a Polish interface writes Polish).
      pub editing_lang: Option<String>,
@@ -2694,7 +3112,7 @@ index 32de5ad..dc13b5a 100644
      /// Editing inside an equation: which one and the caret in it.
      pub math: Option<MathEdit>,
      /// The running command left the equation being edited before it ran (see [`Session::run`]),
-@@ -312,6 +317,15 @@ impl Session {
+@@ -312,6 +319,15 @@ impl Session {
      /// File name of the persisted custom dictionary inside the settings folder.
      pub const USER_DICT_FILE: &str = "custom-dictionary.txt";
  
@@ -2711,11 +3129,15 @@ index 32de5ad..dc13b5a 100644
      pub fn keymap(&self) -> &craft_keymap::Overrides {
          &self.keymap
 diff --git a/crates/engine/src/session/documents.rs b/crates/engine/src/session/documents.rs
-index 4d6076c..8dc0fc6 100644
+index 4d6076c..3356b9c 100644
 --- a/crates/engine/src/session/documents.rs
 +++ b/crates/engine/src/session/documents.rs
-@@ -296,6 +296,7 @@ impl Session {
+@@ -294,8 +294,11 @@ impl Session {
+             keymap: _,
+             // Stamped with the document id and revision, so one cache serves every document.
              findings: _,
++            // Stamped with its document, so it never shows in another one.
++            found_marks: _,
              ribbon: _,
              editing_lang: _,
 +            editing_lang_bidi: _,
@@ -2789,11 +3211,14 @@ index d27ea1d..b9b570e 100644
              // Not an edit: the document is as untouched as it was.
              if self.made_rev == self.rev.wrapping_sub(1) {
 diff --git a/crates/engine/src/session/lifecycle.rs b/crates/engine/src/session/lifecycle.rs
-index 778285d..5a9415c 100644
+index 778285d..1ad004c 100644
 --- a/crates/engine/src/session/lifecycle.rs
 +++ b/crates/engine/src/session/lifecycle.rs
-@@ -182,6 +182,7 @@ impl Session {
+@@ -180,8 +180,10 @@ impl Session {
+             system_region: Default::default(),
+             keymap: craft_keymap::Overrides::default(),
              findings: None,
++            found_marks: Default::default(),
              ribbon: crate::RibbonLayout::default(),
              editing_lang: None,
 +            editing_lang_bidi: None,
@@ -2801,10 +3226,15 @@ index 778285d..5a9415c 100644
              windows: Default::default(),
              password,
 diff --git a/crates/engine/src/session/snapshot.rs b/crates/engine/src/session/snapshot.rs
-index e0faadc..087f9f7 100644
+index e0faadc..b2a4010 100644
 --- a/crates/engine/src/session/snapshot.rs
 +++ b/crates/engine/src/session/snapshot.rs
-@@ -174,6 +174,7 @@ impl Session {
+@@ -171,9 +171,12 @@ impl Session {
+             keymap: _,
+             // Derived from `document_id` and `rev`: rebuilt on the next read, not an edit.
+             findings: _,
++            // Shown on the screen only, and checked against the text when shown.
++            found_marks: _,
              ribbon: _,
              // A preference for new documents, like `prefs`: not part of this document.
              editing_lang: _,
@@ -2813,10 +3243,68 @@ index e0faadc..087f9f7 100644
              math: _,
              math_left: _,
 diff --git a/crates/engine/src/tests.rs b/crates/engine/src/tests.rs
-index 92f79a4..7153504 100644
+index 92f79a4..4d022b7 100644
 --- a/crates/engine/src/tests.rs
 +++ b/crates/engine/src/tests.rs
-@@ -14428,6 +14428,142 @@ fn new_documents_follow_the_editing_language() {
+@@ -10471,6 +10471,57 @@ fn style_inspector_pane_and_hostile_params() {
+     assert!(s.run("styles.inspectorClear", &json!({"level": "characterFormatting"})).is_ok());
+ }
+ 
++/// `view.markFound`: another program's search results, shown on the page. Nothing of the document
++/// or the user's own Find knows of them, and a paragraph that changed isn't marked.
++#[test]
++fn found_marks_follow_the_text_and_leave_the_document_alone() {
++    let mut s = Session::new(wordcraft_doc::Document::from_text("שלום עולם\nעולם שני\nסוף"));
++    let word = "עולם".len();
++    let first = "שלום ".len();
++    let paras = json!([
++        {"story": "body", "path": [0], "len": "שלום עולם".len(), "at": [[first, first + word]]},
++        {"story": "body", "path": [1], "at": [[0, word]]},
++    ]);
++    let shown = |s: &mut Session, n: u32| s.found_marks().map(|m| m.at(StoryRef::Body, &wordcraft_doc::Path(vec![n])).to_vec()).unwrap_or_default();
++    run(&mut s, "edit.find", json!({"text": "שני"}));
++    let (rev, dirty, depth, sel, found) = (s.rev(), s.dirty, s.undo_depth(), s.sel.clone(), s.find.results.len());
++    assert_eq!(run(&mut s, "view.markFound", json!({"paras": paras})), json!({"marked": 2, "dropped": 0}));
++    assert_eq!((s.rev(), s.dirty, s.undo_depth(), s.sel.clone(), s.find.results.len()), (rev, dirty, depth, sel, found), "nothing else changed");
++    assert_eq!(shown(&mut s, 0), [(first, first + word)]);
++    // Typing in one paragraph hides its marks and no other's; Undo shows them again.
++    let generation = s.found_marks().map(crate::found_marks::FoundMarks::generation);
++    run(&mut s, "caret.set", json!({"pos": Pos::body(0, 0)}));
++    run(&mut s, "text.insert", json!({"text": "א"}));
++    assert!(shown(&mut s, 0).is_empty(), "its places are of the text before");
++    assert_eq!(shown(&mut s, 1), [(0, word)]);
++    assert_ne!(s.found_marks().map(crate::found_marks::FoundMarks::generation), generation, "the page draws them anew");
++    run(&mut s, "edit.undo", json!({}));
++    assert_eq!(shown(&mut s, 0), [(first, first + word)]);
++    // Another document shows none of them.
++    let doc = s.document_id();
++    run(&mut s, "file.new", json!({}));
++    assert_ne!(s.document_id(), doc);
++    assert!(s.found_marks().is_none());
++    run(&mut s, "view.markFound", json!({"paras": []}));
++
++    // Places that aren't in the document, or of a paragraph that changed since, are dropped.
++    let mut s = Session::new(wordcraft_doc::Document::from_text("שלום"));
++    let bad = json!([
++        {"path": [9], "at": [[0, 2]]},
++        {"path": [0, 1], "at": [[0, 2]]},
++        {"path": [0], "len": 99, "at": [[0, 2]]},
++        {"path": [0], "at": [[0, 1], [2, 2], [4, 2], [0, 99], [-1, 2], [0], "x", null, [0, 2]]},
++        {"story": {"part": 7}, "path": [0], "at": [[0, 2]]},
++        {"story": 5, "path": "x", "at": 3},
++        null,
++    ]);
++    assert_eq!(run(&mut s, "view.markFound", json!({"paras": bad})), json!({"marked": 1, "dropped": 12}));
++    let more = run(&mut s, "view.markFound", json!({"paras": [{"path": [0], "at": [[2, 4]]}], "add": true, "list": true}));
++    assert_eq!(more["paras"], json!([{"story": "body", "path": [0], "len": 8, "at": [[0, 2], [2, 4]]}]));
++    assert!(s.run("view.markFound", &json!({"paras": "x"})).is_err());
++    assert_eq!(run(&mut s, "view.markFound", json!({"paras": [], "list": true}))["paras"], json!([]));
++}
++
+ /// Home › Editing › Find › Advanced Find: every match, in the body or a selection, with Reading Highlight.
+ #[test]
+ fn advanced_find_lists_and_highlights_matches() {
+@@ -14428,6 +14479,142 @@ fn new_documents_follow_the_editing_language() {
      assert_eq!(s.editing_lang, None);
  }
  
@@ -2959,7 +3447,7 @@ index 92f79a4..7153504 100644
  /// #2882: Set As Default survives preference serialization and overrides the interface language.
  #[test]
  fn default_proofing_language_survives_a_restart() {
-@@ -18834,6 +18970,64 @@ fn an_if_unchanged_save_leaves_a_file_another_program_changed() {
+@@ -18834,6 +19021,64 @@ fn an_if_unchanged_save_leaves_a_file_another_program_changed() {
      let _ = std::fs::remove_dir_all(&dir);
  }
  
@@ -3643,6 +4131,150 @@ index 3f8fef6..69984b4 100644
                  typing_word: None,
                  numeral: ctx.opts.numeral,
                  exclusions: &[],
+diff --git a/crates/layout/src/hit.rs b/crates/layout/src/hit.rs
+index 1a07f13..42384e0 100644
+--- a/crates/layout/src/hit.rs
++++ b/crates/layout/src/hit.rs
+@@ -263,6 +263,59 @@ impl<'a> PartPages<'a> {
+     }
+ }
+ 
++/// The rectangles, on the page, of a selection in one piece of a paragraph: from `from` (`None`:
++/// it starts in an earlier paragraph) to `to` (`None`: it goes on past this one).
++fn piece_rects(it: &Placed, from: Option<usize>, to: Option<usize>, put: &mut dyn FnMut(Rect)) {
++    let Placed::Lines { para, l0, l1, x, y, turn, .. } = it else { return };
++    let Some(top0) = para.lines.get(*l0).map(|l| l.top) else { return };
++    // Rectangles in the lines' own frame, turned onto the page.
++    let (ox, oy, turn) = (*x, *y, *turn);
++    let mut put = |r: Rect| put(crate::turn_rect(turn, ox, oy, r));
++    for li in *l0..*l1 {
++        let Some(l) = para.lines.get(li) else { continue };
++        if from.is_some_and(|a| a > l.stop) || to.is_some_and(|b| b < l.start) {
++            continue;
++        }
++        let start = from.map_or(l.start, |a| a.max(l.start));
++        let stop = to.map_or(l.stop, |b| b.min(l.stop));
++        if start > stop {
++            continue;
++        }
++        let top = l.top - top0;
++        if !l.vis.is_empty() {
++            // Bidirectional line: the selected text can be several visual pieces.
++            for (x0, x1) in para.x_spans(li, start, stop) {
++                put(Rect::new(x0, top, (x1 - x0).max(0.0), l.height));
++            }
++            // Selection continuing past the paragraph end shows the paragraph mark.
++            if li + 1 == para.lines.len() && to.is_none() {
++                let ex = l.end_x();
++                let x0 = if l.rtl { ex - PARA_MARK_WIDTH } else { ex };
++                put(Rect::new(x0, top, PARA_MARK_WIDTH, l.height));
++            }
++            continue;
++        }
++        // Spaces hanging past the right margin are highlighted only up to where the
++        // caret stops (#6434).
++        let limit = para.caret_limit(li);
++        let clamp = |x: f32| limit.map_or(x, |m| x.min(m));
++        let x0 = clamp(para.x_of(li, start).unwrap_or(l.left));
++        let mut x1 = clamp(para.x_of(li, stop).unwrap_or(x0));
++        // Selection continuing past the paragraph end shows the paragraph mark.
++        let last_line = li + 1 == para.lines.len();
++        if last_line && to.is_none() {
++            x1 += PARA_MARK_WIDTH;
++        }
++        if to.is_some_and(|b| b > l.stop) && li + 1 < para.lines.len() {
++            x1 = clamp(para.x_of(li, l.stop).unwrap_or(x1));
++        }
++        if x1 <= x0 && !(last_line && to.is_none()) {
++            continue;
++        }
++        put(Rect::new(x0, top, (x1 - x0).max(0.0), l.height));
++    }
++}
++
+ /// The items of `page` that `story`'s pieces are among (each one looked at counted as a step of
+ /// [`crate::work`]).
+ fn items_of(page: &Page, story: StoryRef) -> Box<dyn Iterator<Item = &Placed> + '_> {
+@@ -1027,56 +1080,29 @@ impl DocLayout {
+         let mut pages = PartPages::new(a.story);
+         for path in doc.paths_between(a, b) {
+             for (pi, it) in self.pieces_in(&mut pages, &path, page_hint) {
+-                let Placed::Lines { para, l0, l1, x, y, turn, .. } = it else { continue };
+-                let Some(first) = para.lines.get(*l0) else { continue };
+-                // Rectangles in the lines' own frame, turned onto the page.
+-                let (ox, oy, turn) = (*x, *y, *turn);
+-                let mut put = |r: Rect| out.push((pi, crate::turn_rect(turn, ox, oy, r)));
+-                for li in *l0..*l1 {
+-                    let Some(l) = para.lines.get(li) else { continue };
+-                    let from = if path == a.path { a.off.max(l.start) } else { l.start };
+-                    let to = if path == b.path { b.off.min(l.stop) } else { l.stop };
+-                    if path == a.path && a.off > l.stop {
+-                        continue;
+-                    }
+-                    if path == b.path && b.off < l.start {
+-                        continue;
+-                    }
+-                    if from > to {
+-                        continue;
+-                    }
+-                    let top = l.top - first.top;
+-                    if !l.vis.is_empty() {
+-                        // Bidirectional line: the selected text can be several visual pieces.
+-                        for (x0, x1) in para.x_spans(li, from, to) {
+-                            put(Rect::new(x0, top, (x1 - x0).max(0.0), l.height));
+-                        }
+-                        // Selection continuing past the paragraph end shows the paragraph mark.
+-                        if li + 1 == para.lines.len() && path != b.path {
+-                            let ex = l.end_x();
+-                            let x0 = if l.rtl { ex - PARA_MARK_WIDTH } else { ex };
+-                            put(Rect::new(x0, top, PARA_MARK_WIDTH, l.height));
+-                        }
+-                        continue;
+-                    }
+-                    // Spaces hanging past the right margin are highlighted only up to where the
+-                    // caret stops (#6434).
+-                    let limit = para.caret_limit(li);
+-                    let clamp = |x: f32| limit.map_or(x, |m| x.min(m));
+-                    let x0 = clamp(para.x_of(li, from).unwrap_or(l.left));
+-                    let mut x1 = clamp(para.x_of(li, to).unwrap_or(x0));
+-                    // Selection continuing past the paragraph end shows the paragraph mark.
+-                    let last_line = li + 1 == para.lines.len();
+-                    if last_line && path != b.path {
+-                        x1 += PARA_MARK_WIDTH;
+-                    }
+-                    if path == b.path && to >= l.stop && li + 1 < para.lines.len() && b.off > l.stop {
+-                        x1 = clamp(para.x_of(li, l.stop).unwrap_or(x1));
+-                    }
+-                    if x1 <= x0 && !(last_line && path != b.path) {
+-                        continue;
+-                    }
+-                    put(Rect::new(x0, top, (x1 - x0).max(0.0), l.height));
++                let from = (path == a.path).then_some(a.off);
++                let to = (path == b.path).then_some(b.off);
++                piece_rects(it, from, to, &mut |r| out.push((pi, r)));
++            }
++        }
++        out
++    }
++
++    /// Highlight rectangles for byte ranges in many paragraphs, per page: `marks` gives those of
++    /// each paragraph. One walk over the pages, where [`DocLayout::selection_rects`] for each
++    /// range would look for its paragraph from the first page every time.
++    pub fn marked_rects<'m>(&self, marks: impl Fn(StoryRef, &Path) -> &'m [(usize, usize)]) -> Vec<(usize, Rect)> {
++        let mut out = Vec::new();
++        for (pi, page) in self.pages.iter().enumerate() {
++            for it in page.header.iter().chain(&page.items).chain(&page.footer) {
++                let Placed::Lines { story, path, para, l0, l1, .. } = it else { continue };
++                let at = marks(*story, path);
++                if at.is_empty() {
++                    continue;
++                }
++                let (Some(first), Some(last)) = (para.lines.get(*l0), l1.checked_sub(1).and_then(|l| para.lines.get(l))) else { continue };
++                for (from, to) in at.iter().filter(|(from, to)| *from < last.stop && *to > first.start) {
++                    piece_rects(it, Some(*from), Some(*to), &mut |r| out.push((pi, r)));
+                 }
+             }
+         }
 diff --git a/crates/layout/src/kinsoku.rs b/crates/layout/src/kinsoku.rs
 index 58c7647..5307ecc 100644
 --- a/crates/layout/src/kinsoku.rs
@@ -6534,6 +7166,18 @@ index 3b5c1cb..edaad13 100644
              }
          }
      }
+diff --git a/crates/ui-egui/src/app/prefs.rs b/crates/ui-egui/src/app/prefs.rs
+index dd80d5e..d7419e3 100644
+--- a/crates/ui-egui/src/app/prefs.rs
++++ b/crates/ui-egui/src/app/prefs.rs
+@@ -186,6 +186,7 @@ impl WordApp {
+         ours.exceptions = theirs.exceptions;
+         ours.exceptions_removed = theirs.exceptions_removed;
+         ours.initial_caps_exceptions = theirs.initial_caps_exceptions;
++        self.session.prefs.closed_pack_offers = merged.editing.closed_pack_offers;
+         self.session.ribbon.tabs = merged.ribbon.tabs;
+         self.session.ribbon.qat = merged.ribbon.qat;
+         let reg = self.session.registry.clone();
 diff --git a/crates/ui-egui/src/backstage.rs b/crates/ui-egui/src/backstage.rs
 index 281650b..fecd694 100644
 --- a/crates/ui-egui/src/backstage.rs
@@ -6617,10 +7261,20 @@ index 281650b..fecd694 100644
          choice.about.set(true);
      }
 diff --git a/crates/ui-egui/src/canvas.rs b/crates/ui-egui/src/canvas.rs
-index f1c52e7..a13ea74 100644
+index f1c52e7..2704f3d 100644
 --- a/crates/ui-egui/src/canvas.rs
 +++ b/crates/ui-egui/src/canvas.rs
-@@ -298,6 +298,8 @@ pub struct CanvasState {
+@@ -164,6 +164,9 @@ pub struct CanvasState {
+     pub(crate) page_keys: PageKeys,
+     /// Cached `(body.y, body.bottom)` pairs for `PageView::bodies`, keyed by the `DocLayout` instance.
+     pub(crate) page_bodies: Option<(std::sync::Weak<DocLayout>, std::rc::Rc<Vec<(f64, f64)>>)>,
++    /// Where the Roshem pane's search results are, by the layout and the marks they were worked out from
++    /// ([`wordcraft_engine::found_marks`]).
++    found_rects: Option<(std::sync::Weak<DocLayout>, u64, Vec<(usize, wordcraft_geom::Rect)>)>,
+     /// The caret colour last worked out and the key of the place it was worked out for, so a blink doesn't rebuild the
+     /// page's draw list every frame (`cursor::caret_color_at`).
+     pub(crate) caret_bg: Option<(u64, Color32)>,
+@@ -298,6 +301,8 @@ pub struct CanvasState {
      pub(crate) paste_event_consumed_same_frame: bool,
      /// Mod+Shift+V was pressed in this frame, before `run_fired` runs in the next frame (#8547).
      pub(crate) mod_shift_v_pressed: bool,
@@ -6629,7 +7283,15 @@ index f1c52e7..a13ea74 100644
  }
  
  type PreviewPage = (wordcraft_doc::Document, wordcraft_engine::Selection, Arc<DocLayout>);
-@@ -547,6 +549,7 @@ impl Default for CanvasState {
+@@ -490,6 +495,7 @@ impl Default for CanvasState {
+             turning: None,
+             page_keys: PageKeys::default(),
+             page_bodies: None,
++            found_rects: None,
+             caret_bg: None,
+             markup_facts: Cell::new(None),
+             scroll_to_caret: true,
+@@ -547,6 +553,7 @@ impl Default for CanvasState {
              paste_event_follows_chord: cfg!(target_arch = "wasm32"),
              paste_event_consumed_same_frame: false,
              mod_shift_v_pressed: false,
@@ -6637,7 +7299,39 @@ index f1c52e7..a13ea74 100644
          }
      }
  }
-@@ -817,6 +820,7 @@ fn overshoot(target: (f32, f32), view: (f32, f32)) -> f64 {
+@@ -707,7 +714,7 @@ fn mark_area(page: usize, r: &wordcraft_geom::Rect, kind: MarkKind) -> MarkArea
+ }
+ 
+ /// The selection, Find › Reading Highlight and Read Aloud marks, in page points.
+-pub(crate) fn mark_areas(app: &mut WordApp, layout: &DocLayout, selected: &[(usize, wordcraft_geom::Rect)]) -> Vec<MarkArea> {
++pub(crate) fn mark_areas(app: &mut WordApp, layout: &Arc<DocLayout>, selected: &[(usize, wordcraft_geom::Rect)]) -> Vec<MarkArea> {
+     let mut areas: Vec<MarkArea> = selected.iter().map(|(page, r)| mark_area(*page, r, MarkKind::Selection)).collect();
+     // Find's places are the document's, not the preview's.
+     if preview_sel(app).is_none() {
+@@ -725,6 +732,22 @@ pub(crate) fn mark_areas(app: &mut WordApp, layout: &DocLayout, selected: &[(usi
+                 areas.push(mark_area(page, &r, MarkKind::Found));
+             }
+         }
++        // The Roshem pane's own search, all of it: it is hidden with the pane, as the Navigation pane's is.
++        if app.ui.roshem_pane
++            && app.has_document()
++            && let Some(marks) = app.session.found_marks()
++        {
++            let cached = app.canvas.found_rects.as_ref();
++            if !cached.is_some_and(|(of, generation, _)| *generation == marks.generation() && of.upgrade().is_some_and(|l| Arc::ptr_eq(&l, layout))) {
++                let rects = layout.marked_rects(|story, path| marks.at(story, path));
++                app.canvas.found_rects = Some((Arc::downgrade(layout), marks.generation(), rects));
++            }
++            if let Some((_, _, rects)) = &app.canvas.found_rects {
++                areas.extend(rects.iter().map(|(page, r)| mark_area(*page, r, MarkKind::Found)));
++            }
++        } else {
++            app.canvas.found_rects = None;
++        }
+     }
+     if let Some((a, b)) = crate::read_aloud::highlight(app) {
+         for (page, r) in layout.selection_rects(&app.session.doc, &a, &b, app.session.page_hint) {
+@@ -817,6 +840,7 @@ fn overshoot(target: (f32, f32), view: (f32, f32)) -> f64 {
  fn run_page_tool(app: &mut WordApp, ui: &Ui, layout: &Arc<DocLayout>, body: &PageBody<'_>, pass: &ToolPass) -> ToolHostResponse {
      // Page keys reach the page in every tool mode, once per pass, before the host runs.
      // PLAN: assumed `keys::page_input(app: &mut WordApp, input: &[EditorInput], pass: &ToolPass, ctx: &egui::Context)` (canvas-w10).
@@ -7386,6 +8080,22 @@ index fe8682b..d8faed0 100644
 +        assert_eq!(a.session.doc.last_section.footnote_columns, None, "as the section: no count of its own");
 +    }
  }
+diff --git a/crates/ui-egui/src/dialogs/find.rs b/crates/ui-egui/src/dialogs/find.rs
+index 8cea169..c843535 100644
+--- a/crates/ui-egui/src/dialogs/find.rs
++++ b/crates/ui-egui/src/dialogs/find.rs
+@@ -3,8 +3,9 @@ use serde_json::{Value, json};
+ use crate::WordApp;
+ 
+ /// The commands no search lists: the language-pack commands act on a pack the user picks in
+-/// Language settings, so a search hit would run them with nothing to act on.
+-pub(crate) const NOT_IN_SEARCH: [&str; 2] = ["proof.installPack", "proof.removePack"];
++/// Language settings, and `view.markFound` on places another program found, so a search hit
++/// would run them with nothing to act on.
++pub(crate) const NOT_IN_SEARCH: [&str; 4] = ["proof.installPack", "proof.closePackOffer", "proof.removePack", "view.markFound"];
+ 
+ /// What Search lists before anything is typed: common commands (#819).
+ pub(crate) const SEARCH_SUGGESTIONS: [&str; 3] = ["review.spelling", "review.wordCount", "file.print"];
 diff --git a/crates/ui-egui/src/dialogs/prompts.rs b/crates/ui-egui/src/dialogs/prompts.rs
 index aa3875a..5504a58 100644
 --- a/crates/ui-egui/src/dialogs/prompts.rs
@@ -7841,6 +8551,226 @@ index fcffeaa..76a863e 100644
          "Table Design" => {
              vec![m("Shading", "table.shading"), m("Borders", "table.borders"), c("Border Painter", "table.borderPainter")]
          }
+diff --git a/crates/ui-egui/src/language_packs.rs b/crates/ui-egui/src/language_packs.rs
+index c2603ad..1f9e8bb 100644
+--- a/crates/ui-egui/src/language_packs.rs
++++ b/crates/ui-egui/src/language_packs.rs
+@@ -8,7 +8,7 @@
+ 
+ use std::borrow::Cow;
+ use std::cell::RefCell;
+-use std::collections::{HashMap, HashSet};
++use std::collections::HashMap;
+ use std::sync::Arc;
+ 
+ use craft::behavior::{ColumnKey, ColumnWidth, keyed};
+@@ -93,11 +93,6 @@ pub(crate) struct Runtime {
+     /// Failures the window had itself (turning downloading on, starting, removing), by locale
+     /// ("" for the list), shown until the next try. The engine keeps the installs' own.
+     errors: HashMap<String, String>,
+-    /// (document, pack locale) pairs whose bar was closed.
+-    dismissed: HashSet<(u64, String)>,
+-    /// (document, language tag) pairs whose bar was closed before the list was known: the pack
+-    /// the list then has for the tag stays closed.
+-    dismissed_tags: HashSet<(u64, String)>,
+     /// What the bar offers for the shown document, what it was worked out from, and when.
+     missing: Option<(MissingKey, f64, Offers)>,
+     /// [`packs::finished`] when last looked at.
+@@ -361,14 +356,12 @@ enum Bar {
+ fn shown_bar(app: &mut WordApp) -> Option<Bar> {
+     packs::backend()?;
+     let now = app.ctx.as_ref().map_or(0.0, |ctx| ctx.input(|i| i.time));
+-    let document = app.session.document_id();
+     let offers = missing(app, now);
+-    // The whole list, for a tag closed before it was known (only then: it is a copy).
+-    let index = if app.packs_rt.dismissed_tags.is_empty() { Vec::new() } else { packs::available() };
+-    if let Some(pack) = offers.packs.into_iter().find(|p| !dismissed(app, document, p, &index)) {
++    let closed = &app.session.prefs.closed_pack_offers;
++    if let Some(pack) = offers.packs.into_iter().find(|p| !packs::offer_closed(closed, p)) {
+         return Some(Bar::Pack(pack));
+     }
+-    let tag = offers.unlisted.into_iter().find(|t| !app.packs_rt.dismissed_tags.contains(&(document, t.clone())))?;
++    let tag = offers.unlisted.into_iter().find(|t| !packs::tag_closed(closed, t))?;
+     if packs::fetching() && !app.packs_rt.asked {
+         return None;
+     }
+@@ -384,10 +377,10 @@ pub(crate) fn bar_offer(app: &mut WordApp) -> bool {
+ 
+ /// The missing-pack bar under the ribbon: "<Language> proofing isn't installed. Install (<size>)",
+ /// for the first language of the document with an available pack that isn't installed. Closing it
+-/// hides it for that language in this document. Never shown for a language with no pack.
++/// hides it for that language in every document from then on ([`close`]): Options › Language is the
++/// place to install it later. Never shown for a language with no pack.
+ pub(crate) fn pack_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut WordApp) {
+     let Some(bar) = shown_bar(app) else { return };
+-    let document = app.session.document_id();
+     let ctx = ui.ctx().clone();
+     let env = Env::of(ui);
+     let format = env.format();
+@@ -421,7 +414,7 @@ pub(crate) fn pack_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut WordApp) {
+                 start_install(app, &ctx, &pack);
+             }
+             if closed {
+-                app.packs_rt.dismissed.insert((document, pack.locale.clone()));
++                close(app, &pack.locale);
+             }
+         }
+         Bar::Unlisted(tag) => {
+@@ -450,23 +443,21 @@ pub(crate) fn pack_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut WordApp) {
+                 start_get(app, &ctx, &tag);
+             }
+             if closed {
+-                app.packs_rt.dismissed_tags.insert((document, tag));
++                close(app, &tag);
+             }
+         }
+     }
+ }
+ 
+-/// Whether the bar for `pack` was closed in `document`: for the pack itself, or for a language
+-/// tag it serves, closed before the list was known (`kl-GL` for `kl`).
+-fn dismissed(app: &WordApp, document: u64, pack: &Pack, index: &[Pack]) -> bool {
+-    // A closed pack is that pack alone (closing `de-ch` leaves `de`); a closed tag is the pack it
+-    // finds in the whole list (`de-CH` is `de-ch`'s, not `de`'s, once the list has both).
+-    app.packs_rt.dismissed.contains(&(document, pack.locale.clone()))
+-        || app
+-            .packs_rt
+-            .dismissed_tags
+-            .iter()
+-            .any(|(d, tag)| *d == document && packs::pack_for_tag(tag, index).is_some_and(|p| p.locale == pack.locale))
++/// The bar's ×: this language isn't offered again, in any document. Saved at once: whoever closes a
++/// notice and then the program doesn't expect to close it again.
++fn close(app: &mut WordApp, language: &str) {
++    match app.run_keep_view("proof.closePackOffer", json!({"locale": language})) {
++        Ok(_) => {
++            app.flush_prefs();
++        }
++        Err(e) => app.status(e),
++    }
+ }
+ 
+ /// The bar's Install tooltip: the licence and source, that it turns on downloading when it is
+@@ -1882,32 +1873,100 @@ mod tests {
+         assert!(packs::is_installed("kl"), "then its pack installed");
+     }
+ 
++    /// A document of Hebrew text, as the Hebrew interface makes them.
++    fn hebrew_document(text: &str) -> wordcraft_doc::Document {
++        let mut doc = wordcraft_doc::Document::from_text(text);
++        let styles = std::sync::Arc::make_mut(&mut doc.styles);
++        styles.default_chr.lang = Some("en-US".into());
++        styles.default_chr.lang_bidi = Some("he-IL".into());
++        doc
++    }
++
++    /// An app whose settings live in `dir`, and the context to draw it in: a run of the program.
++    fn saved_app(dir: &std::path::Path) -> (WordApp, egui::Context) {
++        let ctx = egui::Context::default();
++        craft::ui::shell::embed::install(&ctx, crate::test_harness::install_spec(), &crate::ui_fonts(crate::i18n::Lang::EN)).unwrap();
++        ctx.run_ui(egui::RawInput::default(), |_| {}).drop_without_applying_deltas();
++        ctx.enable_accesskit();
++        let (store, _) = craft::settings::SettingsStore::<crate::prefs::Prefs>::open_at(dir);
++        let a = WordApp::new(wordcraft_engine::Session::new(hebrew_document("שלום")), crate::Services::default())
++            .with_settings(craft::settings::SharedSettings::new(store));
++        (a, ctx)
++    }
++
++    /// Whether the bar offers something, as drawn.
++    fn bar_shown(a: &mut WordApp, ctx: &egui::Context) -> bool {
++        for _ in 0..5 {
++            frame(a, ctx, Vec::new());
++        }
++        super::bar_offer(a)
++    }
++
++    /// The bar's × is for the language, not for one document: Hebrew stays closed in every other
++    /// document and after a restart, whether it was closed with the list of packs known or before
++    /// it; another language is still offered, and Hebrew can still be installed from Options.
++    #[test]
++    fn a_closed_offer_stays_closed_in_every_document_and_after_a_restart() {
++        let _g = BACKEND_LOCK.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
++        let _reset = ResetBackend;
++        for listed in [true, false] {
++            let mut store = FixedBackend::sample();
++            store.packs.push(packs::Pack { locale: "he".into(), name: "עברית".into(), ..store.packs[0].clone() });
++            let backend: std::sync::Arc<dyn Backend> = if listed { std::sync::Arc::new(store) } else { std::sync::Arc::new(Uncached(store)) };
++            packs::set_backend(Some(backend));
++            let dir = std::env::temp_dir().join(format!("wc-closed-offer-{listed}-{}", std::process::id()));
++            let _ = std::fs::remove_dir_all(&dir);
++            let (mut a, ctx) = saved_app(&dir);
++            assert!(bar_shown(&mut a, &ctx), "listed {listed}: the bar offers Hebrew");
++            let close = settled_spot(&mut a, &ctx, "Dismiss").expect("the bar can be closed");
++            user_click(&mut a, &ctx, close);
++            assert!(!bar_shown(&mut a, &ctx), "listed {listed}: closed");
++            a.session.set_document(hebrew_document("עולם"));
++            assert!(!bar_shown(&mut a, &ctx), "listed {listed}: closed in another document too");
++            drop(a);
++
++            let (mut a, ctx) = saved_app(&dir);
++            assert!(!bar_shown(&mut a, &ctx), "listed {listed}: closed after a restart");
++            a.run("document.setText", json!({"text": "Dzień dobry"})).unwrap();
++            a.run("select.all", json!({})).unwrap();
++            a.run("review.language", json!({"lang": "pl-PL"})).unwrap();
++            assert!(bar_shown(&mut a, &ctx), "listed {listed}: another language is still offered");
++            if listed {
++                a.session.set_document(hebrew_document("שלום"));
++                let rows = packs::your_languages(&a.session);
++                let he = rows.iter().find(|r| r.pack.as_deref() == Some("he")).expect("Options still lists Hebrew");
++                assert!(!he.installed && he.proofing == packs::Proofing::Install, "and offers to install it: {he:?}");
++            }
++            let _ = std::fs::remove_dir_all(&dir);
++        }
++    }
++
+     /// Review: a language whose bar was closed before the list was known stays closed once the
+-    /// list lists its pack (the dismissal is kept by document tag, the pack bar by pack locale).
++    /// list lists its pack (a language tag was closed then, the pack bar goes by pack locale).
+     #[test]
+     fn a_language_closed_before_the_list_stays_closed_after_it() {
++        let _g = BACKEND_LOCK.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
++        let _reset = ResetBackend;
++        let mut store = FixedBackend::sample();
++        let pack = |locale: &str| packs::Pack { locale: locale.into(), ..FixedBackend::sample().packs[0].clone() };
++        store.packs.extend(["kl", "pt-pt", "de", "de-ch"].map(pack));
++        packs::set_backend(Some(std::sync::Arc::new(store)));
++        assert!(!packs::available().is_empty());
+         let mut a = WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::new()), crate::Services::default());
+-        let doc = a.session.document_id();
+-        let kl = packs::Pack { locale: "kl".into(), ..FixedBackend::sample().packs[0].clone() };
+-        let pt_pt = packs::Pack { locale: "pt-pt".into(), ..kl.clone() };
+-        let index = vec![kl.clone(), pt_pt.clone()];
+-        assert!(!super::dismissed(&a, doc, &kl, &index));
+-        a.packs_rt.dismissed_tags.insert((doc, "kl-GL".into()));
+-        assert!(super::dismissed(&a, doc, &kl, &index), "closed as kl-GL: kl stays closed");
+-        assert!(!super::dismissed(&a, doc, &pt_pt, &index), "other languages aren't");
+-        assert!(!super::dismissed(&a, doc.wrapping_add(1), &kl, &index), "nor other documents");
++        let closed = |a: &WordApp, locale: &str| packs::offer_closed(&a.session.prefs.closed_pack_offers, &pack(locale));
++        assert!(!closed(&a, "kl"));
++        super::close(&mut a, "kl-GL");
++        assert!(closed(&a, "kl"), "closed as kl-GL: kl stays closed");
++        assert!(!closed(&a, "pt-pt"), "other languages aren't");
+         // Closing a regional pack's bar leaves the base language's (Swiss German, then German).
+-        let de = packs::Pack { locale: "de".into(), ..kl.clone() };
+-        let de_ch = packs::Pack { locale: "de-ch".into(), ..kl.clone() };
+-        let index = vec![de.clone(), de_ch.clone()];
+-        a.packs_rt.dismissed.insert((doc, "de-ch".into()));
+-        assert!(super::dismissed(&a, doc, &de_ch, &index));
+-        assert!(!super::dismissed(&a, doc, &de, &index), "German's bar still shows");
++        super::close(&mut a, "de-ch");
++        assert!(closed(&a, "de-ch"));
++        assert!(!closed(&a, "de"), "German's bar still shows");
+         // Closed as de-CH before the list was known: Swiss German's pack, not German's.
+-        a.packs_rt.dismissed.clear();
+-        a.packs_rt.dismissed_tags.insert((doc, "de-CH".into()));
+-        assert!(super::dismissed(&a, doc, &de_ch, &index));
+-        assert!(!super::dismissed(&a, doc, &de, &index), "a de-CH tag doesn't close German");
++        a.session.prefs.closed_pack_offers.clear();
++        super::close(&mut a, "de-CH");
++        assert!(closed(&a, "de-ch"));
++        assert!(!closed(&a, "de"), "a de-CH tag doesn't close German");
+     }
+ 
+     /// Martin's test: a spelling issue's context menu heading is in the interface language, not
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
 index 3850691..fb78aea 100644
 --- a/crates/ui-egui/src/lib.rs
@@ -8040,8 +8970,70 @@ index 82cbddc..1bdf5de 100644
      let Some(saved) = app.ui.pane_places.get(pane.key()) else { return state };
      if let Some(dock) = saved.dock {
          state.place = dock_place(dock, rtl);
+diff --git a/crates/ui-egui/src/panes/tests.rs b/crates/ui-egui/src/panes/tests.rs
+index c99e738..fbe77a9 100644
+--- a/crates/ui-egui/src/panes/tests.rs
++++ b/crates/ui-egui/src/panes/tests.rs
+@@ -118,6 +118,57 @@ fn navigation_page_highlights_refresh_after_edits_and_replace_on_every_tab() {
+     }
+ }
+ 
++/// The Roshem pane's search results show on the page: every one, in the text and in a footnote, only while
++/// the pane does, and without scrolling to the caret.
++#[test]
++#[cfg(not(target_arch = "wasm32"))]
++fn found_marks_show_on_the_page_with_the_roshem_pane() {
++    use craft::pages::ui::MarkKind;
++    use serde_json::json;
++    use wordcraft_doc::{Document, Pos, StoryRef};
++
++    let text = vec!["identity and identity"; 200].join("\n");
++    let mut app = crate::WordApp::new(wordcraft_engine::Session::new(Document::from_text(&text)), crate::Services::default());
++    app.run("caret.set", json!({"pos": Pos::body(150, 0)})).unwrap();
++    app.run("references.footnote", json!({"text": "identity"})).unwrap();
++    app.ui.roshem_pane = true;
++    let mut h = pane_harness(app);
++    let app = h.state_mut();
++    let StoryRef::Part(note) = app.session.sel.focus.story else { panic!("the caret is in the new note") };
++    let note_path = app.session.sel.focus.path.clone();
++    let in_note = app.session.doc.para(StoryRef::Part(note), &note_path).unwrap().text.find("identity").unwrap();
++    app.run("caret.set", json!({"pos": Pos::body(0, 0)})).unwrap();
++    let mut paras: Vec<_> = (0..200).map(|n| json!({"path": [n], "at": [[0, 8], [13, 21]]})).collect();
++    // The note's mark is one object at the start of its paragraph.
++    paras[150] = json!({"path": [150], "at": [[3, 11], [16, 24]]});
++    paras.push(json!({"story": {"part": note}, "path": note_path, "at": [[in_note, in_note + 8]]}));
++    app.canvas.scroll_to_caret = false;
++    let marked = app.run("view.markFound", json!({"paras": paras})).unwrap();
++    assert_eq!(marked, json!({"marked": 401, "dropped": 0}));
++    assert!(!app.canvas.scroll_to_caret, "marking doesn't move the page");
++    let shown = |app: &mut crate::WordApp| {
++        let layout = app.session.layout();
++        let marks: Vec<_> = crate::canvas::mark_areas(app, &layout, &[]).into_iter().filter(|m| m.kind == MarkKind::Found).collect();
++        (marks, layout)
++    };
++    let (marks, layout) = shown(app);
++    assert_eq!(marks.len(), 401, "every one of them");
++    let pages: std::collections::BTreeSet<usize> = marks.iter().map(|m| m.page).collect();
++    assert_eq!(pages.len(), layout.pages.len(), "on every page");
++    // Where the selection of the same text would be.
++    let (page, r) = layout.selection_rects(&app.session.doc, &Pos::body(199, 13), &Pos::body(199, 21), 0)[0];
++    assert!(marks.iter().any(|m| m.page == page && (m.rect.x0 - f64::from(r.x)).abs() < 0.01 && (m.rect.y0 - f64::from(r.y)).abs() < 0.01));
++    app.run("ui.roshemPane", json!({"value": false})).unwrap();
++    assert!(shown(app).0.is_empty(), "hidden with the pane");
++    app.run("ui.roshemPane", json!({"value": true})).unwrap();
++    assert_eq!(shown(app).0.len(), 401);
++    app.run("caret.set", json!({"pos": Pos::body(0, 0)})).unwrap();
++    app.run("text.insert", json!({"text": "x"})).unwrap();
++    assert_eq!(shown(app).0.len(), 399, "the paragraph that changed has none");
++    app.run("view.markFound", json!({"paras": []})).unwrap();
++    assert!(shown(app).0.is_empty());
++}
++
+ /// Replace keeps selection-limited and explicitly cleared Navigation results (#4891).
+ #[test]
+ #[cfg(not(target_arch = "wasm32"))]
 diff --git a/crates/ui-egui/src/prefs.rs b/crates/ui-egui/src/prefs.rs
-index 7779446..65e6b54 100644
+index 7779446..9d4d9df 100644
 --- a/crates/ui-egui/src/prefs.rs
 +++ b/crates/ui-egui/src/prefs.rs
 @@ -94,6 +94,8 @@ pub struct Prefs {
@@ -8061,6 +9053,34 @@ index 7779446..65e6b54 100644
              author: None,
              language: i18n::AUTO.into(),
              editing: wordcraft_engine::Prefs::default(),
+@@ -283,6 +286,7 @@ impl Settings for Prefs {
+             ["editing", "autocorrect", "entries"] => MergeRule::Entries { key: replaced_text },
+             ["ribbon", "tabs"] => MergeRule::Entries { key: tab_name },
+             ["editing", "autocorrect", "removed" | "exceptions" | "exceptionsRemoved" | "initialCapsExceptions"]
++            | ["editing", "closedPackOffers"]
+             | ["fontPicker", "favorites"]
+             | ["ribbon", "qat"]
+             | ["captionLabels" | "inkPens" | "dictionary"] => MergeRule::Entries { key: whole_entry },
+diff --git a/crates/ui-egui/src/prefs/tests.rs b/crates/ui-egui/src/prefs/tests.rs
+index 6a7a00d..a690d12 100644
+--- a/crates/ui-egui/src/prefs/tests.rs
++++ b/crates/ui-egui/src/prefs/tests.rs
+@@ -338,6 +338,7 @@ fn add_entries(a: &mut WordApp, tag: &str, command: &str) {
+     for list in [&mut ac.removed, &mut ac.exceptions, &mut ac.exceptions_removed, &mut ac.initial_caps_exceptions] {
+         list.push(format!("{tag}x"));
+     }
++    a.run("proof.closePackOffer", json!({"locale": tag})).unwrap();
+     a.session.ribbon.new_tab(Some(&format!("Tab {tag}")), None).unwrap();
+     let reg = a.session.registry.clone();
+     a.session.ribbon.qat_add(&reg, command, None).unwrap();
+@@ -358,6 +359,7 @@ fn entry_lists(p: &Prefs) -> Vec<(&'static str, Vec<String>)> {
+         ("autocorrect.exceptions", ac.exceptions.clone()),
+         ("autocorrect.exceptionsRemoved", ac.exceptions_removed.clone()),
+         ("autocorrect.initialCapsExceptions", ac.initial_caps_exceptions.clone()),
++        ("closedPackOffers", p.editing.closed_pack_offers.clone()),
+         ("ribbon.tabs", p.ribbon.tabs.iter().map(|t| t.name.clone()).collect()),
+         ("ribbon.qat", p.ribbon.qat.clone().unwrap_or_default()),
+         ("inkPens", p.ink_pens.iter().map(|pen| pen.color.hex()).collect()),
 diff --git a/crates/ui-egui/src/ribbon.rs b/crates/ui-egui/src/ribbon.rs
 index dc4c277..ea10930 100644
 --- a/crates/ui-egui/src/ribbon.rs
@@ -9319,6 +10339,22 @@ index a247306..8dea5b5 100644
  command id) is guarded the same way, and only a boolean `true` counts as `force`. A document
  without unsaved changes closes at once (#1268). Closing closes the document and its window, and
  the window focused before it becomes the active one. The last window stays open with no page,
+diff --git a/docs/mcp.md b/docs/mcp.md
+index 06661c2..bf7f89b 100644
+--- a/docs/mcp.md
++++ b/docs/mcp.md
+@@ -273,9 +273,10 @@ the suite's font store (see [installing languages](spelling-dictionaries.md#lang
+ 
+ | Command | Params | Returns |
+ |---|---|---|
+-| `proof.packs` | `{"refresh"?: bool}` (fetch the pinned index again) | `{"packs": [{"locale", "name", "size", "licence", "class", "source" (upstream), "archive", "spelling", "hyphenation", "installed"}], "languages": [{"tags", "pack", "installed", "size", "proofing" (built_in, installed, own_dictionary, system_dictionary, install, grammar_built_in, not_available), "default"}] (Options › Language › Your languages), "installed": [...], "installing": [{"locale", "done", "total"}], "refreshing", "errors": {locale: message}, "network", "available"}` |
++| `proof.packs` | `{"refresh"?: bool}` (fetch the pinned index again) | `{"packs": [{"locale", "name", "size", "licence", "class", "source" (upstream), "archive", "spelling", "hyphenation", "installed"}], "languages": [{"tags", "pack", "installed", "size", "proofing" (built_in, installed, own_dictionary, system_dictionary, install, grammar_built_in, not_available), "default"}] (Options › Language › Your languages), "installed": [...], "installing": [{"locale", "done", "total"}], "refreshing", "errors": {locale: message}, "network", "closedOffers", "available"}` |
+ | `proof.installPack` | `{"locale": "nl"}` | `{"locale", "name", "licence", "installed": true}` (`"already": true` when it was); in the open window, `{"locale", "started": true}` |
+ | `proof.removePack` | `{"locale": "nl"}` | `{"locale", "installed": false}` |
++| `proof.closePackOffer` | `{"locale": "nl", "value"?: bool}` (the bar over the page no longer offers this language; `false` offers it again) | `{"locale", "closed": bool}` |
+ 
+ None opens anything. Downloading is the font store's single consent setting: an agent can install
+ only while the person has turned it on in the app (File › Options › Language: Install or Add a
 diff --git a/docs/spelling-dictionaries.md b/docs/spelling-dictionaries.md
 index 300eff6..eb987c8 100644
 --- a/docs/spelling-dictionaries.md

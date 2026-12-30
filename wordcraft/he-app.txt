@@ -261,6 +261,8 @@ Screen Text Smoothing⇒החלקת טקסט במסך
 Install Language Pack⇒התקנת חבילת שפה
 Language Packs⇒חבילות שפה
 Remove Language Pack⇒הסרת חבילת שפה
+Don't Offer This Language Pack⇒לא להציע שוב את חבילת השפה הזאת
+Highlight All⇒סימון כל התוצאות
 Reset Default Formatting⇒איפוס עיצוב ברירת המחדל
 Strict Export Report⇒דוח ייצוא מחמיר
 Close Document⇒סגירת המסמך

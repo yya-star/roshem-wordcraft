@@ -123,6 +123,17 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
         ok('date sent: ' + said.at(-1).text, said.at(-1).type === 'insert' && /ב.+ ה?ת/.test(said.at(-1).text), JSON.stringify(said.at(-1)))
       } else await page.evaluate(() => document.querySelector('dialog[open]').close())
     }
+    // חיפוש: כל התוצאות נשלחות גם לדפי הכתיבה (כאן אין מי שיגביל אותן), וסגירת החיפוש מנקה
+    await page.click('#strip-find')
+    const word = await page.evaluate(() => RoshemShell.editor.texts().find(b => /[א-ת]{3}/.test(b.text)).text.match(/[א-ת]{3}/)[0])
+    await page.evaluate(w => { const i = document.querySelector('#side .rf-input'); i.value = w; i.dispatchEvent(new Event('input', { bubbles: true })) }, word)
+    await wait(700)
+    const hits = await page.evaluate(() => RoshemShell.find.state.hits.length)
+    const marks = said.filter(m => m.type === 'found')
+    ok('found sent: ' + hits, hits > 0 && marks.at(-1)?.hits.length === hits, JSON.stringify([word, hits, marks.at(-1)?.hits.length]))
+    await page.click('#strip-find')
+    await wait(300)
+    ok('closing the search clears', said.filter(m => m.type === 'found').at(-1)?.hits.length === 0, '')
     // לחיצה בעימוד מעמידה את הסמן באות שלחצו עליה
     await f.evaluate(() => (document.getElementById('scroll').scrollTop = 0))
     await wait(200)

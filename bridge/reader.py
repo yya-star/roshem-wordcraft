@@ -5,7 +5,7 @@ import re
 
 import marks
 from pages import HEBREW, letters, read_page
-from text import off_at, pieces, unit_at, units_in
+from text import byte_ranges, off_at, pieces, unit_at, units_in
 
 OURS = 'רושם – '
 INNER = 'רושם בתוך הערה – '
@@ -548,6 +548,48 @@ class Reader:
         path = [i, *map(int, inside)]
         p = self.stored('body', path)
         return p and {'story': 'body', 'path': path, 'off': off_at(p, unit)}
+
+    def found_in(self, hits):
+        """תוצאות החיפוש של החלונית ← מה ש־view.markFound ב־WordCraft מסמן: לכל פסקה, הקטעים שלה בבתים.
+
+        len – אורך הפסקה כמו שהגשר מכיר אותה: אם היא השתנתה בינתיים, WordCraft לא יסמן בה מקומות של טקסט ישן.
+        """
+        asked = {}  # (סיפור, מקום) ← קטעים. בהערה: הערה ← קטעים, והם נחלקים לפסקאות שלה אחר כך
+        for h in hits:
+            if m := re.fullmatch(r'n(\d+)', h['id']):
+                if int(m[1]) in self.note_block:
+                    asked.setdefault(int(m[1]), []).append((h['from'], h['to']))
+                continue
+            first, last = self.body_path(h['id']), self.body_path(h.get('last') or h['id'])
+            if first is None or last is None or first[:-1] != last[:-1]:
+                continue
+            for k in range(first[-1], last[-1] + 1):  # תוצאה שעוברת מפסקה לפסקה
+                asked.setdefault((*first[:-1], k), []).append((h['from'] if k == first[-1] else 0, h['to'] if k == last[-1] else None))
+        out = []
+
+        def add(story, path, p, ranges, inside=None):
+            got = [r for r in byte_ranges(p, ranges, inside) if r]
+            if got:
+                out.append({'story': story, 'path': list(path), 'len': len(p['text'].encode()), 'at': got})
+
+        for where, ranges in asked.items():
+            if isinstance(where, tuple):
+                p = self.stored('body', where)
+                if p:
+                    n = units_in(p)
+                    add('body', where, p, [(a, n if z is None else z) for a, z in ranges])
+                continue
+            at = -self.skips.get(where, 0)
+            for path, p in self.paras_in(self.doc['parts'][str(where)]['blocks']):
+                n = units_in(p, where)
+                add({'part': where}, path, p, [(max(0, a - at), min(n, z - at)) for a, z in ranges if a < at + n and z > at], where)
+                at += n + 1
+        return out
+
+    def body_path(self, id):
+        block, *inside = id.split('-')
+        i = self.index.get(block)
+        return None if i is None else (i, *map(int, inside))
 
     @staticmethod
     def after_mark(p, off, note):

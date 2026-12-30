@@ -210,6 +210,8 @@ CHECKS = [
     ('tools', node_cli, [PY, T + 'tools_check.py'], says('all good'), None),
     # מרושם אופיס 0.13 בסרגל הצד: נתוני החיבור, מראי מקומות, הערות שהוקלדו ביד והפרדת הערות למערכות – ב־node, דרך הגשר ו־WordCraft
     ('features', node_cli, [PY, T + 'features_check.py'], says('all good'), None),
+    # כל תוצאות החיפוש מסומנות גם בדפי הכתיבה: החיפוש ב־node, דרך הגשר, ועד view.markFound ב־WordCraft שלנו
+    ('find-marks', lambda: node_cli() or cli_has('view.markFound')(), [PY, T + 'find_marks_check.py'], says('all good'), None),
     ('shell.cjs', chrome, ['node', T + 'shell.cjs', SAMPLE, STRESS], says('all good'), None),
     # שהבדיקות האלה באמת ירוצו ב־GitHub, ועל התוכנה הנכונה; צילום, מגבלת זמן וסיכום המהירות
     ('window-setup', None, [PY, T + 'window_setup_check.py'], says('all good'), None),
@@ -233,6 +235,10 @@ CHECKS.append(('rust:wordcraft-layout:proof_complex_script', rust,
                ['cargo', 'test', '--release', '--locked', '-p', 'wordcraft-layout', '--test', 'proof_complex_script', '-j', '2'], cargo_ok, None))
 CHECKS.append(('rust:wordcraft-engine:hebrew_new_documents', rust,
                ['cargo', 'test', '--release', '--locked', '-p', 'wordcraft-engine', '--test', 'hebrew_new_documents', '-j', '2'], cargo_ok, None))
+# מהממשק רק מה ששינינו: הפס של חבילות השפה, וסימון תוצאות החיפוש. cargo_ok לבדה מקבלת גם אפס בדיקות (שם שהשתנה)
+for only in ('language_packs', 'found_marks'):
+    CHECKS.append((f'rust:wordcraft-ui-egui:{only}', rust, ['cargo', 'test', '--release', '--locked', '-p', 'wordcraft-ui-egui', '--lib', '-j', '2', only],
+                   lambda r, out: cargo_ok(r, out) and not re.search(r'result: ok\. 0 passed', out), None))
 
 
 def known_status(id):

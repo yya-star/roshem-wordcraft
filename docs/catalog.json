@@ -253,7 +253,7 @@
    "name": "בדיקת איות בעברית",
    "status": "יש",
    "size": null,
-   "evidence": "תוסף נפרד addons/hebrew-spelling (מילון Hspell, AGPL): מותקן לתיקיית המילונים של WordCraft. roshem.patch: עברית במסמך Word (w:lang=\"en-US\" w:bidi=\"he-IL\") נבדקת בשפת הכתב המורכב, וראשי תיבות (רש\"י, חז״ל, צה”ל) נבדקים כמילה אחת. חסר: במסמך חדש צריך לבחור עברית כברירת מחדל פעם אחת; לא נבדק בחלון ב־Windows. סבב 5: מסמך חדש בממשק עברי מקבל עברית כשפת הגהה, ושורת המצב ו\"סקירה › שפה\" לפי סוג הטקסט",
+   "evidence": "תוסף נפרד addons/hebrew-spelling (מילון Hspell, AGPL): מותקן לתיקיית המילונים של WordCraft. roshem.patch: עברית במסמך Word (w:lang=\"en-US\" w:bidi=\"he-IL\") נבדקת בשפת הכתב המורכב, וראשי תיבות (רש\"י, חז״ל, צה”ל) נבדקים כמילה אחת. חסר: במסמך חדש צריך לבחור עברית כברירת מחדל פעם אחת; לא נבדק בחלון ב־Windows. סבב 5: מסמך חדש בממשק עברי מקבל עברית כשפת הגהה, ושורת המצב ו\"סקירה › שפה\" לפי סוג הטקסט. סבב 8: סגירת הפס \"הגהה לשפה עברית אינה מותקנת\" נשמרת לשפה, בכל המסמכים ואחרי הפעלה מחדש (rust:wordcraft-ui-egui:language_packs); הפס עוד לא מכיר את המילון של התוסף",
    "test": "addons/hebrew-spelling/test_install.py"
   },
   {
@@ -453,10 +453,10 @@
    "id": "pane.find-highlight",
    "dept": "pane",
    "name": "הדגשת תוצאות החיפוש בדפי הכתיבה",
-   "status": "חסר",
-   "size": "S",
-   "evidence": "WORDCRAFT-TRY.md 29.12, חסר",
-   "test": null
+   "status": "יש",
+   "size": null,
+   "evidence": "30.12, סבב 8: כל תוצאות החיפוש של החלונית מסומנות גם בדפי הכתיבה ובהערות (view.markFound ב־roshem.patch); הסימון על המסך בלבד, והקובץ השמור זהה. עד 500,000 סימונים; בעימוד מסומנות 3,000 הראשונות. גם rust:wordcraft-ui-egui:found_marks. לא נראה בחלון",
+   "test": "tests/find_marks_check.py"
   },
   {
    "id": "pane.engine-0.3.87",

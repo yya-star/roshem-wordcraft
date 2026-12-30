@@ -118,6 +118,8 @@ const find = createFind(window, {
     back()
   }
 })
+// לסימון בדפי הכתיבה: כל התוצאות. לעימוד חלון החיפוש מוסר רק את הראשונות
+editor.allHits = () => find.state.hits
 
 /** לבדיקה של רושם אופיס נוספות כאן בדיקות מרושם, עם תיקון */
 const more = el('div')
@@ -333,6 +335,7 @@ events.onmessage = e => {
     if (!m.again) edits++ // שליחה חוזרת (resend) היא אותו מסמך
     renamed(m.data.systems)
     editor.read(m.data)
+    editor.edition = m.edition
     toPane({ type: 'document', data: { ...m.data, flow, again: !!m.again, edits } })
     notes.changed()
     polish.changed()
@@ -379,5 +382,5 @@ addEventListener('keydown', e => {
   }
 })
 
-window.RoshemShell = { editor, sent: 0, pages, openSide }
+window.RoshemShell = { editor, find, sent: 0, pages, openSide }
 pane.src = PANE + location.pathname.replace(/[^/]*$/, '') + 'pane/index.html'

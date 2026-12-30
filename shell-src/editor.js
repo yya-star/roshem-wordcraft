@@ -16,6 +16,10 @@ export class Editor {
     this.version = 0
     this.busy = 0 // שינויים שעוד לא חזרו: עד אז המקומות שהכלים מכירים אינם נכונים
     this.cache = null
+    this.marked = false // יש עכשיו סימון של תוצאות חיפוש
+    this.toMark = null
+    this.marking = null
+    this.edition = 0 // מספר השליחה של המסמך שנקרא (shell.js)
   }
 
   /** מה שהגשר שלח @param {any} data */
@@ -201,5 +205,23 @@ export class Editor {
     return this.act({ type: 'term-drop', term })
   }
 
-  highlight() {}
+  // ---------- חיפוש ----------
+  /** תוצאות החיפוש, גם בדפי הכתיבה. חלון החיפוש מוסר רק את הראשונות; allHits (shell.js) – את כולן */
+  highlight(hits) {
+    const all = hits.length ? this.allHits?.() || hits : []
+    if (!all.length && !this.marked) return
+    this.marked = all.length > 0
+    // עם השליחה שבה חיפשו: אחרי החלפה הגשר כבר מחזיק טקסט חדש, והמקומות האלה אינם שלו
+    this.toMark = { edition: this.edition, hits: all.map(({ id, last, from, to }) => ({ id, last, from, to })) }
+    if (!this.marking) this.marking = this.mark()
+  }
+  /** בקשה אחת בכל פעם, ותמיד האחרונה: השרת עונה לכמה יחד, והקלדה מהירה בחיפוש הייתה עלולה להשאיר סימון ישן */
+  async mark() {
+    while (this.toMark) {
+      const now = this.toMark
+      this.toMark = null
+      await this.send({ type: 'found', ...now })
+    }
+    this.marking = null
+  }
 }

@@ -108,3 +108,37 @@ def off_at(para, unit, inside=None):
         passed += units
         last = at + n
     return len(para['text'].encode()) if last is None else last
+
+
+def byte_ranges(para, ranges, inside=None):
+    """כמה קטעים [מתו, עד תו] של העימוד ← [מבית, עד בית], באותו סדר. קטע ריק חוזר None.
+
+    מעבר אחד על הפסקה לכל הקטעים יחד: off_at עובר עליה מההתחלה לכל מקום, ובאלפי תוצאות חיפוש זה עוצר את הגשר.
+    שדה הוא תו אחד ב־WordCraft וכמה תווים כאן: תוצאה שבתוכו מסמנת את כולו.
+    """
+    raw, out = para['text'].encode(), [[None, None] for _ in ranges]
+    # סוף לפני התחלה באותו מקום: הסוף שייך לקטע שלפניו, וההתחלה לקטע שאחריו
+    asks = sorted([(z, 0, i) for i, (_, z) in enumerate(ranges)] + [(a, 1, i) for i, (a, _) in enumerate(ranges)])
+    rows = ((at, n, k, text) for at, n, k, _, text, _ in pieces(para, inside) if k)
+    row, base, ch, units, wide = next(rows, None), 0, 0, 0, 0  # ch, units, wide: עד איפה הגענו בתוך הקטע הנוכחי
+    end = 0
+    for unit, start, i in asks:
+        while row and (unit > base + row[2] or (start and unit == base + row[2])):
+            base, end = base + row[2], row[0] + row[1]
+            row, ch, units, wide = next(rows, None), 0, 0, 0
+        if row is None:
+            out[i][1 - start] = end
+            continue
+        at, n, k, text = row
+        left = unit - base
+        if left <= 0 or left >= k:
+            out[i][1 - start] = at if left <= 0 else at + n
+        elif raw[at:at + n] == MARK.encode():
+            out[i][1 - start] = at if start else at + n
+        else:
+            if len(text) == k:
+                wide, ch, units = wide + len(text[ch:left].encode()), left, left
+            while units < left:  # יש תווים שהם שניים ב־JavaScript
+                units, wide, ch = units + size(text[ch]), wide + len(text[ch].encode()), ch + 1
+            out[i][1 - start] = at + wide
+    return [r if r[0] < r[1] else None for r in out]
