@@ -103,6 +103,16 @@ jobs:
           npm install --no-save --no-package-lock --ignore-scripts puppeteer-core@26.3.0
           if ($LASTEXITCODE -ne 0) { throw 'puppeteer-core' }
 
+      # focus_check.cjs talks to the pane's own WebView2 over a debugging port. The environment variable that
+      # opens it did nothing here, so this machine, which is thrown away after the run, sets it as a policy.
+      - name: A debugging port for the pane's WebView2
+        if: steps.which.outputs.run
+        run: |
+          $k = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
+          New-Item -Path $k -Force | Out-Null
+          New-ItemProperty -Path $k -Name 'wordcraft.exe' -Value '--remote-debugging-port=9333' -PropertyType String -Force | Out-Null
+          "elevated: $(([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator))"
+
       - name: The window tests
         if: steps.which.outputs.run
         env:

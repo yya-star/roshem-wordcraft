@@ -45,10 +45,11 @@ print('front' if program.to_front(windows.main_window(${pid})) else 'behind')
     const wc = await channel(info.port, info.token)
     await wc.run('ui.roshemPane', { value: true })
     step('connect to the pane')
-    for (let i = 0; i < 200 && !b; i++) b = (await wait(300), await pup.connect({ browserURL: 'http://127.0.0.1:9333', defaultViewport: null }).catch(() => null))
+    // לפי שעון ולא לפי מספר ניסיונות: ב־Windows ניסיון אחד לפורט סגור נמשך כשתי שניות
+    for (const until = Date.now() + 60000; !b && Date.now() < until;) b = (await wait(300), await pup.connect({ browserURL: 'http://127.0.0.1:9333', defaultViewport: null }).catch(() => null))
     if (!b) {
-      const list = execFileSync('powershell', ['-NoProfile', '-c', `Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | % { $_.ProcessId.ToString() + ' < ' + $_.ParentProcessId + ' ' + $_.CommandLine.Substring(0, [Math]::Min(700, $_.CommandLine.Length)) }`]).toString()
-      console.log('  [state] WordCraft', py.exitCode, JSON.stringify((await wc.call('ui.inspect')).result?.panes ?? null)?.slice(0, 500), '\n  [state] WebView2 processes\n' + list)
+      const list = execFileSync('powershell', ['-NoProfile', '-c', `Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | % { $_.ProcessId.ToString() + ' < ' + $_.ParentProcessId + ' ' + (($_.CommandLine -split ' --' | ? { $_ -match 'type=|remote-debugging|user-data-dir|webview-exe-name' }) -join ' --') }`]).toString()
+      console.log('  [state] the bridge', py.exitCode ?? 'runs', '\n  [state] WebView2 processes\n' + (list || 'none'))
       throw Error('no debugging port')
     }
     let f
