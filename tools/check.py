@@ -209,7 +209,8 @@ CHECKS = [
     ('page-edit', cli_has('references.moveNote'), [PY, T + 'page_edit_check.py'], says('nothing failed'), None),
     # צורות, תיבות טקסט, קבוצות, תרשימים ותמונות בכותרות: שום דבר לא נעלם בחלונית, והמקומות נשארים מכוונים. בדפדפן – גם מה שנראה
     ('shapes', cli_has('object.png'), [PY, T + 'shapes_check.py'], says('all good'), None),
-    ('shapes_pane.cjs', lambda: browser() or cli_has('object.png')(), ['node', T + 'shapes_pane.cjs'], says('all good'), None),
+    # השם בלי pane.cjs: window-tests.yml מבקש את pane.cjs לפי חלק מהשם, ואוסר דילוג
+    ('shapes-chrome', lambda: browser() or cli_has('object.png')(), ['node', T + 'shapes_pane.cjs'], says('all good'), None),
     # תוסף האיות העברי (addons/hebrew-spelling, רישיון נפרד): מותקן לתיקייה זמנית ונבדק דרך WordCraft שלנו
     ('hebrew-spelling', cli_has('references.innerNote'), [PY, 'addons/hebrew-spelling/test_install.py'], says('all good'), None),
     # שפת ההגהה של עברית: מסמך חדש (w:bidi="he-IL" כמו Word עברי), ובחירת אנגלית על טקסט עברי מפסיקה את בדיקתו

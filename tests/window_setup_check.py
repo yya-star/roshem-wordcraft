@@ -109,6 +109,11 @@ flows = {n: p.read_text(encoding='utf-8') if (p := ROOT / f'.github/workflows/{n
 jobs = dict(re.findall(r'^  ([\w-]+):\n((?:(?:    .*)?\n)+)', flows['windows-installer'].split('\njobs:\n')[-1], re.M))
 check('needs: installer' in jobs.get('window-tests', ''), 'the window tests take the installer that was just built')
 check('needs:' not in jobs.get('installer', 'needs:'), 'the installer waits for nothing')
+# check.py מחפש לפי חלק מהשם: בדיקה אחרת שנתפסת בטעות ומדולגת שם הייתה מפילה את כולן
+asked = re.search(r'check\.py .*--need (.+)', flows['window-tests']).group(1).split()
+caught = {name: [c[0] for c in tool.CHECKS if name in c[0]] for name in asked}
+wrong = {name: found for name, found in caught.items() if len(found) != 1}
+check(not wrong, f'each name asked for there is one test {wrong or ""}')
 check(all(t in flows['window-tests'] for t in ('pane.cjs', 'inside_check.py', 'focus_check.cjs', '--need', 'upload-artifact')),
       'all three window tests run there, none may be skipped, and the screenshots are kept')
 
