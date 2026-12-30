@@ -16,6 +16,7 @@ try:
     import windows  # noqa: F401
 except (AttributeError, OSError):
     sys.modules['windows'] = types.ModuleType('windows')  # רק ב־Windows יש חלונות להזיז
+import channel
 import main
 from channel import Channel
 
@@ -35,6 +36,8 @@ class FakeWordCraft:
     def __init__(self, notify):
         self.notify, self.token = notify, 'k' * 64
         self.revision, self.depth, self.off = 0, 0, 0
+        self.refuse = 0  # כמה בקשות לענות עליהן כמו חלון שלא צייר
+        self.hold = 0  # כמה שניות לשתוק לפני התשובה הבאה
         self.log = []  # (זמן, חיבור, שיטה או פקודה)
         self.cond = threading.Condition()
         self.listener = socket.create_server(('127.0.0.1', 0))
@@ -54,12 +57,25 @@ class FakeWordCraft:
             threading.Thread(target=self.serve, args=(s, n), daemon=True).start()
 
     def serve(self, s, n):
+        try:
+            self.answers(s, n)
+        except OSError:
+            pass  # הגשר ניתק
+
+    def answers(self, s, n):
         f = s.makefile('rb')
         for line in f:
             m = json.loads(line)
             method, p = m['method'], m.get('params') or {}
             name = p.get('command') if method == 'engine.execute' else method
             self.log.append((time.monotonic(), n, name))
+            if name != 'auth' and self.hold:
+                pause, self.hold = self.hold, 0
+                time.sleep(pause)
+            if name != 'auth' and self.refuse:
+                self.refuse -= 1
+                s.sendall((json.dumps({'id': m['id'], 'ok': False, 'error': 'timeout: not run'}) + '\n').encode())
+                continue
             try:
                 r = {'ok': True, 'result': self.answer(name, p.get('params') if method == 'engine.execute' else p)}
             except KeyError as e:
@@ -169,6 +185,31 @@ def stop(wc, b, t):
     wc.close()
 
 
+def slow_window():
+    """מחשב עמוס: החלון לא עונה בזמן. הגשר מחכה וממשיך, ולא נופל ולא מודיע שהתוכנה נסגרה."""
+    check(channel.REPLY > 60, 'the bridge waits longer than WordCraft does before it answers "not run"')
+    wc = FakeWordCraft(True)
+    wc.refuse = 2
+    b, t = bridge_on(wc)
+    check(wait_for(lambda: b.reads, 5), 'a window that is not drawn at first is read once it answers')
+    stop(wc, b, t)
+    for when in ('at the start', 'later'):
+        kept, channel.REPLY = channel.REPLY, 0.4
+        wc = FakeWordCraft(True)
+        if when == 'at the start':
+            wc.hold = 1
+        b, t = bridge_on(wc)
+        if when == 'later':
+            wait_for(lambda: b.reads, 5)
+            wc.hold = 1
+        reads = len(b.reads)
+        time.sleep(1.5)
+        wc.edit()
+        check(t.is_alive() and wait_for(lambda: len(b.reads) > reads, 5), f'silence {when}: a new connection, and a change is still read')
+        channel.REPLY = kept
+        stop(wc, b, t)
+
+
 def run(notify):
     kind = 'with waitChange' if notify else 'old channel'
     wc = FakeWordCraft(notify)
@@ -203,6 +244,7 @@ def run(notify):
     stop(wc, b, t)
 
 
+slow_window()
 run(True)
 run(False)
 print('all good' if not bad else f'{len(bad)} failed')

@@ -23,7 +23,7 @@ b=ctypes.create_unicode_buffer(99); u.GetClassNameW(g.f or 0,b,99); print('edito
   try {
     await new Promise(r => py.stdout.once('data', r))
     let b
-    for (let i = 0; i < 60 && !b; i++) b = (await wait(300), await pup.connect({ browserURL: 'http://127.0.0.1:9333', defaultViewport: null }).catch(() => null))
+    for (let i = 0; i < 200 && !b; i++) b = (await wait(300), await pup.connect({ browserURL: 'http://127.0.0.1:9333', defaultViewport: null }).catch(() => null))
     if (!b) throw Error('no debugging port')
     const page = (await b.pages())[0]
     let f

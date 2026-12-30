@@ -57,7 +57,8 @@ try:
         t = time.perf_counter(); ui(c, 'ui.roshem', action='note'); print('note', round((time.perf_counter() - t) * 1000), 'ms')
     ui(c, 'edit.undo')
     size = page(main)[1]; windows.place(main, 40, 30, 1100, 700); check('follows a new window size', until(lambda: page(main)[1] != size), str(page(main)[1])); time.sleep(1); shot(main, '3-resized')
-    for label in ('מערכת\nחדשה', 'מערכת חדשה'):
+    # בחלון צר הקבוצה מתקפלת לכפתור אחד
+    for label in ('מערכת\nחדשה', 'מערכת חדשה', 'מערכות\nהערות', 'מערכות הערות'):
         r = c.many([('ui.click', {'label': label})], quiet=True)[0]
         if not isinstance(r, CommandError): break
     check('the menu button is clicked', not isinstance(r, CommandError), str(r)[:200]); time.sleep(1); shot(main, '4-menu'); print('menu open, page shown:', page(main)[0]); c.many([('ui.key', {'key': 'Escape'})], quiet=True)

@@ -92,6 +92,8 @@ function channel(port, token) {
     const good = all.filter(x => x > 0)
     console.log('typing median', Math.round(good[good.length >> 1]), 'max', Math.round(good.at(-1)))
     for (let i = 0; i < 12; i++) await wc.run('edit.undo').catch(() => {})
+    // במחשב עמוס הביטולים מגיעים לחלונית מאוחר, וקריאה מוקדמת נותנת בסיס שגוי להשוואה
+    await until('typing undone', async () => !(await texts()).some(b => /אאבב|גגדד|ההוו/.test(b.text)))
     await wait(2500)
     const start = await texts()
 

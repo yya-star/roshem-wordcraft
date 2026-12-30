@@ -62,6 +62,7 @@ OTHERS = 'was changed or removed by another program'
 UNCHECKED = 'could not be checked against the file'
 # כך עונה גרסה שאין בה ui.save (0.22.0 הרשמית): הפקודה לא מוכרת
 USER_SAVE = 'unknown command `ui.save`'
+NOT_RUN = 'timeout: not run'  # כך WordCraft עונה כשהחלון לא צייר בזמן: ממוזער, מכוסה, או מחשב עמוס
 KEPT = 'המסמך לא נשמר: תוכנה אחרת שינתה או מחקה את הקובץ מאז שנפתח או נשמר כאן, ולכן לא נכתב עליו דבר. ' \
        'השינויים שלכם עדיין פתוחים. כדי לשמור את שתי הגרסאות, השתמשו ב"שמירה בשם" בחלון WordCraft.'
 log = logging.getLogger('bridge')
@@ -110,10 +111,29 @@ class Bridge:
 
     def notice(self):
         """ערוץ שני, שרק מחכים בו להודעה על שינוי. בגרסה בלי document.waitChange (0.22.0 הרשמית) – None, ושואלים כל TICK."""
-        r = self.channel.many([('document.revision', {})], quiet=True)[0]
-        if not isinstance(r, dict) or 'revision' not in r:
-            return None
-        return Channel(self.port, self.token)
+        while self.app.poll() is None:
+            try:
+                r = self.channel.many([('document.revision', {})], quiet=True)[0]
+                if isinstance(r, CommandError) and NOT_RUN in str(r):
+                    continue  # מחשב עמוס: החלון עוד לא צייר, וזה לא אומר שאין בו הודעות
+                if not isinstance(r, dict) or 'revision' not in r:
+                    return None
+                return Channel(self.port, self.token)
+            except OSError:
+                self.again()
+        return None
+
+    def again(self):
+        """חיבור חדש אחרי שתיקה ארוכה או ניתוק. False – WordCraft נסגר."""
+        while self.app.poll() is None:
+            try:
+                self.channel.close()
+                self.channel = Channel(self.port, self.token)
+                log.info('connected again')
+                return True
+            except OSError:
+                time.sleep(0.2)
+        return False
 
     def watch(self):
         """שואל את WordCraft מה השתנה, עד שהוא נסגר. אם יש בו הודעה על שינוי – שואל רק אחריה."""
@@ -132,9 +152,10 @@ class Bridge:
                     r = notice.change(seen, left) if seen is not None else notice.many([('document.revision', {})])[0]
                 except CommandError:
                     r = None  # חלון שלא מצייר לא עונה; שואלים כרגיל, ושם זה נתפס
-                except OSError:
-                    log.exception('notice')
-                    notice, look = None, 0  # בלי הערוץ השני – חוזרים לשאול כל TICK
+                except OSError as e:
+                    log.info('notice: %s', e)
+                    notice.close()
+                    notice, seen, look = self.notice(), None, 0
                     continue
                 if r is not None:
                     if r['document'] != self.document:
@@ -193,13 +214,15 @@ class Bridge:
                         self.point(*ends)
                 last, spot = state, here
             except (CommandError, KeyError, ValueError) as e:
-                if 'timeout: not run' in str(e):
+                if NOT_RUN in str(e):
                     continue  # חלון ממוזער או מכוסה לא מצייר ולא עונה. אין בו גם מה להראות
                 log.exception('watch')
                 self.tell({'type': 'error', 'text': f'קריאת המסמך נכשלה: {e}'})
                 due = time.monotonic() + 2
             except OSError:
-                break
+                if not self.again():
+                    break
+                look = 0
         if notice:
             notice.close()
         self.tell({'type': 'closed'})

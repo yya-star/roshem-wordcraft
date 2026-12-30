@@ -8,9 +8,13 @@ class CommandError(Exception):
     pass
 
 
+# חלון שלא מצייר מקבל מ־WordCraft תשובה מסודרת ("timeout: not run") אחרי 60 שניות. מחכים קצת יותר, כדי לקבל אותה ולא לנתק
+REPLY = 75
+
+
 class Channel:
     def __init__(self, port, token):
-        self.sock = socket.create_connection(('127.0.0.1', port), timeout=30)
+        self.sock = socket.create_connection(('127.0.0.1', port), timeout=REPLY)
         self.sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
         self.replies = self.sock.makefile('rb')
         self.lock = threading.Lock()
