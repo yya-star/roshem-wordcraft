@@ -75,6 +75,10 @@ print('front' if program.to_front(windows.main_window(${pid})) else 'behind')
     step('click in the layout')
     const before = await page.evaluate(() => JSON.stringify(RoshemShell.editor.sel))
     await click('#pages .flow-piece:nth-of-type(3) .ln, #pages .ln:nth-of-type(4)', f)
+    // הדרך היא חלונית ← WordCraft ← חלונית, ובמחשב איטי היא ארוכה מהמתנה קבועה
+    const clicked = Date.now()
+    await page.waitForFunction(was => JSON.stringify(RoshemShell.editor.sel) !== was, { timeout: 10000 }, before).catch(() => {})
+    console.log('the caret came back', Date.now() - clicked, 'ms after the click was over')
     const after = await page.evaluate(() => JSON.stringify(RoshemShell.editor.sel)), where = focus(pid)
     console.log('caret', before, '->', after, '| keyboard:', where)
     if (before === after || !where.startsWith('editor')) bad++
