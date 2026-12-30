@@ -147,20 +147,24 @@ def made_docs():
 
 
 def run(cmd, cwd, env, limit):
-    """מריץ בדיקה. מי שעברה את הזמן שלה נעצרת עם כל מה שפתחה (חלון תקוע לא נסגר לבד)."""
-    p = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8', errors='replace')
+    """מריץ בדיקה. מי שעברה את הזמן שלה נעצרת עם כל מה שפתחה (חלון תקוע לא נסגר לבד).
+
+    הפלט נכתב לקובץ ולא לצינור: תהליך שנשאר (WebView2) מחזיק צינור פתוח, ואז אבד כל מה שהבדיקה
+    שנתקעה כבר אמרה.
+    """
     late = ''
-    try:
-        out, _ = p.communicate(timeout=limit)
-    except subprocess.TimeoutExpired:
-        if WIN:
-            subprocess.run(['taskkill', '/T', '/F', '/PID', str(p.pid)], capture_output=True)
-        p.kill()
-        late = f'\nFAIL timed out after {limit} s\n'
+    with tempfile.TemporaryFile() as f:
+        p = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=f, stderr=subprocess.STDOUT)
         try:
-            out, _ = p.communicate(timeout=10)
+            p.wait(timeout=limit)
         except subprocess.TimeoutExpired:
-            out = ''  # תהליך שנשאר מחזיק את הפלט
+            if WIN:
+                subprocess.run(['taskkill', '/T', '/F', '/PID', str(p.pid)], capture_output=True)
+            p.kill()
+            p.wait()
+            late = f'\nFAIL timed out after {limit} s\n'
+        f.seek(0)
+        out = f.read().decode('utf-8', 'replace').replace('\r\n', '\n')
     return subprocess.CompletedProcess(cmd, p.returncode if not late else 1, out + late, '')
 
 

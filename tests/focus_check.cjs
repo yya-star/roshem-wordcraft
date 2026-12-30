@@ -27,21 +27,40 @@ print('front' if program.to_front(windows.main_window(${pid})) else 'behind')
   const doc = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'focus-')), 'try.docx')
   fs.copyFileSync(path.join(__dirname, '../samples/דוגמה.docx'), doc)
   const py = spawn(python, bridge(doc, '--info'), { env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=9333' } })
-  let bad = 0, b, page
+  let bad = 0, b, page, at = ''
+  const step = s => { at = s; console.log('- ' + s) }
+  const end = async () => {
+    spawn('taskkill', ['/PID', String(py.pid), '/T', '/F'])
+    await wait(500)
+    console.log(bad ? 'FAILED' : 'all good')
+    process.exit(bad)
+  }
+  // בדיקה שנתקעת אומרת איפה, לפני ש־check.py עוצר אותה
+  setTimeout(async () => { bad++; console.log('FAIL stuck at:', at); await report(page); end() }, 180000)
   try {
+    step('start')
     const info = await new Promise(r => { let b = ''; py.stdout.on('data', d => { b += d; if (b.includes('\n')) r(JSON.parse(b)) }) })
     // חלונית שנסגרה בפעם הקודמת נשארת סגורה, ואז אין בכלל דפדפן להתחבר אליו
+    step('open the pane')
     const wc = await channel(info.port, info.token)
     await wc.run('ui.roshemPane', { value: true })
+    step('connect to the pane')
     for (let i = 0; i < 200 && !b; i++) b = (await wait(300), await pup.connect({ browserURL: 'http://127.0.0.1:9333', defaultViewport: null }).catch(() => null))
     if (!b) {
       const list = execFileSync('powershell', ['-NoProfile', '-c', `Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | % { $_.ProcessId.ToString() + ' < ' + $_.ParentProcessId + ' ' + $_.CommandLine.Substring(0, [Math]::Min(700, $_.CommandLine.Length)) }`]).toString()
       console.log('  [state] WordCraft', py.exitCode, JSON.stringify((await wc.call('ui.inspect')).result?.panes ?? null)?.slice(0, 500), '\n  [state] WebView2 processes\n' + list)
       throw Error('no debugging port')
     }
-    page = (await b.pages())[0]
     let f
-    while (!(f = page.frames().find(f => f.url().includes('/pane/index.html')))) await wait(100)
+    for (let i = 0; i < 300 && !f; i++) {
+      await wait(100)
+      for (const p of await b.pages()) {
+        const inside = p.frames().find(f => f.url().includes('/pane/index.html'))
+        if (inside || !page) [page, f] = [p, inside]
+      }
+    }
+    if (!f) throw Error('no layout in the pane: ' + b.targets().map(t => t.type() + ' ' + t.url().split('/').slice(4).join('/')))
+    step('first pages')
     await f.waitForFunction(() => window.RoshemPane?.last && RoshemPane.cursor.sel, { timeout: 30000 })
     const pid = +execFileSync('powershell', ['-NoProfile', '-c', `(Get-CimInstance Win32_Process -Filter "ParentProcessId=${py.pid}" | ? Name -eq wordcraft.exe).ProcessId`]).toString()
     const click = async (sel, frame) => {
@@ -50,12 +69,15 @@ print('front' if program.to_front(windows.main_window(${pid})) else 'behind')
       await page.mouse.click(box.x + spot.x, box.y + spot.y)
       await wait(700)
     }
+    step('window to the front')
     if (front(pid) !== 'front') throw Error('no foreground window on this machine: the keyboard cannot be checked')
+    step('click in the layout')
     const before = await page.evaluate(() => JSON.stringify(RoshemShell.editor.sel))
     await click('#pages .flow-piece:nth-of-type(3) .ln, #pages .ln:nth-of-type(4)', f)
     const after = await page.evaluate(() => JSON.stringify(RoshemShell.editor.sel)), where = focus(pid)
     console.log('caret', before, '->', after, '| keyboard:', where)
     if (before === after || !where.startsWith('editor')) bad++
+    step('search box')
     await page.click('#strip-find')
     await wait(500)
     console.log('in the search box the keyboard is in the page:', focus(pid), await page.evaluate(() => document.activeElement.className))
@@ -66,8 +88,5 @@ print('front' if program.to_front(windows.main_window(${pid})) else 'behind')
     if (!/מתוך/.test(found)) bad++
     b.disconnect()
   } catch (e) { console.log(e.stack); await report(page); bad++ }
-  spawn('taskkill', ['/PID', String(py.pid), '/T', '/F'])
-  await wait(500)
-  console.log(bad ? 'FAILED' : 'all good')
-  process.exit(bad)
+  await end()
 })()

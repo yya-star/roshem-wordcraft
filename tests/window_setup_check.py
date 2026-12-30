@@ -100,6 +100,9 @@ check(outcome('--need', 'no-such-test', a=skipped)[0] == 1, 'with --need, so doe
 slow = (None, [sys.executable, '-c', 'import time; print("begun", flush=True); time.sleep(60)'], tool.exit_code, None, 1)
 code, text = outcome(a=slow)
 check(code == 1 and 'timed out' in text, 'a test over its time limit is stopped and fails')
+# מה שכבר אמרה לא אובד גם כשתהליך שפתחה נשאר ומחזיק את הפלט (WebView2)
+held = 'import subprocess, sys, time; print("begun", flush=True); subprocess.Popen([sys.executable, "-c", "import time; time.sleep(20)"]); time.sleep(60)'
+check('begun' in outcome(a=(None, [sys.executable, '-c', held], tool.exit_code, None, 2))[1], 'and what it already said is kept')
 
 # שני קובצי העבודה: המתקין לא מחכה לבדיקות החלון, והן רצות על המתקין שנבנה
 flows = {n: p.read_text(encoding='utf-8') if (p := ROOT / f'.github/workflows/{n}.yml').is_file() else '' for n in ('windows-installer', 'window-tests')}
