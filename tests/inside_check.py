@@ -1,6 +1,6 @@
 """העימוד בתוך החלון של WordCraft: פתיחה, לשונית "רושם", מערכת חדשה, תפריט מעל החלונית, שינוי גודל, מזעור, סגירה וזכירה.
 צילומים ב־out/in-*.png"""
-import ctypes, json, shutil, subprocess, sys, tempfile, time
+import ctypes, json, os, shutil, subprocess, sys, tempfile, time
 from ctypes import wintypes
 from pathlib import Path
 here = Path(__file__).resolve().parent; root = here.parent
@@ -40,10 +40,21 @@ def ui(c, name, /, **p):
     r = c.many([('engine.execute', {'command': name, 'params': p})], quiet=True)[0]
     if isinstance(r, CommandError): check(name, False, str(r)[:200])
     return r
+def why(c):
+    """מה פתוח מעל החלונית, ומה כתוב ביומנים: ב־GitHub אין מי שיסתכל בחלון."""
+    seen = c.many([('ui.inspect', {})], quiet=True)[0]
+    if isinstance(seen, CommandError): return print('  [state]', seen)
+    print('  [state]', json.dumps({k: seen.get(k) for k in ('dialogs', 'status', 'window', 'focused', 'title', 'documents')} | {'pane': seen.get('ui', {}).get('roshemPane'), 'backstage': seen.get('ui', {}).get('backstage')}, ensure_ascii=False)[:1500])
+    data = Path(os.environ.get('ROSHEM_DATA') or program.root())
+    for log in sorted(data.glob('profile*/logs/*'), key=lambda p: p.stat().st_mtime)[-1:]:
+        print('  [log]', log.name, *[l[:300] for l in log.read_text(encoding='utf-8', errors='replace').splitlines()[-15:]], sep='\n    ')
+    r = subprocess.run(['powershell', '-NoProfile', '-c', "(Get-CimInstance Win32_Process -Filter \"Name='msedgewebview2.exe'\" | Measure-Object).Count"], capture_output=True, text=True)
+    print('  [WebView2 processes]', r.stdout.strip(), flush=True)
 tmp = Path(tempfile.mkdtemp()); doc = tmp / 'try.docx'; shutil.copy2(root / 'samples/דוגמה.docx', doc); pid = b = None
 try:
     b, c, pid, main = start(doc); windows.place(main, 40, 30, 1340, 860)
     ui(c, 'ui.roshemPane', value=True); check('the page is inside the window', until(lambda: page(main)[0], 20), str(page(main))); time.sleep(5)
+    if not page(main)[0]: why(c); shot(main, '0-no-page')
     ui(c, 'ui.tab', tab='Roshem'); time.sleep(1); shot(main, '1-tab')
     at = {'story': 'body', 'path': [1], 'off': 3}; ui(c, 'select.range', anchor=at, focus=at)
     t = time.perf_counter(); ui(c, 'ui.roshem', action='system', name='הגהות'); print('new system', round((time.perf_counter() - t) * 1000), 'ms')
