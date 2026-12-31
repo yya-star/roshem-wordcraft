@@ -36,7 +36,7 @@ Name: "he"; MessagesFile: "compiler:Languages\Hebrew.isl"
 
 [Tasks]
 Name: "desktop"; Description: "קיצור דרך על שולחן העבודה"; GroupDescription: "קיצורי דרך:"
-Name: "openwith"; Description: "להוסיף את ""רושם בוורדקראפט"" לתפריט ""פתח באמצעות"" של קובצי Word"; GroupDescription: "קבצים:"
+Name: "openwith"; Description: "להוסיף את ""רושם בוורדקראפט"" לתפריט ""פתח באמצעות"" של קובצי Word ושל מסמכי רושם"; GroupDescription: "קבצים:"
 
 [Files]
 Source: "stage\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -52,6 +52,8 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\python\pythonw.exe"; Paramete
 Root: HKA; Subkey: "Software\Classes\Applications\RoshemWordCraft.exe"; ValueType: string; ValueName: "FriendlyAppName"; ValueData: "{#AppName}"; Flags: uninsdeletekey; Tasks: openwith
 Root: HKA; Subkey: "Software\Classes\Applications\RoshemWordCraft.exe\shell\open\command"; ValueType: string; ValueData: """{app}\python\pythonw.exe"" -X utf8 ""{app}\bridge\main.py"" ""%1"""; Tasks: openwith
 Root: HKA; Subkey: "Software\Classes\.docx\OpenWithList\RoshemWordCraft.exe"; ValueType: string; ValueData: ""; Flags: uninsdeletekey; Tasks: openwith
+; מסמך של "רושם" נפתח כאן כמסמך חדש. רק ברשימה של "פתח באמצעות": התוכנה שפותחת אותו בלחיצה כפולה נשארת רושם
+Root: HKA; Subkey: "Software\Classes\.ktav\OpenWithList\RoshemWordCraft.exe"; ValueType: string; ValueData: ""; Flags: uninsdeletekey; Tasks: openwith
 
 [Run]
 Filename: "{app}\python\pythonw.exe"; Parameters: "-X utf8 ""{app}\bridge\main.py"" ""{app}\samples\הדגמה.docx"""; WorkingDir: "{app}"; Description: "לפתוח את מסמך ההדגמה"; Flags: postinstall nowait skipifsilent unchecked

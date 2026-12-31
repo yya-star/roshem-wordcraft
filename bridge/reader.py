@@ -234,10 +234,10 @@ class Reader:
                     out[-1]['t'] += what
                 else:
                     out.append({'t': what, 'l': look})
-            elif kind in ('br', 'page', 'col'):
-                out.append({kind: True})
-            elif kind == 'xe':
-                out.append({'xe': what})
+            elif kind in ('br', 'page', 'col', 'xe'):
+                # בתוך הערה פנימית גם אלה חלק ממנה: בלי המערכת שלה החלונית הייתה מחלקת אותה לשתי הערות
+                inner = inside is not None and self.inner.get(props.get('style'))
+                out.append({kind: what if kind == 'xe' else True} | ({'l': {'n': inner}} if inner else {}))
             elif kind == 'note':
                 self.found.append((what['id'], self.here))
                 first = next(iter(self.note_paras(what['id'])), {})

@@ -21,6 +21,7 @@ from pathlib import Path
 from urllib.parse import unquote
 
 import fonts
+import ktav
 import templates
 import versions
 import windows
@@ -80,8 +81,9 @@ NOT_KEPT = 'לא נשמר עותק של המסמך מלפני הפתיחה, ול
 KEEPS = {'.docx', '.docm', '.dotx', '.dotm'}
 # ובאלה רואים אם העותק נקטע באמצע
 CHECKED = KEEPS | {'.odt', '.rtf'}
-KTAV = 'קובץ \u200e.ktav הוא מסמך של "רושם", ועדיין אי אפשר לפתוח אותו כאן. הקובץ לא נפתח ולא השתנה.\n\n' \
-       'כדי לעבוד עליו כאן: פתחו אותו ב"רושם", ייצאו אותו משם ל־Word, ופתחו כאן את קובץ ה־Word.'
+KTAV = 'קובץ ה־\u200e.ktav (מסמך של "רושם") לא נפתח, ולא השתנה.\n\n{}\n\nאפשר לנסות לפתוח אותו ב"רושם", לייצא משם ל־Word, ולפתוח כאן את קובץ ה־Word.'
+KTAV_LATE = 'WordCraft לא ענה עד הסוף, ולא ידוע אם המסמך של "רושם" נפתח. בדקו בחלון שלו; אם לא – נסו שוב. קובץ ה־\u200e.ktav עצמו לא השתנה.'
+FROM_KTAV = 'המסמך של "רושם" נפתח כאן כמסמך חדש, והקובץ המקורי לא השתנה. כדי לשמור את החדש – "שמירה בשם".'
 log = logging.getLogger('bridge')
 
 
@@ -130,6 +132,36 @@ class Bridge:
                 if time.monotonic() > end or self.app.poll() is not None:
                     raise
                 time.sleep(0.1)
+
+    def adopt(self, data, title, lost):
+        """מסמך של "רושם" שהומר נפתח כמסמך חדש, בלי קובץ: שמירה שואלת לאן, ולא יכולה להגיע לקובץ המקורי."""
+        file = self.copy.with_name('ktav.docx')
+        try:
+            file.write_bytes(data)
+            end = time.monotonic() + 60
+            while True:
+                try:
+                    self.channel.run('file.newFromTemplate', path=str(file), replaceBlank=True)
+                    break
+                except CommandError as e:
+                    # החלון עוד נפתח. רק תשובה שהפקודה לא התחילה מרשה לנסות שוב: אחרת היו נפתחים שניים
+                    if NOT_RUN not in str(e) or time.monotonic() > end:
+                        raise
+                    time.sleep(0.3)
+        except (CommandError, OSError) as e:
+            log.exception('a .ktav document')
+            late = isinstance(e, OSError) or (LATE in str(e) and NOT_RUN not in str(e))
+            return windows.say('רושם בוורדקראפט', KTAV_LATE if late else KTAV.format(f'({e})'))
+        finally:
+            file.unlink(missing_ok=True)
+        try:
+            # בלי זה הנתיב של הקובץ הזמני היה נשמר במסמך של המשתמש, כתבנית שלו
+            self.channel.run('tools.detachTemplate')
+        except (CommandError, OSError):
+            log.exception('detaching the temporary file')  # המסמך כבר פתוח ושלם
+        log.info('from .ktav: %s; not kept: %s', title, lost)
+        if lost:
+            self.warn(FROM_KTAV + ' לא הכול עבר: ' + ', '.join(f'{what} ({n})' if n > 1 else what for what, n in lost) + '.')
 
     def read_all(self):
         """המסמך, וכמה שחזורי גרסה יש בהיסטוריה שלו – באותו ציור, כדי ששום פעולה לא תיכנס ביניהם."""
@@ -795,7 +827,7 @@ def beside(bridge, url):
     pane_window(url, (left, top, middle, bottom))
 
 
-def ktav(path):
+def of_roshem(path):
     """מסמך של "רושם". נקודות ורווחים בסוף השם – Windows מתעלם מהם ופותח את אותו קובץ."""
     return str(path).rstrip(' .').lower().endswith('.ktav')
 
@@ -804,10 +836,15 @@ def main():
     logging.basicConfig(filename=DATA / 'bridge.log', level=logging.INFO, encoding='utf-8', format='%(asctime)s %(message)s')
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     doc = Path(args[0]).resolve() if args else None
-    if doc and (ktav(args[0]) or ktav(doc)):
-        # לא מגיע ל־WordCraft: הוא היה מציג את תוכן הקובץ כטקסט גולמי, כאילו זה המסמך
-        log.warning('a .ktav document was not opened')
-        return windows.say('רושם בוורדקראפט', KTAV)
+    made = None
+    if doc and (of_roshem(args[0]) or of_roshem(doc)):
+        # הקובץ עצמו לא מגיע ל־WordCraft: הוא היה מציג את התוכן שלו כטקסט גולמי, ושמירה הייתה מיועדת אליו
+        try:
+            made = ktav.convert(doc)
+        except (ktav.Unreadable, OSError) as e:
+            log.warning('a .ktav document was not opened: %r', e)
+            return windows.say('רושם בוורדקראפט', KTAV.format(e if isinstance(e, ktav.Unreadable) else 'אי אפשר לקרוא את הקובץ. בדקו שהוא קיים ושיש אליו גישה.'))
+        doc = None
     if doc and DATA != ROOT and doc.is_relative_to(ROOT):
         # מסמך דוגמה מתיקיית ההתקנה: עובדים על עותק, כי שם אי אפשר לשמור
         mine = DATA / 'samples' / doc.name
@@ -836,6 +873,8 @@ def main():
     bridge.open(url if INSIDE and not no_pane else None)
     if no_pane or '--info' in sys.argv:
         print(json.dumps({'url': url, 'port': bridge.port, 'token': bridge.token}), flush=True)  # לבדיקות
+    if made:
+        bridge.adopt(*made)
     if not INSIDE and not no_pane:
         beside(bridge, url)
     try:

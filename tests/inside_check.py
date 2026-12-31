@@ -66,6 +66,17 @@ try:
     c.many([('app.quit', {'force': True})], quiet=True); b.wait(15); pid = None
     b, c, pid, main = start(doc); time.sleep(3); check('stays closed next time', not page(main)[0]); ui(c, 'ui.roshemPane'); check('opens again', until(lambda: page(main)[0], 20))
     c.many([('app.quit', {'force': True})], quiet=True); b.wait(15); pid = None
+    # מסמך של "רושם" נפתח כמסמך חדש, בלי קובץ
+    text = lambda t: {'type': 'text', 'text': t}
+    made = tmp / 'חיבור.ktav'; made.write_text(json.dumps({'format': 'ktav-yad', 'version': 1, 'meta': {'title': 'חיבור לבדיקה'}, 'doc': {'type': 'doc', 'content': [
+        {'type': 'paragraph', 'content': [text('שלחן ספר בית '), {'type': 'note', 'attrs': {'sys': 's1'}, 'content': [text('דרך מים עיר')]}, text(' חלון גשר')]}]}}), encoding='utf-8'); was = made.read_bytes()
+    b, c, pid, main = start(made)
+    def found():
+        r = c.many([('engine.execute', {'command': 'edit.advancedFind', 'params': {'text': 'שלחן ספר בית', 'highlight': False}})], quiet=True)[0]
+        return not isinstance(r, CommandError) and r.get('count') == 1
+    check('a document of Roshem opens', until(found, 40)); docs = c.many([('ui.inspect', {})])[0].get('documents', [])
+    check('as one new document without a file', len(docs) == 1 and not docs[0].get('path'), str(docs)[:200]); check('and its own file is as it was', made.read_bytes() == was); time.sleep(4); shot(main, '9-ktav')
+    c.many([('app.quit', {'force': True})], quiet=True); b.wait(15); pid = None
 finally:
     if pid: subprocess.run(['taskkill', '/T', '/F', '/PID', str(pid)], capture_output=True)
     if b: b.kill()

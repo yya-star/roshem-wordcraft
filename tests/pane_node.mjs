@@ -38,6 +38,9 @@ const want = wantArg ? JSON.parse(readFileSync(wantArg, 'utf8')) : {},
   // _pages: מזהה של פסקה ← מספר העמוד שלה, כאילו העימוד כבר נגמר (בחלונית: result.pageOf ו־pageLabel)
   fakePages = want._pages
 delete want._pages
+// _open: הגדרות העימוד ששמורות במסמך עצמו, כמו שהחלונית פותחת אותן
+if (want._open) settings.open(want._open)
+delete want._open
 Object.assign(settings.values, want)
 const data = JSON.parse(readFileSync(file, 'utf8'))
 // כמו בחלונית: בתצוגה הרציפה ההערות יוצאות לפסקאות משלהן, לפי המראה של כל מערכת
@@ -83,4 +86,4 @@ const round = spots ? JSON.parse(readFileSync(spots, 'utf8')).map(s => {
   const node = book.toNode(s)
   return { node, back: node && book.toEditor(node) }
 }) : null
-process.stdout.write(JSON.stringify({ page: meta.layout.page, body: meta.layout.body, asked, nodes, ids: [...book.byId.keys()], round, rules, extra, numbered }))
+process.stdout.write(JSON.stringify({ sections: meta.layout.sections, systems: meta.systems, styles: meta.styles, template: meta.layout.template, page: meta.layout.page, body: meta.layout.body, asked, nodes, ids: [...book.byId.keys()], round, rules, extra, numbered }))
