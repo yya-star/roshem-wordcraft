@@ -1,8 +1,9 @@
-"""בדיקה אחת לפני כל מסירה: python3 tools/check.py [-v] [--dry] [--need] [שם...]
+"""בדיקה אחת לפני כל מסירה: python3 tools/check.py [-v] [--dry] [--need | --need-here] [שם...]
 
 מריץ כל בדיקה שאפשר להריץ במחשב הזה, ולכל אחת כותב ok / FAIL / SKIP (עם הסיבה) / KNOWN (פער רשום בקטלוג).
 יוצא ב־0 רק אם שום דבר לא נכשל. הפלט המלא של כל בדיקה ב־tests/out/check/<שם>.log; ‏-v מדפיס גם אותו;
---dry – רק מדפיס מה היה רץ; --need – גם בדיקה שדולגה (או שם שאין לו בדיקה) היא כישלון.
+--dry – רק מדפיס מה היה רץ; --need – גם בדיקה שדולגה (או שם שאין לו בדיקה) היא כישלון;
+--need-here – כמו --need, חוץ ממה שדורש את החלון של Windows או נעשה ביד (כך רץ ב־GitHub, checks.yml).
 
 משתני סביבה:
   WORDCRAFT_CLI   wordcraft-cli (הרשמי או שלנו). בלעדיו – רוב הבדיקות SKIP
@@ -117,7 +118,11 @@ def cli_has(command):
 
 
 def never(reason):
-    return lambda: reason
+    """בדיקה שלא רצה מכאן אף פעם (ידנית, או בלי פסק דין)."""
+    def need():
+        return reason
+    need.never = True
+    return need
 
 
 # ---- איך יודעים שעבר: קוד היציאה, או שורת סיכום כשהבדיקה לא יוצאת בקוד
@@ -274,13 +279,15 @@ def main():
     only = [a for a in sys.argv[1:] if not a.startswith('-')]
     LOGS.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ, PYTHON=PY, PYTHONIOENCODING='utf-8', PYTHONDONTWRITEBYTECODE='1')
-    rows = []
+    rows, lacking = [], []  # lacking: דולגה רק כי חסר כאן כלי
     for name, need, cmd, passed, known, *limit in CHECKS:
         if only and not any(o in name for o in only):
             continue
         why = need() if need else None
         if why:
             rows.append(('SKIP', name, why))
+            if not getattr(need, 'never', False) and not why.startswith('not Windows'):
+                lacking.append(name)
             print(f'SKIP  {name}: {why}', flush=True)
             continue
         cwd = Path(SRC) if name.startswith('rust:') else ROOT
@@ -324,10 +331,10 @@ def main():
     count = {s: sum(r[0] == s for r in rows) for s in ('ok', 'FAIL', 'KNOWN', 'SKIP')}
     print('\n' + ', '.join(f'{v} {k}' for k, v in count.items()) + f'  (logs: {LOGS.relative_to(ROOT)})')
     print('FAILED: ' + ', '.join(r[1] for r in rows if r[0] == 'FAIL') if count['FAIL'] else 'nothing failed')
-    if '--need' in sys.argv:
-        missing = [r[1] for r in rows if r[0] == 'SKIP'] + [o for o in only if not any(o in r[1] for r in rows)]
+    if '--need' in sys.argv or '--need-here' in sys.argv:
+        missing = ([r[1] for r in rows if r[0] == 'SKIP'] if '--need' in sys.argv else lacking) + [o for o in only if not any(o in r[1] for r in rows)]
         if missing:
-            print('NOT RUN, and --need was given: ' + ', '.join(missing))
+            print('NOT RUN, and it had to run: ' + ', '.join(missing))
             return 1
     return 1 if count['FAIL'] else 0
 

@@ -1,0 +1,94 @@
+name: Checks
+
+# The whole of tools/check.py, on a wordcraft-cli built here from v0.22.0 with wordcraft/roshem.patch, with its
+# source for the Rust tests and with Chrome. The tests that need the real window run in window-tests.yml.
+# On a pull request and not on a push of its branch: only so the build cache of next is found.
+on:
+  push:
+    branches: [next]
+    paths-ignore:
+      - 'docs/log/**'
+      - 'docs/QUEUE.md'
+  pull_request:
+    branches: [next, main]
+    paths-ignore:
+      - 'docs/log/**'
+      - 'docs/QUEUE.md'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  WORDCRAFT_TAG: v0.22.0
+  CARGO_TERM_COLOR: never
+  CARGO_INCREMENTAL: 0
+  # As wordcraft/build.sh does: the tests link many programs, and nothing built here is given to anyone
+  CARGO_PROFILE_RELEASE_LTO: 'off'
+
+jobs:
+  checks:
+    # The code of a fork does not run here
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: roshem
+
+      - name: WordCraft source with the Roshem patch, and craft-i18n with the Hebrew rows
+        run: |
+          git clone --depth 1 --branch "$WORDCRAFT_TAG" https://github.com/storytold/wordcraft src
+          git -C src apply --whitespace=nowarn ../roshem/wordcraft/roshem.patch
+          git init craft-i18n
+          git -C craft-i18n remote add origin https://github.com/storytold/craft-i18n
+          git -C craft-i18n fetch --depth 1 origin "$(tr -d '[:space:]' < src/craft-i18n.rev)"
+          git -C craft-i18n checkout -q FETCH_HEAD
+          cp roshem/wordcraft/locale-he/*.tsv craft-i18n/locales/he/
+          python3 roshem/tools/he_coverage.py --merge-into craft-i18n --src src
+          {
+            echo "WORDCRAFT_SRC=$GITHUB_WORKSPACE/src"
+            echo "CRAFT_I18N_DIR=$GITHUB_WORKSPACE/craft-i18n"
+            echo "CRAFT_I18N_REQUIRED=1"
+            echo "CARGO_TARGET_DIR=$GITHUB_WORKSPACE/target"
+            echo "WORDCRAFT_CLI=$GITHUB_WORKSPACE/target/release/wordcraft-cli"
+            echo "CHROME=$(command -v google-chrome)"
+          } >> "$GITHUB_ENV"
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: checks-${{ env.WORDCRAFT_TAG }}-${{ hashFiles('roshem/wordcraft/roshem.patch') }}
+          restore-keys: checks-${{ env.WORDCRAFT_TAG }}-
+
+      - name: Build wordcraft-cli
+        run: |
+          rustup toolchain install stable --profile minimal
+          cd src
+          cargo build --release --locked -p wordcraft-cli
+
+      - name: pdftotext, and the browser driver
+        run: |
+          command -v pdftotext || { sudo apt-get update -q && sudo apt-get install -y -q poppler-utils; }
+          cd roshem/tests
+          npm install --no-save --no-package-lock --ignore-scripts puppeteer-core@26.3.0
+
+      - name: The one check
+        run: |
+          cd roshem
+          python3 tools/check.py --need-here
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: checks
+          path: roshem/tests/out/check
+          if-no-files-found: warn
