@@ -1,4 +1,5 @@
 """המסמך של WordCraft (העותק המלא ב־JSON) ← הנתונים שחלונית העימוד של רושם מקבלת."""
+import ctypes
 import hashlib
 import json
 import math
@@ -39,6 +40,15 @@ def cs(props, key):
 
 def spacing(line):
     return line['value'] if isinstance(line, dict) and line.get('rule') == 'multiple' else None
+
+
+def single(x):
+    """המספרים בדיוק של WordCraft (32 סיביות). אותה מידה כתובה בקובץ 170.07874, ובתשובה של document.paragraph היא 170.0787353515625."""
+    if isinstance(x, dict):
+        return {k: single(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [single(v) for v in x]
+    return ctypes.c_float(x).value if isinstance(x, float) else x
 
 
 class Reader:
@@ -186,7 +196,7 @@ class Reader:
             w, h = (w, h) if w and h else (90, 18)
             return {'img': f'lost/{name_of(o)}/{round(mm(w))}x{round(mm(h))}', 'missing': True, 'w': round(100 * w / self.width, 1), 'mm': mm(w), 'crop': None}
         # המפתח לפי התוכן, כדי שקריאה חוזרת של אותו מסמך תיתן אותה כתובת והחלונית לא תבקש שוב. לשני פריטים זהים תמונה אחת
-        key = hashlib.sha1(json.dumps([o, self.box_text(o)], sort_keys=True, default=str).encode()).hexdigest()[:16]
+        key = hashlib.sha1(json.dumps(single([o, self.box_text(o)]), sort_keys=True, default=str).encode()).hexdigest()[:16]
         self.drawings.setdefault(key, {})[id(para), at] = para
         return {'img': 'object/' + key, 'w': round(100 * w / self.width, 1), 'mm': mm(w), 'crop': None}
 
@@ -511,7 +521,8 @@ class Reader:
 
     @staticmethod
     def same(a, b):
-        return all((a.get(k) or None) == (b.get(k) or None) for k in ('text', 'runs', 'props', 'objects'))
+        pairs = [(a.get(k) or None, b.get(k) or None) for k in ('text', 'runs', 'props', 'objects')]
+        return all(x == y or single(x) == single(y) for x, y in pairs)
 
     def one(self, story, path, para):
         """רק הפסקה הזאת השתנתה."""
