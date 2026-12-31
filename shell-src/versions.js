@@ -38,8 +38,9 @@ export function createVersions(frame, on) {
   const view = v => act({ type: 'version-view', id: v.id, document: got.document }, 'הגרסה נפתחת כמסמך נפרד, והמסמך שלכם לא השתנה. אם היא שמורה עם סיסמה, WordCraft יבקש אותה')
   const restore = v => {
     const at = got.document,
-      d = el('dialog', { class: 'tool' }, el('h2', {}, 'שחזור גרסה'))
-    d.append(
+      d = el('dialog', { class: 'tool' })
+    d.append(...[
+      el('h2', {}, 'שחזור גרסה'),
       el('p', {}, `המסמך הפתוח יחזור להיות כמו שהיה: ${dayAndTime(v.when)}.`),
       !v.sure && el('p', { class: 'versions-warn' }, 'העותק הזה זוהה רק לפי השם, ואולי הוא של מסמך אחר באותו שם. כדאי לפתוח אותו קודם לצפייה.'),
       el('p', {}, 'לפני השחזור נשמר עותק של המצב הנוכחי, גם של מה שעוד לא שמרתם, והוא יופיע ברשימה. Ctrl+Z מבטל את השחזור.'),
@@ -50,7 +51,7 @@ export function createVersions(frame, on) {
           act({ type: 'version-restore', id: v.id, document: at }, 'הגרסה שוחזרה. Ctrl+Z מבטל')
         } }, 'שחזור'),
         el('button', { type: 'button', onclick: () => d.close() }, 'ביטול'))
-    )
+    ].filter(Boolean))
     on.show(d)
   }
   const row = v => el('div', { class: 'versions-row' },

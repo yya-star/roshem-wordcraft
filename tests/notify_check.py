@@ -38,6 +38,7 @@ class FakeWordCraft:
         self.revision, self.depth, self.off = 0, 0, 0
         self.refuse = 0  # כמה בקשות לענות עליהן כמו חלון שלא צייר
         self.hold = 0  # כמה שניות לשתוק לפני התשובה הבאה
+        self.idle = None  # אחרי כמה שניות בלי בקשה לנתק, כמו WordCraft (30)
         self.log = []  # (זמן, חיבור, שיטה או פקודה)
         self.cond = threading.Condition()
         self.listener = socket.create_server(('127.0.0.1', 0))
@@ -58,9 +59,11 @@ class FakeWordCraft:
 
     def serve(self, s, n):
         try:
+            s.settimeout(self.idle)
             self.answers(s, n)
         except OSError:
-            pass  # הגשר ניתק
+            pass  # הגשר ניתק, או שהחיבור עמד בלי שימוש
+        s.close()
 
     def answers(self, s, n):
         f = s.makefile('rb')
@@ -210,6 +213,39 @@ def slow_window():
         stop(wc, b, t)
 
 
+def quiet_window():
+    """מסמך שקוראים בו ולא משנים: WordCraft מנתק חיבור שעמד 30 שניות, והלחיצה הבאה בחלונית צריכה לעבוד."""
+    check(getattr(channel, 'IDLE', 99) < 30, 'the bridge renews a connection before WordCraft drops it')
+    kept, channel.IDLE = getattr(channel, 'IDLE', 99), 0.4
+    wc = FakeWordCraft(True)
+    wc.idle = 0.8
+    c = Channel(wc.port, wc.token)
+    for n in range(2):
+        time.sleep(1.3)
+        try:
+            check(isinstance(c.run('document.selection'), dict), f'after a quiet time the first request works ({n + 1})')
+        except OSError as e:
+            check(False, f'after a quiet time the first request works ({n + 1}): {e}')
+    before = len(wc.conns)
+    for _ in range(5):
+        c.run('document.selection')
+    check(len(wc.conns) == before, 'requests in a row share one connection')
+    channel.IDLE = 99
+    time.sleep(1.3)
+    try:
+        c.run('document.selection')
+        lost = False
+    except OSError:
+        lost = True
+    check(lost, 'a request on a connection that was cut is reported, not sent twice')
+    try:
+        check(isinstance(c.run('document.selection'), dict), 'and the next one works again')
+    except OSError as e:
+        check(False, f'and the next one works again: {e}')
+    channel.IDLE = kept
+    wc.close()
+
+
 def run(notify):
     kind = 'with waitChange' if notify else 'old channel'
     wc = FakeWordCraft(notify)
@@ -245,6 +281,7 @@ def run(notify):
 
 
 slow_window()
+quiet_window()
 run(True)
 run(False)
 print('all good' if not bad else f'{len(bad)} failed')

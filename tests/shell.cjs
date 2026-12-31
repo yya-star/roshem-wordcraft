@@ -149,6 +149,12 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     await press(0, 'לצפייה')
     await page.waitForFunction(() => !document.querySelector('.versions-row button').disabled)
     ok('a version is viewed', JSON.stringify(said.filter(m => /^version-/.test(m.type))) === JSON.stringify([{ type: 'version-view', id: kept.list[0].id, document: 7 }]), JSON.stringify(said.slice(-3)))
+    // גרסה שזוהתה בוודאות: אין אזהרה, וגם לא נשאר במקומה כלום
+    await press(0, 'שחזור')
+    const asked = await page.evaluate(() => [...document.querySelector('dialog[open]').childNodes].filter(n => n.nodeType === 3).map(n => n.data).join())
+    ok('the question has no stray words', asked === '', asked)
+    await page.evaluate(() => [...document.querySelectorAll('dialog[open] button')].find(b => b.textContent === 'ביטול').click())
+    await page.waitForFunction(() => !document.querySelector('dialog'))
     await press(1, 'שחזור')
     ok('restoring asks first', !said.some(m => m.type === 'version-restore') && (await page.evaluate(() => /עותק של המצב הנוכחי/.test(document.querySelector('dialog[open]')?.textContent))))
     // מי ששמר פעם אחת – השמירה האוטומטית כותבת את הגרסה לקובץ בעצמה, כמה שניות אחרי השחזור
@@ -202,6 +208,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     server.close()
   }
   await browser.close()
+  if (process.argv.length < 3) fail.push('no document was given: node shell.cjs <docx>')
   console.log(fail.length ? 'FAILED ' + fail.join(' | ') : 'all good')
   process.exit(fail.length ? 1 : 0)
 })()

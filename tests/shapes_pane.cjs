@@ -16,7 +16,8 @@ const LOST = '[לא מוצג: ', LOST_PICTURE = LOST + 'תמונה]'
   fs.rmSync(file, { force: true })
   spawnSync(process.env.PYTHON || 'python', ['-X', 'utf8', path.join(__dirname, 'shapes_check.py'), file], { stdio: 'ignore' })
   const docs = JSON.parse(fs.readFileSync(file, 'utf8'))
-  const browser = await pup.launch({ executablePath: process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, defaultViewport: { width: 900, height: 900 } })
+  const launch = () => pup.launch({ executablePath: process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, defaultViewport: { width: 900, height: 900 } })
+  let browser = await launch()
 
   /** פותח מסמך בחלונית. broken – פריטים שהשרת לא מצליח לצייר; bare – בלי pane-heads.js */
   async function open(name, { broken = new Set(), bare = false } = {}) {
@@ -217,6 +218,9 @@ const LOST = '[לא מוצג: ', LOST_PICTURE = LOST + 'תמונה]'
   await t.close()
 
   // ---- מסמך בלי תמונות בכותרת: העמודים זהים, תו בתו, גם בלי הקובץ שלנו
+  // דפדפן חדש: אחרי הרבה דפים Chrome מנתק לפעמים את החיבור, והשלב הזה לא היה רץ
+  await browser.close().catch(() => {})
+  browser = await launch()
   const pages = async bare => {
     t = await open('plain', { bare })
     const html = await t.f.evaluate(() => (RoshemPane.result.pages.forEach((_, i) => RoshemPane.result.draw(i)), document.getElementById('pages').innerHTML))

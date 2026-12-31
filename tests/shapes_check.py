@@ -4,6 +4,7 @@
 בפסקה (הסמן, השינויים) נשארים מכוונים גם אחרי הפריט. המסמכים נבנים כאן, ובהם מילים אקראיות בלבד.
 """
 import base64
+import ctypes
 import http.client
 import json
 import os
@@ -389,6 +390,25 @@ check('a watermark is not lost: the pane is told to say it is not shown', bool(r
 check('and only then', 'lost' not in read(tmp / 'plain.docx').page)
 
 
+def live(x):
+    """המספרים כמו שהחלון מחזיר אותם: בקובץ כתוב 170.07874, ובתשובה של document.paragraph אותה מידה היא 170.0787353515625."""
+    if isinstance(x, dict):
+        return {k: live(v) for k, v in x.items()}
+    return [live(v) for v in x] if isinstance(x, list) else ctypes.c_float(x).value if isinstance(x, float) else x
+
+
+r = read(tmp / 'all.docx')
+spots = [i for i, b in enumerate(r.doc['body']) if b['kind'] == 'para' and b.get('objects')]
+check('the same paragraph from the window and from the file is one paragraph', all(r.same(r.doc['body'][i], live(r.doc['body'][i])) for i in spots), spots)
+keys = [key_of(x) for x in runs_of(r)]
+for i in spots:
+    r.one('body', [i], live(json.loads(json.dumps(r.doc['body'][i]))))
+check('and a change near an object does not make it a new picture', [key_of(x) for x in runs_of(r)] == keys)
+moved = live(json.loads(json.dumps(r.doc['body'][spots[0]])))
+moved['objects'][0]['w'] += 0.1
+check('an object that did change is seen', not r.same(r.doc['body'][spots[0]], moved))
+
+
 # ---- הגשר: ציור ארוך לא עוצר את ההקלדה, ופריט שזז בינתיים לא מתחלף באחר
 class Slow:
     """ערוץ מדומה: עונה על document.paragraph ועל object.png כש־go נפתח. moved – הפסקה כמו שהיא עכשיו ב־WordCraft."""
@@ -423,7 +443,7 @@ bridge.reader.drawn, bridge.token, bridge.port = True, wc.token, wc.port
 try:
     bridge.channel = main.Channel(wc.port, wc.token)
     bridge.reader.whole(json.loads(json.dumps(doc)))
-    wc.now = lambda: json.loads(json.dumps(bridge.reader.doc['body'][0]))
+    wc.now = lambda: live(json.loads(json.dumps(bridge.reader.doc['body'][0])))
     server = main.Server(('127.0.0.1', 0), main.handler(bridge, 'key'))
     threading.Thread(target=server.serve_forever, daemon=True).start()
 
