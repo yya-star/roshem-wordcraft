@@ -134,6 +134,8 @@ panels.jump = places.length ? (await send(() => places[0].fire('click'))).messag
 const { createTyped } = await load('typed-notes.js')
 createTyped(on).open()
 const typedOk = button(page.body, 'להפוך להערות')
+// ילדים של החלון שאינם אלמנטים: מילה תועה כמו 0 או false
+panels.typedStray = page.body.all(n => n.tag === 'dialog').flatMap(d => d.kids.filter(k => !(k instanceof Node)))
 panels.typed = typedOk ? (await send(() => typedOk.fire('click'))).message : null
 panels.typedToast = toasts.at(-1) || ''
 

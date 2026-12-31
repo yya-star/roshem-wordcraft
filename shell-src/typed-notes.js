@@ -25,7 +25,7 @@ export function createTyped(on) {
         el('h2', {}, 'הערות שהוקלדו ביד'),
         el('p', {}, `נמצאו ${pairs.length} סימנים בטקסט, כמו ${found.sample}, שלכל אחד יש הערה ברשימה. כל הערה תעבור למקום הסימן שלה.`),
         ...pairs.slice(0, 3).map(row),
-        left.length && el('p', { class: 'scope' }, 'יישארו כמו שהם: ' + left.join(', ')),
+        left.length > 0 && el('p', { class: 'scope' }, 'יישארו כמו שהם: ' + left.join(', ')),
         el('label', {}, 'לאיזו מערכת', select(el, systems.map(s => [s.id, on.label(s)]), sys, v => (sys = v))),
         el('div', { class: 'ends' }, go, el('button', { type: 'button', onclick: () => dialog.close() }, 'סגירה'))
       )

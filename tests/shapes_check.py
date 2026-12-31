@@ -407,6 +407,16 @@ check('and a change near an object does not make it a new picture', [key_of(x) f
 moved = live(json.loads(json.dumps(r.doc['body'][spots[0]])))
 moved['objects'][0]['w'] += 0.1
 check('an object that did change is seen', not r.same(r.doc['body'][spots[0]], moved))
+# מרווחים שהדיוק משנה בהם: מה שנשלח בזמן ההקלדה הוא מה שהקריאה המלאה אחריה תשלח
+r = read(write('spacing', BODY))
+for props in ({'lineSpacing': {'rule': 'multiple', 'value': 1.3}}, {'spaceAfter': 2.85}, {'spaceAfter': 14.15}):
+    spaced = json.loads(json.dumps(r.doc))
+    spaced['body'][0].setdefault('props', {}).update(props)
+    r.whole(json.loads(json.dumps(spaced)))
+    spaced['body'][0]['text'] += 'א'
+    spaced['body'][0]['runs'][-1]['len'] += 2
+    sent = r.one('body', [0], live(json.loads(json.dumps(spaced['body'][0]))))
+    check(f'after typing, the full reading has nothing to add ({props})', sent and r.whole(json.loads(json.dumps(spaced))) is None)
 
 
 # ---- הגשר: ציור ארוך לא עוצר את ההקלדה, ופריט שזז בינתיים לא מתחלף באחר

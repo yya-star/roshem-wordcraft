@@ -226,11 +226,17 @@ def quiet_window():
             check(isinstance(c.run('document.selection'), dict), f'after a quiet time the first request works ({n + 1})')
         except OSError as e:
             check(False, f'after a quiet time the first request works ({n + 1}): {e}')
+    channel.IDLE = 99
+    wc.idle = None  # מחשב עמוס יכול לעצור לרגע בין הבקשות
+    d = Channel(wc.port, wc.token)
     before = len(wc.conns)
     for _ in range(5):
-        c.run('document.selection')
+        d.run('document.selection')
     check(len(wc.conns) == before, 'requests in a row share one connection')
-    channel.IDLE = 99
+    d.close()
+    wc.idle = 0.8
+    c.close()
+    c = Channel(wc.port, wc.token)
     time.sleep(1.3)
     try:
         c.run('document.selection')

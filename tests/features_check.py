@@ -178,6 +178,7 @@ def typed():
         check(f'typed {name}: every mark has its note', n == t['list'] == t['marks'], t)
         # בחלון המערכת שמוצעת היא הערות השוליים; כל השאר כמו בקריאה הישירה
         plain_sys = lambda m: m and [e | ({'note': 'main'} if 'note' in e else {}) for e in m['edits']]
+        check(f'typed {name}: the window has no stray words', got['panels']['typed'] and not got['panels']['typedStray'], got['panels']['typedStray'])
         check(f'typed {name}: the window sends the same, and says how many', plain_sys(got['panels']['typed']) == plain_sys(t['message']) and str(n) in got['panels']['typedToast'], got['panels'])
         before = [x for x in got['texts'] if not x['sys']]
         heads = re.compile(r'^\s*\(?[א-ת\d]{1,3}[).]{1,2}\s*')

@@ -51,6 +51,17 @@ def single(x):
     return ctypes.c_float(x).value if isinstance(x, float) else x
 
 
+def short(x):
+    """תשובה של document.paragraph עם המספרים כמו שהם כתובים בקובץ: 1.149999976158142 הוא 1.15."""
+    if isinstance(x, dict):
+        return {k: short(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [short(v) for v in x]
+    if isinstance(x, float) and math.isfinite(x) and single(x) == x:
+        return next(y for y in (float(f'{x:.{n}g}') for n in range(6, 10)) if single(y) == x)
+    return x
+
+
 class Reader:
     def __init__(self):
         self.next_id = 0
@@ -527,7 +538,7 @@ class Reader:
     def one(self, story, path, para):
         """רק הפסקה הזאת השתנתה."""
         stored = self.stored(story, path)
-        stored.update({k: para.get(k) for k in ('text', 'runs', 'props', 'objects')})
+        stored.update({k: short(para.get(k)) for k in ('text', 'runs', 'props', 'objects')})
         i = path[0] if story == 'body' else self.note_block.get(story['part'])
         if i is None:
             return None

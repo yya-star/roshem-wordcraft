@@ -72,7 +72,8 @@ def packed(doc):
     """קובץ docx מדומה: zip אמיתי שהמסמך בתוכו."""
     out = io.BytesIO()
     with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
-        z.writestr('doc.json', json.dumps(doc, ensure_ascii=False))
+        # תאריך קבוע: בלעדיו אותו מסמך יוצא בבתים אחרים כשהשעון מתקדם, ונחשב מסמך שהשתנה
+        z.writestr(zipfile.ZipInfo('doc.json'), json.dumps(doc, ensure_ascii=False), zipfile.ZIP_DEFLATED)
     return out.getvalue()
 
 
