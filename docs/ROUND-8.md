@@ -1,3 +1,5 @@
+> Historical. Current work follows `docs/QUEUE.md` and `AGENTS.md`, on the `next` branch.
+
 # Round 8: brief
 
 Work through `docs/QUEUE.md` continuously, item by item, without asking questions. Rules: `AGENTS.md` (read all of it first).

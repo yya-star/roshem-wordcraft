@@ -1,3 +1,5 @@
+> Historical. Current work follows `docs/QUEUE.md` and `AGENTS.md`, on the `next` branch.
+
 # Round 9: brief
 
 Carry out item 10 of `docs/QUEUE.md` to the end, without asking questions. Rules: `AGENTS.md`. The setup notes, limits and definition of done in `docs/ROUND-8.md` apply here too, with these differences:

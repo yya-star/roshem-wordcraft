@@ -2,7 +2,7 @@ name: Windows installer
 
 # Builds WordCraft 0.22.0 with wordcraft/roshem.patch and the Hebrew interface, the Roshem pane and
 # the bridge with an embedded Python, and packs them into one setup .exe (Inno Setup).
-# The installer is kept as a workflow artifact and published as a pre-release on this repository.
+# The installer is kept as a workflow artifact. A run started by hand also publishes it as a pre-release.
 on:
   push:
     branches-ignore: [main]
@@ -129,7 +129,9 @@ jobs:
           path: roshem/dist/*.exe
           if-no-files-found: error
 
+      # Publishing is a decision of the project manager: only a run started by hand publishes
       - name: Pre-release
+        if: github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -139,7 +141,7 @@ jobs:
             --title "רושם בוורדקראפט – מתקין ${{ steps.v.outputs.version }}" \
             --notes "מתקין ל־Windows מהענף ${GITHUB_REF_NAME}. WordCraft 0.22.0 עם roshem.patch והממשק העברי, החלונית של רושם, הגשר עם Python מוטמע, ומסמך הדגמה. תוסף האיות בעברית לא מותקן אוטומטית (addons\\hebrew-spelling)."
 
-  # The installer is already published when this starts: a failing window test turns the run red, but holds nothing back
+  # The installer is already built when this starts: a failing window test turns the run red, but holds nothing back
   window-tests:
     needs: installer
     uses: ./.github/workflows/window-tests.yml
