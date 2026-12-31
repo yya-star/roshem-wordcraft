@@ -77,6 +77,15 @@ try:
     c.many([('app.quit', {'force': True})], quiet=True); b.wait(15); pid = None
     b, c, pid, main = start(doc); time.sleep(3); check('stays closed next time', not page(main)[0]); ui(c, 'ui.roshemPane'); check('opens again', until(lambda: page(main)[0], 20))
     c.many([('app.quit', {'force': True})], quiet=True); b.wait(15); pid = None
+    # הפעלה ראשונה, בלי הגדרות ובלי פרופיל של הדפדפן: לפעמים החלונית לא עלתה בה בכלל
+    data, up = os.environ.get('ROSHEM_DATA'), []
+    for k in range(6):
+        os.environ['ROSHEM_DATA'] = str(tmp / f'first{k}'); Path(os.environ['ROSHEM_DATA']).mkdir()
+        b, c, pid, main = start(doc); ui(c, 'ui.roshemPane', value=True); up.append(until(lambda: page(main)[0], 20))
+        if not up[-1]: why(c); shot(main, f'first-{k}')
+        c.many([('app.quit', {'force': True})], quiet=True); b.wait(15); pid = None
+    os.environ.pop('ROSHEM_DATA') if data is None else os.environ.update(ROSHEM_DATA=data)
+    check('the page is there in every first start', all(up), str(up))
     # מסמך של "רושם" נפתח כמסמך חדש, בלי קובץ
     text = lambda t: {'type': 'text', 'text': t}
     made = tmp / 'חיבור.ktav'; made.write_text(json.dumps({'format': 'ktav-yad', 'version': 1, 'meta': {'title': 'חיבור לבדיקה'}, 'doc': {'type': 'doc', 'content': [
