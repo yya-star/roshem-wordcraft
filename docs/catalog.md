@@ -2,7 +2,7 @@
 
 נוצר מ־`docs/catalog.json` בעזרת `python3 tools/catalog.py` – לא לערוך ביד. עודכן: 2026-12-31.
 
-**66 מתוך 87 תכונות קיימות ונבדקו (75.9%); 63 מהן שמורות בבדיקה.**
+**67 מתוך 87 תכונות קיימות ונבדקו (77.0%); 64 מהן שמורות בבדיקה.**
 
 | מחלקה | יש | חלקי | חסר | לא נבדק | סה״כ | עם בדיקה |
 |---|---|---|---|---|---|---|
@@ -12,7 +12,7 @@
 | הגשר | 9 | 1 | 1 | 0 | 11 | 10 |
 | חלונית העימוד | 11 | 2 | 1 | 4 | 18 | 15 |
 | כלים | 12 | 4 | 0 | 0 | 16 | 16 |
-| בדיקות ושיטה | 4 | 2 | 1 | 1 | 8 | 5 |
+| בדיקות ושיטה | 5 | 1 | 1 | 1 | 8 | 5 |
 
 מצב: **יש** – עובד ויש עדות; **חלקי** – עובד בחלקו; **חסר** – אין; **לא נבדק** – קיים בקוד, אין עדות שעובד.
 גודל לפער: S – שעות, M – יום–יומיים, L – שבוע ויותר. `rust:` – בדיקה ב־`wordcraft/roshem.patch`.
@@ -144,11 +144,11 @@
 
 | מזהה | תכונה | מצב | גודל | עדות | בדיקה |
 |---|---|---|---|---|---|
-| `method.check` | פקודת בדיקה אחת: python3 tools/check.py | יש |  | tools/check.py (29.12); ok / FAIL / SKIP עם סיבה | `tools/check.py` |
+| `method.check` | פקודת בדיקה אחת: python3 tools/check.py | יש |  | tools/check.py (29.12); ok / FAIL / SKIP עם סיבה. 31.12: רץ כולו ב־GitHub (checks.yml) על כל בקשת מיזוג, ודילוג בגלל כלי חסר הוא שם כישלון | `tools/check.py` |
 | `method.catalog` | קטלוג תכונות וטבלת כיסוי | יש |  | docs/catalog.json ← tools/catalog.py ← docs/catalog.md | `tools/catalog.py` |
 | `method.stress` | מסמך עומס: מילים ארוכות, מיושר, עם הערות | יש |  | samples/מילים-ארוכות.docx מ־tests/stress_make.py | `tests/stress_check.py` |
 | `method.gui-tests` | בדיקות החלון (Windows) רצות אוטומטית | יש | M | 30.12, סבב 8: window-tests.yml מתקין ב־GitHub (windows-latest) את המתקין שנבנה ומריץ את inside_check.py, pane.cjs ו־focus_check.cjs; שלושתן עברו שם על 20261230.3, והצילומים והיומנים נשמרים; בדיקה שדולגה היא שם כישלון. windows_check, hebrew_ui, embed_try, channel ו־notecost נשארו ידניות | `tests/window_setup_check.py` |
-| `method.chrome-tests` | בדיקות Chrome בלי חלון (shell.cjs) על כל מחשב | חלקי | S | צריך CHROME ו־puppeteer-core; כאן לא הותקנו | `tests/shell.cjs` |
+| `method.chrome-tests` | בדיקות Chrome בלי חלון (shell.cjs) על כל מחשב | יש | S | 31.12: shell.cjs ו־shapes_pane.cjs עוברות ב־Linux עם Chrome ו־puppeteer-core, ורצות ב־GitHub (checks.yml) על כל בקשת מיזוג | `tests/shell.cjs` |
 | `method.real-use` | הקלדה ועכבר ביד, הדפסה מהחלון, מסמכים אמיתיים | לא נבדק |  | WORDCRAFT-TRY.md 29.12: לא נבדק | – |
 | `method.page-compare` | השוואת עמודים מ־PDF (ציון <n> מול הערה #n) | חלקי | S | compare_pages.py: ציון בסוף שורה לפני הערה בשורה הבאה נקרא כהערה (n\s*# בולע שורה חדשה); stress_check.py עוקף | – |
 | `method.license` | החלטת רישיון לחלק של רושם אופיס לפני הפצה | חסר | S | WORDCRAFT-TRY.md 29.12: לפני הפצה; office-0.13/README.md ו־NOTICE.md: הקבצים של YYA_STAR ברישיון AGPL-3.0, כמו ברושם אופיס | – |

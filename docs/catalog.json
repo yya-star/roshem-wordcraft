@@ -674,7 +674,7 @@
    "dept": "method",
    "name": "פקודת בדיקה אחת: python3 tools/check.py",
    "status": "יש",
-   "evidence": "tools/check.py (29.12); ok / FAIL / SKIP עם סיבה",
+   "evidence": "tools/check.py (29.12); ok / FAIL / SKIP עם סיבה. 31.12: רץ כולו ב־GitHub (checks.yml) על כל בקשת מיזוג, ודילוג בגלל כלי חסר הוא שם כישלון",
    "test": "tools/check.py"
   },
   {
@@ -706,9 +706,9 @@
    "id": "method.chrome-tests",
    "dept": "method",
    "name": "בדיקות Chrome בלי חלון (shell.cjs) על כל מחשב",
-   "status": "חלקי",
+   "status": "יש",
    "size": "S",
-   "evidence": "צריך CHROME ו־puppeteer-core; כאן לא הותקנו",
+   "evidence": "31.12: shell.cjs ו־shapes_pane.cjs עוברות ב־Linux עם Chrome ו־puppeteer-core, ורצות ב־GitHub (checks.yml) על כל בקשת מיזוג",
    "test": "tests/shell.cjs"
   },
   {

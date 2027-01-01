@@ -96,6 +96,11 @@ skipped = (tool.never('no window here'), [], tool.exit_code, None)
 check(outcome(a=skipped)[0] == 0, 'a skipped test does not fail an ordinary run')
 check(outcome('--need', a=skipped)[0] == 1, 'with --need, it does')
 check(outcome('--need', 'no-such-test', a=skipped)[0] == 1, 'with --need, so does a name that matches nothing')
+# ב־GitHub בלי חלון (checks.yml): מה ששייך לחלון או נעשה ביד מותר לדלג, וכל דילוג אחר הוא כישלון
+missing = (lambda: 'CHROME not set', [], tool.exit_code, None)
+elsewhere = (lambda: 'not Windows (opens a window)', [], tool.exit_code, None)
+check(outcome('--need-here', a=missing)[0] == 1, 'with --need-here, a test that only lacks a tool fails the run')
+check(outcome('--need-here', a=skipped, b=elsewhere)[0] == 0, 'but one that needs Windows, or has no verdict, does not')
 # חלון תקוע לא תופס את כל העבודה
 slow = (None, [sys.executable, '-c', 'import time; print("begun", flush=True); time.sleep(60)'], tool.exit_code, None, 1)
 code, text = outcome(a=slow)
@@ -104,11 +109,35 @@ check(code == 1 and 'timed out' in text, 'a test over its time limit is stopped 
 held = 'import subprocess, sys, time; print("begun", flush=True); subprocess.Popen([sys.executable, "-c", "import time; time.sleep(20)"]); time.sleep(60)'
 check('begun' in outcome(a=(None, [sys.executable, '-c', held], tool.exit_code, None, 2))[1], 'and what it already said is kept')
 
-# שני קובצי העבודה: המתקין לא מחכה לבדיקות החלון, והן רצות על המתקין שנבנה
-flows = {n: p.read_text(encoding='utf-8') if (p := ROOT / f'.github/workflows/{n}.yml').is_file() else '' for n in ('windows-installer', 'window-tests')}
+# קובצי העבודה: המתקין לא מחכה לבדיקות החלון, והן רצות על המתקין שנבנה
+flows = {n: p.read_text(encoding='utf-8') if (p := ROOT / f'.github/workflows/{n}.yml').is_file() else '' for n in ('windows-installer', 'window-tests', 'checks')}
 jobs = dict(re.findall(r'^  ([\w-]+):\n((?:(?:    .*)?\n)+)', flows['windows-installer'].split('\njobs:\n')[-1], re.M))
 check('needs: installer' in jobs.get('window-tests', ''), 'the window tests take the installer that was just built')
 check('needs:' not in jobs.get('installer', 'needs:'), 'the installer waits for nothing')
+# עבודה שנקראת מאחרת לא מקבלת יותר הרשאות ממנה: בלי זה GitHub לא מתחיל אף אחת מהן
+check('actions: read' in flows['window-tests'] and 'actions: read' in jobs.get('window-tests', ''), 'and may read the installers of earlier runs')
+# דחיפה שמשנה רק בדיקות: המתקין האחרון שנבנה מ־next, גם אם הוא לא פורסם
+try:
+    import newest_installer
+except ImportError:
+    newest_installer = None
+check(newest_installer is not None and 'tests/newest_installer.py' in flows['window-tests'], 'a push of tests alone asks for the newest installer of next')
+if newest_installer:
+    def built(run, day, branch='next', expired=False, repo=1):
+        return {'expired': expired, 'created_at': f'2026-12-{day}T00:00:00Z',
+                'workflow_run': {'id': run, 'head_branch': branch, 'head_sha': f'sha{run}', 'repository_id': 1, 'head_repository_id': repo}}
+    of_next = [built(1, 10), built(2, 12), built(3, 11)]
+    others = [built(4, 20, branch='fix/x'), built(5, 21, expired=True), built(6, 22, repo=2)]
+    check(newest_installer.newest(others + of_next) == (2, 'sha2'), 'the newest of next: not of another branch, an expired one, or a fork')
+    check(newest_installer.newest(others) is None, 'and none when next has none')
+
+# כל check.py ב־GitHub, על wordcraft-cli שנבנה שם
+checks = flows['checks']
+ran = re.findall(r'tools/check\.py(.*)', checks.split('\njobs:\n')[-1])
+check(len(ran) == 1 and '--need-here' in ran[0] and not re.search(r'\s[^-\s|>&]', ran[0].split('|')[0]), 'the whole of check.py runs there, and a test that lacks a tool is a failure')
+check(all(f'{v}=' in checks for v in ('WORDCRAFT_CLI', 'WORDCRAFT_SRC', 'CRAFT_I18N_DIR', 'CHROME')) and 'cargo build' in checks,
+      'with a wordcraft-cli built there, its source, the language data and Chrome')
+check('head.repo.full_name == github.repository' in checks, 'and never on the code of a fork')
 # check.py מחפש לפי חלק מהשם: בדיקה אחרת שנתפסת בטעות ומדולגת שם הייתה מפילה את כולן
 asked = re.search(r'check\.py .*--need (.+)', flows['window-tests']).group(1).split()
 caught = {name: [c[0] for c in tool.CHECKS if name in c[0]] for name in asked}

@@ -147,5 +147,6 @@ jobs:
     uses: ./.github/workflows/window-tests.yml
     permissions:
       contents: read
+      actions: read
     with:
       built: true

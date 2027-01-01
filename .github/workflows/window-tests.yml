@@ -3,7 +3,8 @@ name: Window tests
 # The tests that need the real WordCraft window (tests/inside_check.py, pane.cjs, focus_check.cjs), on the
 # installed program, and a speed comparison with earlier installers on the same machine.
 # Called by windows-installer.yml with the installer it has just built and published, so a failure here
-# never holds the installer back. A push that changes only the tests runs on the newest published installer.
+# never holds the installer back. A push that changes only the tests runs on the newest installer built from
+# next, published or not (tests/newest_installer.py).
 on:
   workflow_call:
     inputs:
@@ -20,6 +21,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 env:
   # The speed comparison: the version before this round, and one with the same WordCraft code as it,
@@ -40,7 +42,7 @@ jobs:
         shell: pwsh
     outputs:
       run: ${{ steps.which.outputs.run }}
-      tag: ${{ steps.which.outputs.tag }}
+      from: ${{ steps.which.outputs.from }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -51,15 +53,20 @@ jobs:
         shell: bash
         run: |
           if [ "${{ inputs.built }}" = "true" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          tag=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 30 --json tagName,createdAt --jq '[.[] | select(.tagName | startswith("installer-"))] | sort_by(.createdAt) | last | .tagName')
-          echo "newest installer: $tag"
-          # The program itself changed since: windows-installer.yml builds it and calls these tests on the right one
-          if git diff --quiet "refs/tags/$tag" HEAD -- wordcraft bridge shell-src office-0.13 build-pane.py installer samples; then
+          found=$(python tests/newest_installer.py "$GITHUB_REPOSITORY" | tr -d '\r')
+          read -r from sha <<< "$found"
+          echo "newest installer of next: run $from, $sha"
+          # The program itself is not the one of next: windows-installer.yml builds it and calls these tests on the right one
+          same=0
+          git diff --quiet "$sha" HEAD -- wordcraft bridge shell-src office-0.13 build-pane.py installer samples || same=$?
+          if [ "$same" = 0 ]; then
             echo "run=true" >> "$GITHUB_OUTPUT"
+          elif [ "$same" != 1 ]; then
+            exit "$same"
           else
-            echo "::notice::The program changed after $tag; these tests run on the installer of this push"
+            echo "::notice::The program differs from the newest installer of next ($sha); these tests run on it in the Windows installer run of the push that changed it"
           fi
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "from=$from" >> "$GITHUB_OUTPUT"
 
       - uses: actions/download-artifact@v4
         if: inputs.built
@@ -67,9 +74,13 @@ jobs:
           name: Roshem-WordCraft-Setup
           path: setup
 
-      - name: The published installer
+      - uses: actions/download-artifact@v4
         if: steps.which.outputs.run && !inputs.built
-        run: gh release download ${{ steps.which.outputs.tag }} --repo $env:GITHUB_REPOSITORY --pattern '*.exe' --dir setup
+        with:
+          name: Roshem-WordCraft-Setup
+          path: setup
+          run-id: ${{ steps.which.outputs.from }}
+          github-token: ${{ github.token }}
 
       - name: Install
         if: steps.which.outputs.run
@@ -157,9 +168,16 @@ jobs:
           name: Roshem-WordCraft-Setup
           path: new
 
+      - uses: actions/download-artifact@v4
+        if: ${{ !inputs.built }}
+        with:
+          name: Roshem-WordCraft-Setup
+          path: new
+          run-id: ${{ needs.window.outputs.from }}
+          github-token: ${{ github.token }}
+
       - name: Install the versions side by side
         run: |
-          if (-not (Test-Path new)) { gh release download ${{ needs.window.outputs.tag }} --repo $env:GITHUB_REPOSITORY --pattern '*.exe' --dir new }
           gh release download $env:PREVIOUS --repo $env:GITHUB_REPOSITORY --pattern '*.exe' --dir previous
           gh release download $env:NOISE --repo $env:GITHUB_REPOSITORY --pattern '*.exe' --dir noise
           foreach ($v in 'new', 'previous', 'noise') {
