@@ -8,6 +8,7 @@
 """
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -144,7 +145,11 @@ except (RuntimeError, ValueError) as e:
 _, as_it_was = cli(src, ['edit.undoHistory'], 'plain')  # פקודה שלא משנה דבר: בלי אף פקודה התוכנה לא שומרת
 flat = lambda ps: sorted((json.dumps(p['story']), p['path'], p['at']) for p in ps)
 check('WordCraft marks them', made == {'marked': len(first['hits']), 'dropped': 0} and flat(listed['paras']) == flat(paras), (made, listed))
-check('and the file that is saved is the same as without them', saved == as_it_was)
+# שתי השמירות נעשות בזו אחר זו, ושעה שנכתבת בקובץ יכולה להתחלף ביניהן. כל הבדל אחר מודפס במקום שבו הוא מתחיל
+timeless = lambda text: re.sub(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?', 'TIME', text)
+one, two = timeless(saved), timeless(as_it_was)
+apart = next((i for i, (x, y) in enumerate(zip(one, two)) if x != y), min(len(one), len(two)))
+check('and the file that is saved is the same as without them', one == two, (one[max(0, apart - 80):apart + 80], two[max(0, apart - 80):apart + 80]))
 spot = {'command': 'caret.set', 'params': {'pos': {'story': 'body', 'path': paras[0]['path'], 'off': 0}}}
 _, one, _, two, _, three, history = cli(src, [spot, mark(paras), ask, {'command': 'text.insert', 'params': {'text': 'x'}}, ask, 'edit.undo', ask, 'edit.undoHistory'], 'edited')[0][-7:]
 rest = [p for p in paras if p['path'] != paras[0]['path'] or p['story'] != 'body']
