@@ -1,7 +1,7 @@
 {
  "from": "https://github.com/yya-star/ktavya",
  "folder": "source/src/shared",
- "commit": "ef1e3f715c7596d70534c5b27b02e87fe5c73932",
+ "commit": "2a161ebb1e602b83871116dbe026232e4d57b228",
  "files": {
   "color.js": "aff004a66743002822eb3a4f625a9f25e6e1424dc1f28d8704cdff98eaf1b989",
   "designform/dom.js": "67be0f2a24b2155c84c7eeac731cb93272e847c785fcdb264ab77d52b0600b72",
