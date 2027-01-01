@@ -122,7 +122,7 @@
 | מזהה | תכונה | מצב | גודל | עדות | בדיקה |
 |---|---|---|---|---|---|
 | `tools.find-replace` | חיפוש והחלפה | יש |  | shell.cjs: panel find; edits_check.py: replace | `tests/edits_check.py` |
-| `tools.clean` | ניקוי הטקסט | יש |  | tools_check.py: כל כללי הניקוי (tools.js) רצים ב־node על מה שהגשר שולח, ועוברים ב־Edits וב־wordcraft-cli – הטקסט שיוצא הוא בדיוק מה שהכלי התכוון אליו, בגוף, בתאים, בהערות ובהערה בתוך הערה, כולל פסקאות ריקות ברצף (בגוף ובתא); מסמך מלוכלך, הדוגמה (100 תיקונים) ומסמך העומס. החלון עצמו: shell.cjs | `tests/tools_check.py` |
+| `tools.clean` | ניקוי הטקסט | יש |  | tools_check.py: כל כללי הניקוי (tools.js) רצים ב־node על מה שהגשר שולח, ועוברים ב־Edits וב־wordcraft-cli – הטקסט שיוצא הוא בדיוק מה שהכלי התכוון אליו, בגוף, בתאים, בהערות ובהערה בתוך הערה, כולל פסקאות ריקות ברצף (בגוף ובתא), ומעבר עמוד שעומד ביניהן נשאר; מסמך מלוכלך, הדוגמה (100 תיקונים) ומסמך העומס. החלון עצמו: shell.cjs | `tests/tools_check.py` |
 | `tools.brackets-notes` | סוגריים להערה ובחזרה, עם עיצוב | יש |  | edits_check.py: text to a note, its system and bold, a note to text | `tests/edits_check.py` |
 | `tools.polish` | ליטוש פסקה | יש |  | edits_check.py: polish; shell.cjs: polish sent | `tests/edits_check.py` |
 | `tools.index` | ערכים למפתח העניינים | יש |  | edits_check.py: index entries | `tests/edits_check.py` |
