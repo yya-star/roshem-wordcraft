@@ -4,28 +4,49 @@ const root = process.env.ROSHEM_APP || path.resolve(__dirname, '..')
 const python = process.env.ROSHEM_PYTHON || 'python' // של הגשר; הבדיקה עצמה מריצה python מה־PATH
 const out = path.join(__dirname, 'out')
 fs.mkdirSync(out, { recursive: true })
-/** ערוץ השליטה של WordCraft, כמו channel.py */
-function channel(port, token) {
-  const s = net.connect(port, '127.0.0.1'), waiting = []
-  let rest = '', n = 0
-  s.setEncoding('utf8')
-  s.on('error', () => {})
-  s.on('data', d => {
-    rest += d
-    let i
-    while ((i = rest.indexOf('\n')) >= 0) {
-      const a = JSON.parse(rest.slice(0, i))
-      rest = rest.slice(i + 1)
-      waiting.shift()?.(a)
-    }
-  })
-  const call = (method, params = {}) => new Promise(r => { waiting.push(r); s.write(JSON.stringify({ id: ++n, method, params }) + '\n') })
+/** ערוץ השליטה של WordCraft, כמו channel.py. WordCraft מנתק חיבור שעמד 30 שניות בלי בקשה, ולכן אחרי idle אלפיות שנייה נפתח חיבור חדש.
+ * חיבור שנותק באמצע בקשה הוא שגיאה, ולא המתנה בלי סוף */
+async function channel(port, token, idle = 20000) {
+  let s, waiting, used = 0, n = 0
+  const send = (method, params) => new Promise((yes, no) => {
+    if (!s) return no(Error('WordCraft closed the connection: ' + method))
+    waiting.push([yes, no, method])
+    s.write(JSON.stringify({ id: ++n, method, params }) + '\n')
+  }).finally(() => (used = Date.now()))
+  const connect = () => {
+    s?.destroy()
+    const mine = (s = net.connect(port, '127.0.0.1')), asked = (waiting = [])
+    let rest = ''
+    mine.setEncoding('utf8')
+    mine.on('error', () => {})
+    mine.on('close', () => {
+      if (s === mine) s = null
+      for (const [, no, method] of asked.splice(0)) no(Error('WordCraft closed the connection: ' + method))
+    })
+    mine.on('data', d => {
+      rest += d
+      let i
+      while ((i = rest.indexOf('\n')) >= 0) {
+        const a = JSON.parse(rest.slice(0, i))
+        rest = rest.slice(i + 1)
+        asked.shift()?.[0](a)
+      }
+    })
+    return send('auth', { token })
+  }
+  let ready = connect()
+  await ready
+  const call = async (method, params = {}) => {
+    await ready
+    if (!waiting.length && (!s || Date.now() - used > idle)) await (ready = connect())
+    return send(method, params)
+  }
   const run = async (command, params = {}) => {
     const a = await call('engine.execute', { command, params })
     if (!a.ok) throw Error(command + ': ' + a.error)
     return a.result
   }
-  return call('auth', { token }).then(() => ({ call, run }))
+  return { call, run }
 }
 
 /** מה שרואים בדף כשבדיקה נתקעת: ב־GitHub אין מי שיסתכל בחלון, והיומן הוא כל מה שנשאר */

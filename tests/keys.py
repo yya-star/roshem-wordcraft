@@ -5,6 +5,7 @@
   x ו־y – בתוך הדף של החלונית, בפיקסלים של המסך. delay – מהלחיצה עד המקש הראשון, gap – בין המקשים, watch – כמה עוקבים אחרי המקלדת
 התשובה: at – שעת הלחיצה (או המקש הראשון), left ו־back – אחרי כמה אלפיות שנייה המקלדת עברה לדף וחזרה לכתיבה, keys – לכל מקש [מתי, איפה הייתה המקלדת]"""
 import ctypes
+import faulthandler
 import json
 import sys
 import time
@@ -72,4 +73,9 @@ def act(job):
 
 
 for line in sys.stdin:
-    print(json.dumps(act(json.loads(line))), flush=True)
+    job = json.loads(line)
+    # בקשה שלא נגמרת: איפה היא עומדת, ליומן. click_type.cjs עוצרת את המדידה כמה שניות אחר כך
+    faulthandler.dump_traceback_later(10 + (job.get('watch', 0) + job.get('delay', 0) + job.get('gap', 30) * len(job.get('keys') or [])) / 1000)
+    out = act(job)
+    faulthandler.cancel_dump_traceback_later()
+    print(json.dumps(out), flush=True)
