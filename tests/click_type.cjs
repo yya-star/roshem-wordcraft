@@ -110,6 +110,22 @@ async function check() {
   ok('an answer that does not come stops the measurement, and is named', late === 'no answer in 0.1 seconds: keys.py {"click":[1,2]}', late)
   ok('an answer in time, and an error, pass as they are', (await within(Promise.resolve(7), 50, 'x')) === 7 && (await within(Promise.reject(Error('no')), 50, 'x').catch(e => e.message)) === 'no')
   ok('how long a request to the keyboard takes', lasts({ click: [1, 2], keys: ['A', 'B'], delay: 400, gap: 30 }) === 610 && lasts({ click: [1, 2], watch: 2500 }) === 2650 && lasts({ keys: ['A'] }) === 30)
+  // ערוץ השליטה מול שרת שמנתק חיבור שעומד, כמו WordCraft
+  const server = require('net').createServer(c => {
+    c.setTimeout(150, () => c.destroy())
+    c.on('error', () => {})
+    c.on('data', d => { for (const l of String(d).trim().split('\n')) { const q = JSON.parse(l); if (q.params.command === 'quit') c.destroy(); else c.write(JSON.stringify({ id: q.id, ok: true, result: q.params.command || q.method }) + '\n') } })
+  })
+  await new Promise(r => server.listen(0, '127.0.0.1', r))
+  const line = await require('./program.cjs').channel(server.address().port, 'x', 100)
+  const first = await line.run('a')
+  await wait(400)
+  const second = await within(line.run('b'), 2000, 'b').catch(e => e.message)
+  ok('a request after the connection was idle and was closed is answered', first === 'a' && second === 'b', [first, second])
+  const cut = await within(line.run('quit'), 2000, 'quit').catch(e => e.message)
+  const next = await within(line.run('c'), 2000, 'c').catch(e => e.message)
+  ok('a connection closed in the middle is an error, and the next request opens another', cut === 'WordCraft closed the connection: engine.execute' && next === 'c', [cut, next])
+  server.close()
   console.log(bad ? 'FAILED' : 'all good')
   process.exit(bad ? 1 : 0)
 }
