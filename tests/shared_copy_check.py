@@ -46,7 +46,7 @@ with tempfile.TemporaryDirectory() as tmp:
     caught('a changed document', 'tests/shared/notes-own.docx', doc.read_bytes() + b'x', 'notes-own.docx: changed')
     caught('a missing file', 'shared/gematria.js', None, 'gematria.js: missing')
     caught('a file that was added by hand', 'shared/mine.js', '// © רושם\n'.encode(), 'mine.js: not in LOCK.json')
-    caught('a new name that is taken twice', 'shell-src/find.js', b'export const x = 1\n', 'find.js')
+    caught('a new name that is taken twice', 'shell-src/toolbox.js', b'export const x = 1\n', 'toolbox.js')
     caught('a listed name that is not taken twice any more', 'shell-src/sources.js', None, 'sources.js')
     shell = root / 'shell-src/help.js'
     caught('a missing import', 'shell-src/help.js', b"import { no } from './lib/no.js'\n" + shell.read_bytes(), 'help.js', 'no.js')

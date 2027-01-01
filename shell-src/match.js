@@ -1,21 +1,24 @@
 // החיפוש של החלון, על המנוע המשותף לשלוש התוכנות (lib/findtext.js). מחליף את match.js של רושם אופיס 0.13, ומוסר לחלון שלו בדיוק אותו ממשק.
 // כאן נשאר מה ששייך למסמך של הגשר: היקף, עיצוב, ביטוי רגולרי, מעבר בין פסקאות והטקסט שנכנס בהחלפה
-import { edgesOk, textFinder } from './lib/findtext.js'
-import { readCode } from './lib/findcodes.js'
+import { edgesOk, patternProblem, textFinder } from './lib/findtext.js'
+import { FULL_FIND_CODES, FULL_REPLACE_CODES, PatternError, WILD_CODES, readCode, replacementParts } from './lib/findcodes.js'
+
+export { PatternError }
 
 /** הסימנים שהגשר שם בטקסט במקום הערה ובמקום תמונה */
 const CHARS = { note: '\u0002', graphic: '\ufffc' }
 
-export const FIND_SPECIALS = [
-  ['סימני פסקה', [['^p', 'מעבר פסקה'], ['^l', 'שבירת שורה'], ['^t', 'טאב'], ['^w', 'רווח (אחד או יותר)']]],
-  ['מעברים', [['^m', 'מעבר עמוד'], ['^n', 'מעבר טור']]],
-  ['הערות ותמונות', [['^f', 'סימן של הערה'], ['^g', 'תמונה']]],
-  ['תווים כלליים', [['^?', 'תו כלשהו'], ['^#', 'ספרה כלשהי'], ['^$', 'אות כלשהי'], ['^^', 'התו ^']]]
-]
-export const REPLACE_SPECIALS = [
-  ['סימני פסקה', [['^p', 'מעבר פסקה'], ['^l', 'שבירת שורה'], ['^t', 'טאב']]],
-  ['אחר', [['^&', 'הטקסט שנמצא'], ['^^', 'התו ^']]]
-]
+// מה שאין בטקסט שהגשר מוסר: מעבר מקטע, הערת מגיה ושדה. בהחלפה גם הלוח, ומעברי עמוד וטור, שהגשר לא יודע לכתוב
+const NOT_HERE = ['^b', '^a', '^d']
+const NOT_WRITTEN = [...NOT_HERE, '^c', '^m', '^n']
+const NAMES = { ביאורים: 'הערות', '^f': 'סימן של הערה' }
+const without = (list, no) =>
+  list
+    .map(([group, items]) => [NAMES[group] || group, items.filter(([code]) => !no.includes(code)).map(([code, name]) => [code, NAMES[code] || name])])
+    .filter(([, items]) => items.length)
+export const FIND_SPECIALS = [...without(FULL_FIND_CODES, NOT_HERE), ...WILD_CODES]
+export const REPLACE_SPECIALS = without(FULL_REPLACE_CODES, NOT_WRITTEN)
+export const isWild = code => WILD_CODES.some(([, items]) => items.some(x => x[0] === code))
 
 // ציון של הערה או שבירת שורה מפסיקים את הטקסט, אבל לא מתחילים פסקה: שם ^ ו־$ לא מתאימים
 function anchored(re, first, last) {
@@ -44,7 +47,7 @@ function anchored(re, first, last) {
 
 /** @returns {string} מה לא תקין בביטוי, או ריק */
 export function invalid(q, o) {
-  if (!o.regex) return ''
+  if (!o.regex) return patternProblem(q, o, CHARS)
   try {
     new RegExp(q, 'u')
     return ''
@@ -96,19 +99,19 @@ export function search(blocks, q, o) {
   const hits = [],
     find = o.regex ? expressions(q, o) : textFinder(q, options(o), CHARS)
   if (!find) return []
-  for (const s of streams(blocks, o, !o.regex && crosses(q))) {
+  for (const s of streams(blocks, o, !o.regex && (o.wild || crosses(q)))) {
     for (const { from: a, to: z, groups } of find(s.text)) {
       const start = s.parts.findLast(p => p[0] <= a),
         end = s.parts.findLast(p => p[0] <= z),
         [from, to] = [a - start[0], z - end[0]]
       if (fmt && (start !== end || !formatOk(start[1], from, to, fmt))) continue
-      hits.push({ id: start[1].id, ...(start !== end && { last: end[1].id }), from, to, sys: start[1].sys, at: start[2], found: s.text.slice(a, z), groups, pre: show(s.text.slice(Math.max(0, a - 25), a)), match: show(s.text.slice(a, z)), post: show(s.text.slice(z, z + 25)) })
+      hits.push({ id: start[1].id, ...(start !== end && { last: end[1].id }), from, to, sys: start[1].sys, at: start[2], found: s.text.slice(a, z), groups: o.wild && !o.regex ? [s.text.slice(a, z), ...groups.map(g => g && s.text.slice(...g))] : groups, pre: show(s.text.slice(Math.max(0, a - 25), a)), match: show(s.text.slice(a, Math.min(z, a + 200))), post: show(s.text.slice(z, z + 25)) })
     }
   }
   return finish(blocks, hits)
 }
 
-const options = ({ nikud, punct, finals, word, cs }) => ({ nikud, punct, finals, word, cs })
+const options = ({ nikud, punct, finals, word, cs, prefix, suffix, space, forms, sounds, wild, controls }) => ({ nikud, punct, finals, word, cs, prefix, suffix, space, forms, sounds, wild, controls: !!controls })
 
 /** האם מחפשים גם את המעבר בין פסקאות: ‎^p או ‎^13 */
 function crosses(q) {
@@ -174,10 +177,13 @@ function finish(blocks, hits) {
   return hits
 }
 
-/** הטקסט שנכנס במקום מה שנמצא: סימנים מיוחדים, ובביטוי רגולרי גם ‎$1 */
+const BREAKS = { p: '\r', l: '\n' }
+/** הטקסט שנכנס במקום מה שנמצא: סימנים מיוחדים, קבוצות של תבנית (‎\1), ובביטוי רגולרי גם ‎$1. קוד שהגשר לא יודע לכתוב נשאר כמו שהוקלד */
 export function replacement(rv, hit, o) {
-  if (o.regex) rv = rv.replace(/\$(\d)/g, (all, n) => hit.groups?.[n] ?? (n < (hit.groups?.length || 0) ? '' : all))
-  return rv.replace(/\^([plt&^])/g, (all, c) => ({ p: '\r', l: '\n', t: '\t', '&': hit.found, '^': '^' })[c])
+  const group = (all, n) => hit.groups?.[n] ?? (n < (hit.groups?.length || 0) ? '' : all)
+  return replacementParts(rv, !!o.wild && !o.regex)
+    .map(p => (p.group === 0 ? hit.found : p.group ? group('', p.group) : p.code ? BREAKS[p.code] || '^' + p.code : o.regex ? p.text.replace(/\$(\d)/g, group) : p.text))
+    .join('')
 }
 
 /** @returns {any[]} השינויים להחלפה. שדה ריק עם עיצוב – הטקסט נשאר, ורק העיצוב משתנה */

@@ -18,7 +18,7 @@
 - `src/pane/book.js`, ‏`table()`: הטבלה מקבלת גבולות ויישור, והתא רקע, יישור אנכי, מיזוג לגובה (`rowspan`) ושורת כותרת, ממה שהגשר שולח. הרוחב בא מהגשר בפיקסלים (`colwidth`) ונהיה אלפיות מרוחב השורה, כמו `c.w` של רושם אופיס, כדי ש־`features/page-edit/pane/columns.js` יציג אותו (29.12, באישור המשתמש; כדאי להכניס גם לרושם אופיס).
 - `src/pane/settings.js`: שדות ברשומת העימוד שבמסמך שאין להם מקום כאן (`pages`, `ready`, `before`, `firstDaf`, `engine` וכל שדה לא מוכר) נשמרים ב־`kept`, וחוזרים אליה בכל שמירה. `v` הוא 4, או הגבוה שבמסמך; גם ב־`src/features/templates/pane/record.js` (1.1.2027). ברושם אופיס אין שמירה כזאת של שדה לא מוכר, וכדאי להכניס אותה גם שם.
 - `src/features/toolbox/window/toolbox.js`: "גרש וגרשיים תוך כדי הכתיבה" מוצג רק כשהתוכנה תומכת בזה (`on.smart &&`).
-- `src/features/find/window/match.js` נשאר כמו שהוא, אבל לא נכנס לחלונית: `shell-src/match.js` מחליף אותו, על המנוע המשותף שב־`shared/`. כל השמות שמוחלפים רשומים ב־`build-pane.py` (`REPLACED`).
+- `src/features/find/window/` (`find.js` ו־`match.js`) נשאר כמו שהוא, אבל לא נכנס לחלונית: הקבצים באותם שמות ב־`shell-src/` מחליפים אותו, על המנוע המשותף שב־`shared/`. כל השמות שמוחלפים רשומים ב־`build-pane.py` (`REPLACED`).
 
 **מה לא נלקח:** `src/addon` (התוסף לעורך של ONLYOFFICE), `src/host`, `src/ui` (החלון של רושם אופיס; המעטפת כאן היא `shell-src/`), `upstream/`, `app/`, היכולות שאין להן חלק בעימוד, ו־`features/roshem-files` (ייצוא ל־‎.ktav ול־Word מתוך העימוד, שהמעטפת לא מבקשת; `pane.js` טוען אותו רק כשמבקשים). אין כאן אף קובץ של ONLYOFFICE או של Ascensio System SIA.
 

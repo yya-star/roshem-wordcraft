@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
 
-const { search, replaceEdits } = await import(pathToFileURL(resolve(process.argv[2], 'match.js')).href)
+const { search, replaceEdits, replacement, invalid, FIND_SPECIALS, REPLACE_SPECIALS } = await import(pathToFileURL(resolve(process.argv[2], 'match.js')).href)
 const cases = JSON.parse(readFileSync(new URL('shared/find-cases.json', import.meta.url), 'utf8'))
 let bad = 0
 const ok = (name, good, more) => {
@@ -26,17 +26,17 @@ function mark(text, q, o) {
   }
   return out + text.slice(at)
 }
-// שורה שיש בה אפשרות שאין בחלון הזה עדיין לא רצה
-const HERE = ['nikud', 'punct', 'finals', 'word', 'cs']
-for (const kind of ['codes', 'search']) {
-  const rows = cases[kind].filter(([text, , o]) => !text.includes('③') && Object.keys(o || {}).every(k => HERE.includes(k))),
+for (const [kind, wild] of [['codes', false], ['codes', true], ['search', false], ['wild', true]]) {
+  const rows = cases[kind].filter(([text]) => !text.includes('③')),
     wrong = rows.flatMap(([marked, q, o]) => {
       const want = put(marked),
-        got = mark(want.replace(/[⟦⟧]/g, ''), put(q), { nikud: true, ...o })
+        got = mark(want.replace(/[⟦⟧]/g, ''), put(q), { nikud: true, wild, ...o })
       return got === want ? [] : [[q, o, want, got]]
     })
-  ok(`${kind}: ${rows.length} searches`, rows.length > 9 && !wrong.length, wrong)
+  ok(`${kind}${wild ? ', as wildcards' : ''}: ${rows.length} searches`, rows.length > 9 && !wrong.length, wrong)
 }
+const told = cases.problems.filter(([q, want]) => invalid(q, { wild: true }) !== want)
+ok('a wrong pattern is explained', !told.length, told)
 const doc = [
   { id: 'a', box: 'b', text: 'אב גד', looks: [], style: '' },
   { id: 'n', box: 'x', sys: 'end', text: 'אב', looks: [], style: '' },
@@ -48,5 +48,10 @@ ok('^p goes over the paragraph end', ids('גד^pאב') === 'ac' && ids('גדאב
 const re = search(doc, '(א)(ב)', { regex: true, nikud: true, word: true })
 ok('an expression: groups, and a whole word', re.length === 3 && ids('א', { regex: true, word: true }) === '' && ids('(', { regex: true }) === '', re)
 ok('what is put instead', replaceEdits(re.slice(0, 1), '$2$1^&', { regex: true }, {})[0].text === 'באאב', replaceEdits(re.slice(0, 1), '$2$1^&', { regex: true }, {}))
+const swap = (text, q, rv, o = { wild: true }) => replacement(rv, search(paras(text), q, { nikud: true, ...o })[0], o)
+const swaps = [swap('אב גד', '(<[א-ת]@>) (<[א-ת]@>)', '\\2 \\1'), swap('אב', 'אב', '[^&]^s^p^l^t^^', {}), swap('אב', 'אב', '^m^c', {})]
+ok('groups and codes in what is put instead', swaps[0] === 'גד אב' && swaps[1] === '[אב]\u00a0\r\n\t^' && swaps[2] === '^m^c', swaps)
+const codes = list => list.flatMap(([, items]) => items.map(x => x[0]))
+ok('only what works here is offered', !codes(FIND_SPECIALS).includes('^d') && !codes(REPLACE_SPECIALS).some(c => ['^m', '^n', '^c', '^d'].includes(c)), codes(REPLACE_SPECIALS))
 console.log(bad ? `${bad} failed` : 'all good')
 process.exitCode = bad ? 1 : 0
