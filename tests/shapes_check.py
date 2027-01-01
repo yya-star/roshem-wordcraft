@@ -304,7 +304,7 @@ try:
     Edits(r).resize_image(r.spot({'story': 'body', 'path': list(paras[0][0]), 'off': paras[0][1]['text'].encode().index(MARK.encode())}), 1.5)
     check('dragging a handle of a shape is refused with a reason', False)
 except Refused as e:
-    check('dragging a handle of a shape is refused with a reason', 'WordCraft' in str(e), e)
+    check('dragging a handle of a shape is refused with a reason', 'רושםקראפט' in str(e), e)
 
 # ---- המפתח: קבוע כשרק המקום השתנה, ואחר כשהטקסט שבתיבה או בקבוצה השתנה
 doc = doc_of(path)
