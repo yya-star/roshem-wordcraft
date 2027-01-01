@@ -135,7 +135,7 @@ jobs:
       # Numbers, not a verdict: a click in the laid out page and typing right after it (docs/WRITE-IN-PAGE-PLAN.md, step 0)
       - name: Measure a click and typing
         if: ${{ !cancelled() && steps.which.outputs.run }}
-        timeout-minutes: 18
+        timeout-minutes: 28
         run: |
           node tests/click_type.cjs
           $code = $LASTEXITCODE

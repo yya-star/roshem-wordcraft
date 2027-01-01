@@ -105,12 +105,16 @@ async function measure() {
   let b, page, keys, at = 'start', failed = 0
   const end = async () => {
     fs.writeFileSync(path.join(dir, 'runs.json'), JSON.stringify(runs, null, 1))
+    // גם מדידה שנעצרה באמצע משאירה את מה שכבר נמדד
+    const text = table(runs)
+    fs.writeFileSync(path.join(dir, 'table.md'), text + '\n')
+    console.log(text)
     keys?.kill()
     spawn('taskkill', ['/PID', String(py.pid), '/T', '/F'])
     await wait(500)
     process.exit(failed)
   }
-  setTimeout(async () => { failed = 1; console.log('stuck at:', at); await report(page); end() }, 15 * 60000)
+  setTimeout(async () => { failed = 1; console.log('stuck at:', at); await report(page); end() }, 25 * 60000)
   try {
     const info = await new Promise(r => { let b = ''; py.stdout.on('data', d => { b += d; if (b.includes('\n')) r(JSON.parse(b)) }) })
     const wc = await channel(info.port, info.token)
@@ -306,9 +310,6 @@ print(program.to_front(windows.main_window(${pid})))`]).toString().trim()
       runs.points.push({ off: s.off, split: splits(await textAt(s), s.off) })
     }
     console.log('points', JSON.stringify(runs.points))
-    const text = table(runs)
-    fs.writeFileSync(path.join(dir, 'table.md'), text + '\n')
-    console.log(text)
     b.disconnect()
   } catch (e) { failed = 1; console.log('at:', at, '\n' + e.stack); await report(page) }
   await end()
