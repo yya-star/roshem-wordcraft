@@ -1,9 +1,10 @@
 {
  "from": "https://github.com/yya-star/ktavya",
  "folder": "tests/shared",
- "commit": "edc6ad8ea5a7028e510b88afa9c3ea1d9c63a3e8",
+ "commit": "2a161ebb1e602b83871116dbe026232e4d57b228",
  "files": {
   "find-cases.json": "4c441f3aacda2b1c3edd878e17a203a193ebbe3e78eb1a8622ccf7aedba2d13b",
+  "mini-dom.js": "e7b34de23d51f30cbd56d14704277e7000b9c7b33bfa0eca86abedc88b74b3ff",
   "note-docs.json": "126cdbfb2231c3a59216365a43939061b0c2b603f9e65e299f7ed1b410f808e1",
   "notes-foreign.docx": "18283cb65fe49d8efd013a5464a5dcb3fe5d25496985ee3474c15ab866f548c6",
   "notes-inner.docx": "1eecab7a274c91f9c38da6456bbe920e832cdd5b0632b1b9c395b7dd54e1098b",
