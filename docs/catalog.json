@@ -319,7 +319,7 @@
    "dept": "bridge",
    "name": "שינויים מהחלונית: החלפה במכה, עיצוב, מחיקה, ליטוש, מפתח",
    "status": "יש",
-   "evidence": "edits_check.py: 4,864 החלפות בדוגמה, 532 במסמך העומס; nested_check.py: בתאים, בטבלה שבתוך תא ובהערה בתוך הערה; tools_check.py: הכלים עצמם עד WordCraft",
+   "evidence": "edits_check.py: 4,864 החלפות בדוגמה, 532 במסמך העומס; nested_check.py: בתאים, בטבלה שבתוך תא ובהערה בתוך הערה; tools_check.py: הכלים עצמם עד WordCraft, ושינוי שנמשך לפסקה אחרת נעצר כשמה שביניהן השתנה בינתיים",
    "test": "tests/edits_check.py"
   },
   {

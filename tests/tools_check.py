@@ -3,6 +3,7 @@
 הכלים עצמם (tools.js, checks.js) רצים ב־node על מה שהגשר שולח (tools_node.mjs), השינויים שלהם עוברים ב־Edits
 וב־wordcraft-cli, והמסמך שיוצא נקרא שוב ומושווה למה שהכלי התכוון אליו: ניקוי (כל הכללים, גם בהערות),
 התיקונים של הבדיקה לפני הדפסה (גרש וגרשיים בשתי צורות), ומילים ראשונות מודגשות. כל אות שהכלי לא נגע בה נשארת.
+שינוי שנמשך לפסקה אחרת, על מסמך שהשתנה אחרי שהחלונית קראה אותו: נעצר, ולא מוחק את מה שנכתב בינתיים.
 בלי ארגומנטים: מסמך מלוכלך שנבנה כאן (גוף, טבלה, הערות, הערה בתוך הערה), הדוגמה ומסמך העומס.
 """
 import json
@@ -15,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'bridge'))
-from edits import Edits
+from edits import Changed, Edits, Refused
 from reader import Reader
 import wordxml
 from wordxml import cell, note, para, ref, run, table, words
@@ -108,6 +109,63 @@ for src in docs:
         kinds = {e['text'] for e in got['clean']['edits']}
         check('the dirty document has something for every rule', {'', ' ', '״', '׳', '־'} <= kinds and any('last' in e for e in got['clean']['edits']), kinds)
         check('and something for the print check', len(got['checks']['edits']) > 0)
+
+
+# ---- שינוי שנמשך לפסקה אחרת: הכלי מחשב על מסמך אחד, ועד שהשינוי מגיע לגשר המסמך כבר אחר
+TOC = '<w:style w:type="paragraph" w:styleId="TOC1"><w:name w:val="toc 1"/><w:basedOn w:val="Normal"/></w:style>'
+BOLD = '<w:style w:type="paragraph" w:customStyle="1" w:styleId="Strong"><w:name w:val="מודגש"/><w:basedOn w:val="FootnoteText"/><w:rPr><w:b/><w:bCs/></w:rPr></w:style>'
+
+
+def across(name, first='', second='', between=(), notes=(words(2, 3), words(2, 8))):
+    """שתי פסקאות עם הערה, שתי פסקאות ריקות ופסקה. המקומות שהמשתמש יכול לכתוב בהם בינתיים – לפי הארגומנטים."""
+    body = (para(run(words(3) + first)) + ''.join(between) + para(run(second + words(3, 5)) + ref(1)) + para(run(words(2, 9)))
+            + para('') + para('') + para(run(words(3, 12))))
+    wordxml.write(CLI, tmp / f'{name}.docx', body, {1: note('Strong', *[[(t, '')] for t in notes])}, TOC + BOLD)
+    return json.loads((tmp / f'{name}.json').read_text(encoding='utf-8'))
+
+
+def late(what, edits, doc):
+    """אותו קורא קרא את המסמך המקורי, ואז את זה שהשתנה, כמו בגשר: refresh ואחריו Edits."""
+    r = Reader()
+    r.whole(across('start'))
+    r.whole(doc)
+    try:
+        steps = Edits(r).change(edits)
+    except Changed:
+        steps = None
+    check(f'{what}: the change is stopped', steps is None, steps)
+
+
+r = Reader()
+r.whole(across('start'))
+got = tools(r, 'start')
+for tool in ('joined', 'styled', 'clean'):
+    edits, want = got[tool]['edits'], got[tool]['want']
+    check(f'{tool}: there is something to change', len(edits) == 1, edits)
+    now = plain(tools(apply(tmp / 'start.docx', r, edits, f'start-{tool}'), f'start-{tool}-after')['texts'])
+    check(f'{tool}: on the same document it is made, and nothing else changed', now == want, first_diff(now, want))
+# הטווח של joined הוא רק המעבר בין שתי הפסקאות, ולכן כתיבה צמודה אליו, לפניו או בתוכו משנה את מה שהיה נמחק
+words_on = got['joined']['edits'][0] | {'from': 2, 'to': 3, 'was': f'{words(3)[2:]}\r{words(3, 5)[:3]}'}
+check('joined: the pane sends what was there', got['joined']['edits'][0].get('was') == '\r', got['joined']['edits'])
+late('a word added at the end of the first paragraph', got['joined']['edits'], across('a', first=' ' + words(1, 20)))
+late('a paragraph added between them', got['joined']['edits'], across('b', between=[para(run(words(2, 20)))]))
+late('a word changed in the last paragraph', [words_on], across('c', second='קק'))
+late('a word added in a note of two paragraphs', got['styled']['edits'], across('d', notes=(words(3, 3), words(2, 8))))
+# מה שלא נגע בטווח לא עוצר אותו
+r.whole(across('e', notes=(words(3, 3), words(2, 8))))
+try:
+    steps = Edits(r).change(got['joined']['edits'])
+except Changed:
+    steps = []
+check('a change elsewhere in the document does not stop it', bool(steps))
+# תוכן העניינים לא מגיע לכלים כטקסט, ולכן שתי פסקאות שהוא עומד ביניהן נראות להם צמודות
+r = Reader()
+r.whole(across('toc', between=[para(run(words(2, 20)), 'TOC1')]))
+try:
+    why = Edits(r).change(tools(r, 'toc')['joined']['edits'])
+except Refused as e:
+    why = str(e)
+check('a table of contents between them stops it with a message', 'תוכן העניינים' in why, why)
 
 print('FAILED: ' + ', '.join(bad) if bad else 'all good')
 sys.exit(bool(bad))

@@ -9,6 +9,7 @@ const load = name => import(pathToFileURL(`${dir}/${name}`).href)
 const { Editor } = await load('editor.js')
 const { TEXT_RULES, ruleEdits, leadEdits } = await load('tools.js')
 const { roshemChecks } = await load('checks.js')
+const { search, replaceEdits } = await load('match.js')
 
 const sent = []
 const editor = new Editor(m => (sent.push(m), Promise.resolve(true)))
@@ -45,4 +46,7 @@ out.clean = await send(ruleEdits(texts, TEXT_RULES.map(r => r.id), { notes: true
 out.checks = await send(roshemChecks(texts).flatMap(g => g.edits))
 // מילים ראשונות: שתי מילים מודגשות בכל פסקה שבגוף
 out.lead = await send(leadEdits(texts, b => !b.sys && !b.level && !b.center, '2', { pct: 100, b: true }))
+// חיפוש והחלפה שעוברים מפסקה לפסקה, ורצף מודגש בהערה של שתי פסקאות: בשניהם הסוף בפסקה אחרת ב־WordCraft
+out.joined = await send(replaceEdits(search(texts, '^p', { where: 'body' }).slice(0, 1), ' ', {}, null))
+out.styled = await send(replaceEdits(search(texts, '', { where: 'notes', fmt: { b: 'yes' } }).slice(0, 1), 'חדש', {}, null))
 process.stdout.write(JSON.stringify(out))

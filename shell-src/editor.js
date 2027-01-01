@@ -111,8 +111,16 @@ export class Editor {
   change(list) {
     if (!list.length || this.busy) return 0
     const texts = new Map(this.texts().map(b => [b.id, b.text]))
+    const body = this.texts().filter(b => !b.sys),
+      at = new Map(body.map((b, i) => [b.id, i]))
+    // הטקסט עד פסקה אחרת, עם מעבר פסקה בין אחת לבאה
+    const across = e => {
+      const all = body.slice(at.get(e.id), at.get(e.last) + 1).map(b => b.text)
+      all.push((all.pop() ?? '').slice(0, e.to))
+      return [all[0].slice(e.from), ...all.slice(1)].join('\r')
+    }
     // מה שהיה במקום, כדי שהגשר לא ישנה דבר אחר אם המסמך השתנה בינתיים
-    this.act({ type: 'change', edits: list.map(e => ({ ...e, ...(!e.last && { was: texts.get(e.id)?.slice(e.from, e.to) ?? '' }) })) })
+    this.act({ type: 'change', edits: list.map(e => ({ ...e, was: e.last ? across(e) : (texts.get(e.id)?.slice(e.from, e.to) ?? '') })) })
     return list.length
   }
 

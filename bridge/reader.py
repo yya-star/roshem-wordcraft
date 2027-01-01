@@ -7,7 +7,7 @@ import re
 
 import marks
 from pages import HEBREW, letters, read_page
-from text import DRAWINGS, byte_ranges, name_of, off_at, pieces, unit_at, units_in
+from text import DRAWINGS, MARK, byte_ranges, name_of, off_at, pieces, unit_at, units_in
 
 OURS = 'רושם – '
 INNER = 'רושם בתוך הערה – '
@@ -583,6 +583,21 @@ class Reader:
 
     def everything(self):
         return self.message({i[0]: i[2] for i in self.items}, True, [i[0] for i in self.items])
+
+    def texts(self, i):
+        """הפסקאות וההערות של פריט אחד בגוף, (מזהה, טקסט), כמו שהעורך של החלונית קורא אותן מאותם נתונים (texts ב־editor.js).
+        פסקה שהכלים לא מקבלים, כמו שורה של תוכן העניינים: None במקום הטקסט."""
+        signs = (('t', None), ('note', '\x02'), ('img', MARK), ('missing', MARK), ('hidden', MARK), ('br', '\n'), ('page', '\f'), ('col', '\v'))
+
+        def text(runs):
+            return ''.join(next((sign or r[k] for k, sign in signs if r.get(k)), '') for r in runs)
+        out = []
+        for b in self.named(self.items[i][0], self.items[i][2]):
+            for p in [p for row in b['rows'] for c in row for p in c['paras']] if b['kind'] == 'table' else [b]:
+                runs = p.get('runs')
+                out.append((p['id'], None if runs is None else text(runs)))
+                out += [(r['note'], text(r['runs'])) for r in runs or [] if r.get('note')]
+        return out
 
     # ---- מקומות
     def id_at(self, story, path):
