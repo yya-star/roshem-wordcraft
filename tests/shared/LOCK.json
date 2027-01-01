@@ -1,0 +1,17 @@
+{
+ "from": "https://github.com/yya-star/ktavya",
+ "folder": "tests/shared",
+ "commit": "edc6ad8ea5a7028e510b88afa9c3ea1d9c63a3e8",
+ "files": {
+  "find-cases.json": "4c441f3aacda2b1c3edd878e17a203a193ebbe3e78eb1a8622ccf7aedba2d13b",
+  "note-docs.json": "126cdbfb2231c3a59216365a43939061b0c2b603f9e65e299f7ed1b410f808e1",
+  "notes-foreign.docx": "18283cb65fe49d8efd013a5464a5dcb3fe5d25496985ee3474c15ab866f548c6",
+  "notes-inner.docx": "1eecab7a274c91f9c38da6456bbe920e832cdd5b0632b1b9c395b7dd54e1098b",
+  "notes-layout.docx": "c98c3e019515b8df48d8e470f46d3ca66151e7072be9316c77dba820e3422065",
+  "notes-own.docx": "847ac5e44afe20fa2a7ed26490409bacfbd581fb9c3ddb6d80fc6f8a8e4ec5e3",
+  "roshem-layout.json": "0c7d3c9ba7760be6eb56da141ad0bf56147ea9c9d062c6e2c2e57c4478db84e3",
+  "source-refs.json": "f95cfe0c04e952869c4497e50fed221712284dbf27a62a25b2563692ccbb9950",
+  "typed-cases.json": "86fde3baa72e8f6955acfea72288e90d7c030e82bd6b9abbc110106f5327383c",
+  "user-items.json": "d4b50686b6ed1c21c4fee381bd8d20866c3c69a35a9e721cefbb7a86b33f4fe2"
+ }
+}

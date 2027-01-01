@@ -198,6 +198,8 @@ CHECKS = [
     ('he-coverage', strings, [PY, 'tools/he_coverage.py', '--strict'], says('all good'), None),
     ('he-lint', None, [PY, T + 'he_lint_check.py'], says('all good'), None),
     ('build-pane', None, [PY, 'build-pane.py'], exit_code, None),
+    # העותק הנעול של הספרייה המשותפת: שינוי בו, שם כפול וייבוא חסר עוצרים את הבנייה
+    ('shared-copy', None, [PY, T + 'shared_copy_check.py'], says('all good'), None),
     # מסמך העומס נבנה מחדש מהטקסט ויוצא זהה, כדי שאפשר לשנות אותו רק דרך המחולל
     ('stress-sample', None, [PY, T + 'stress_make.py', 'samples/מילים-ארוכות.txt', STRESS, '--check'], exit_code, None),
     ('edits:sample', cli, [PY, T + 'edits_check.py', SAMPLE], says('all good'), None),

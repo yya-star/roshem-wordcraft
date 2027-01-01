@@ -2,6 +2,7 @@
 
 pane/pane/ – חלונית העימוד של רושם אופיס, מהעותק שב־office-0.13 (src/pane, src/shared, src/features/*/pane), עם המנוע של התגית שלו.
 pane/      – הדף שסביבה (shell-src), והכלים של רושם אופיס (src/shared, src/features/*/window) – בתיקייה אחת.
+pane/lib/  – הספרייה המשותפת לשלוש התוכנות, מהעותק הנעול שב־shared (take-shared.py).
 """
 import posixpath
 import re
@@ -15,6 +16,10 @@ office, out = here / 'office-0.13', here / 'pane'
 src = office / 'src'
 tag = (office / 'ENGINE.txt').read_text(encoding='utf-8').strip()
 assert (office / 'engine/TAG').read_text(encoding='utf-8').strip() == tag, 'the engine is not the one ENGINE.txt names'
+# שינוי ביד בעותק הנעול אובד בלקיחה הבאה, ולכן הוא עוצר כאן. התיקון נכנס במאגר של רושם
+subprocess.run([sys.executable, str(here / 'take-shared.py'), 'check', str(here / 'shared'), str(here / 'tests/shared')], check=True)
+# קובץ של המעטפת שמחליף בכוונה כלי בעל אותו שם. כל שם כפול אחר הוא דריסה בשקט, ועוצר
+REPLACED = {'hebrew.js', 'sources.js'}
 if out.exists():
     shutil.rmtree(out)
 out.mkdir()
@@ -38,8 +43,15 @@ def flat(f):
 
 for f in tools:
     (out / f.name).write_text(flat(f), encoding='utf-8', newline='')
-for f in [office / 'panels.css', *(here / 'shell-src').iterdir()]:
+ours = [office / 'panels.css', *(here / 'shell-src').iterdir()]
+twice = {f.name for f in ours if (out / f.name).exists()}
+assert twice == REPLACED, f'shell-src and the tools share these names: {sorted(twice)}, and build-pane.py expects {sorted(REPLACED)}'
+for f in ours:
     shutil.copy2(f, out)
+shutil.copytree(here / 'shared', out / 'lib', ignore=shutil.ignore_patterns('LOCK.json'))
+for f in [*out.glob('*.js'), *(out / 'lib').rglob('*.js')]:
+    for name in re.findall(r"""^\s*(?:import|export)\b[^'"]*?['"](\.[^'"]+)['"]""", f.read_text(encoding='utf-8'), re.M):
+        assert (f.parent / name).is_file(), f'{f.relative_to(out)} imports {name}, which is not there'
 # תמונות בכותרות העמוד: קובץ שלנו שרץ בתוך החלונית, אחרי שהיא נטענה. נוסף לדף הבנוי, כדי שהעותק ב־office-0.13 יישאר כמו שהוא
 (out / 'pane-heads.js').rename(out / 'pane/pane-heads.js')
 page, last = out / 'pane/index.html', '<script type="module" src="pane/pane.js"></script>'
