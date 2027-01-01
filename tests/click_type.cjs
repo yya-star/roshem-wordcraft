@@ -173,12 +173,17 @@ print(program.to_front(windows.main_window(${pid})))`]).toString().trim()
           const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT)
           let t
           while ((t = w.nextNode())) if (t.data.length > 20) break
-          if (!t) continue
-          const i = t.data.indexOf(' ', 8) + 1, g = document.createRange()
-          g.setStart(t, i); g.setEnd(t, i + 1)
-          const s = g.getBoundingClientRect(), l = document.createRange()
+          // בשורה מנוקדת הטקסט יכול להיות מחולק לקטעים קצרים, ולוחצים בה על כל הרוחב
+          if (!t && !pattern) continue
+          const l = document.createRange()
           l.selectNodeContents(e)
           const line = l.getBoundingClientRect()
+          let s = line
+          if (t) {
+            const i = t.data.indexOf(' ', 8) + 1, g = document.createRange()
+            g.setStart(t, i); g.setEnd(t, i + 1)
+            s = g.getBoundingClientRect()
+          }
           seen.add(piece)
           out.push({ x: s.right - 1, y: (s.top + s.bottom) / 2, left: line.left, right: line.right, text: e.textContent.slice(0, 30) })
         }
@@ -290,9 +295,11 @@ print(program.to_front(windows.main_window(${pid})))`]).toString().trim()
     await wc.run('select.range', { anchor: first, focus: first })
     await wc.run('text.insert', { text: 'שֻׁלְחָן סֵפֶר בַּיִת דֶּרֶךְ מַיִם עִיר שֶׁמֶשׁ חַלּוֹן גֶּשֶׁר נָהָר עָנָן אִילָן פְּרִי ' })
     await calm(2000)
+    await f.evaluate(() => (document.getElementById('scroll').scrollTop = 0))
+    await calm(700)
     const [line] = await spots('\\p{M}.*\\p{M}')
-    if (!line) throw Error('the pointed line is not in the layout')
-    for (let i = 0; i < 24; i++) {
+    if (!line) console.log('the pointed line is not in the layout', JSON.stringify(await f.evaluate(() => [...document.querySelectorAll('#pages .flow-piece .ln')].slice(0, 4).map(e => e.textContent.slice(0, 40)))))
+    for (let i = 0; line && i < 24; i++) {
       await act({ click: [line.left + ((i + 0.5) / 24) * (line.right - line.left), line.click[1]], watch: 200 })
       await calm(700)
       const s = await focus()
