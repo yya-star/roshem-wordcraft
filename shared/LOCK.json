@@ -1,9 +1,13 @@
 {
  "from": "https://github.com/yya-star/ktavya",
  "folder": "source/src/shared",
- "commit": "edc6ad8ea5a7028e510b88afa9c3ea1d9c63a3e8",
+ "commit": "ef1e3f715c7596d70534c5b27b02e87fe5c73932",
  "files": {
   "color.js": "aff004a66743002822eb3a4f625a9f25e6e1424dc1f28d8704cdff98eaf1b989",
+  "designform/dom.js": "67be0f2a24b2155c84c7eeac731cb93272e847c785fcdb264ab77d52b0600b72",
+  "designform/fields.js": "330f5f0db2c72be5cf5d0754e27714b9d3bf6639da6f54aa9dd5bea376acf420",
+  "designform/form.js": "e587904448d4db819b58ca3271fb6edbee4e80f07c5c6b1b64e8842a072bc395",
+  "designform/places.js": "50f80bf6cd858f2c356b322db354eac14399c77a1a2fab251d1269e449d9e277",
   "findcodes.js": "47b05dd297bf8b5b79b6e293201f522c9b1c1432584de0f4c27180c88d08925d",
   "findforms.js": "86c6438f9d12b4a201e1044c0b1dbdf113d1cb215d77ed832862cce024e9eeb0",
   "findtext.js": "d023a49c2cb457a1405c7b5d900dc0d553bd17aa8a8f667e33132e7986f2a74a",
