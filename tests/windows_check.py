@@ -12,7 +12,7 @@ def titled():
     @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
     def each(h, _):
         b = ctypes.create_unicode_buffer(300); u.GetWindowTextW(h, b, 300)
-        if u.IsWindowVisible(h) and ('עימוד – ' in b.value or 'WordCraft' in b.value): out[h] = b.value
+        if u.IsWindowVisible(h) and ('עימוד – ' in b.value or 'רושםקראפט' in b.value or 'WordCraft' in b.value): out[h] = b.value
         return True
     u.EnumWindows(each, 0); return out
 def shot(h):
