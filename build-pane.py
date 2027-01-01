@@ -19,7 +19,7 @@ assert (office / 'engine/TAG').read_text(encoding='utf-8').strip() == tag, 'the 
 # שינוי ביד בעותק הנעול אובד בלקיחה הבאה, ולכן הוא עוצר כאן. התיקון נכנס במאגר של רושם
 subprocess.run([sys.executable, str(here / 'take-shared.py'), 'check', str(here / 'shared'), str(here / 'tests/shared')], check=True)
 # קובץ של המעטפת שמחליף בכוונה כלי בעל אותו שם. כל שם כפול אחר הוא דריסה בשקט, ועוצר
-REPLACED = {'hebrew.js', 'sources.js', 'match.js'}
+REPLACED = {'hebrew.js', 'sources.js', 'match.js', 'find.js'}
 if out.exists():
     shutil.rmtree(out)
 out.mkdir()
