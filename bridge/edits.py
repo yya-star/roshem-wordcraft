@@ -87,6 +87,8 @@ class Edits:
             raw = p['text'].encode()[a['off']:b['off']].decode(errors='ignore').replace(MARK, '')
             if 'was' in e and raw != ''.join(ch for ch in e['was'] if ch not in ('\x02', MARK)).replace('\v', '\x0e'):
                 raise Changed
+        elif 'was' in e and self.across(e) != e['was']:
+            raise Changed
         if a != b and self.prompt(p, a['off'], b['off'] if a['path'] == b['path'] else len(p['text'].encode())):
             return
         if a != b and any(e.get(k) is not None for k in ('text', 'parts', 'note')):
@@ -122,6 +124,26 @@ class Edits:
                 self.steps.append(step('format.set', props=props))
         if len(self.steps) == before + 1:
             self.steps.pop()
+
+    def across(self, e):
+        """מה שהחלונית רואה עכשיו בשינוי שנמשך לפסקה אחרת, כמו שהעורך שלה (editor.js) מחבר אותו."""
+        index, name = self.reader.index, lambda id: id.split('-')[0]
+        cut = lambda text, a, b: text.encode('utf-16-le')[2 * a:b and 2 * b].decode('utf-16-le', errors='ignore')
+        if not e.get('last'):  # הערה של כמה פסקאות היא טקסט אחד
+            i = self.reader.note_block.get(int(e['id'][1:]))
+            if i is None:
+                raise Changed
+            return cut(next((text for id, text in self.reader.texts(i) if id == e['id']), ''), e['from'], e['to'])
+        rows = [row for i in range(index[name(e['id'])], index[name(e['last'])] + 1) for row in self.reader.texts(i) if row[0][0] != 'n']
+        ids = [id for id, _ in rows]
+        if e['id'] not in ids or e['last'] not in ids:
+            raise Changed
+        rows = rows[ids.index(e['id']):ids.index(e['last']) + 1]
+        if any(text is None for _, text in rows):
+            raise Refused('בין הפסקאות שאמורות להתחבר נמצא תוכן העניינים, והוא היה נמחק. לכן לא השתנה דבר. אפשר למחוק ביד את הפסקאות הריקות שלידו.')
+        all = [text for _, text in rows]
+        all[-1] = cut(all[-1], 0, e['to'])
+        return '\r'.join([cut(all[0], e['from'], None), *all[1:]])
 
     def objects_in(self, a, b):
         """הציונים, התמונות והצורות שבין שני מקומות: מה שכתיבה במקום הקטע הייתה מוחקת."""
