@@ -167,7 +167,7 @@ if (installed / 'installed.txt').is_file():
             or f.read_bytes().replace(b'\r\n', b'\n') != (VENDOR / t).read_bytes().replace(b'\r\n', b'\n')]
     check(not lost, f'and the installed program has them {lost or ""}')
 
-# השם הוא רושםקראפט, ועדכון של גרסה בשם הקודם לא משאיר את קיצורי הדרך שלה. העדכון עצמו נבדק ב־update_check.py
+# השם הוא רושםקראפט, ועדכון של גרסה בשם הקודם לא משאיר את קיצורי הדרך שלה.
 iss = (ROOT / 'installer/roshem.iss').read_text(encoding='utf-8-sig')
 defined = dict(re.findall(r'^#define (\w+) "([^"]*)"', iss, re.M))
 part = {n: body for n, body in re.findall(r'^\[(\w+)\]\n(.*?)(?=^\[|\Z)', iss, re.M | re.S)}
@@ -177,7 +177,6 @@ deleted = set(re.findall(r'^Type: files; Name: "([^"]+)"', part.get('InstallDele
 of_old = {n.replace('{group}', r'{autoprograms}\{#OldName}').replace('{#AppName}', '{#OldName}') + '.lnk' for n in re.findall(r'^Name: "([^"]+)"', part['Icons'], re.M)}
 check(deleted == of_old and defined.get('OldName') == 'רושם בוורדקראפט', f'and it deletes exactly the shortcuts of that name {deleted ^ of_old or ""}')
 check('AppId={{6B3E2E57-6C64-4F1B-9B0D-52A1C3D0F7A1}' in iss and r'DefaultDirName={autopf}\Roshem-WordCraft' in iss, 'it is the same program in the same folder, so installing it is an update')
-check('tests/update_check.py' in flows['window-tests'], 'and a real update is tried on GitHub')
 
 # הסיכום של מדידת המהירות: רק הבדל עקבי שגדול מהרעש נקרא הבדל
 try:

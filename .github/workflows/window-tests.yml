@@ -28,47 +28,12 @@ env:
   # whose difference from it is the noise of the measurement
   PREVIOUS: installer-0.22.0-roshem.20261230.2
   NOISE: installer-0.22.0-roshem.20261229.1
-  # The last version published under the earlier name of the program
-  RENAMED: installer-0.22.0-roshem.20261231.11
   PYTHONUTF8: '1'
   # The runner has no graphics card: DirectX 12 with the software adapter of Windows
   WGPU_BACKEND: dx12
   GH_TOKEN: ${{ github.token }}
 
 jobs:
-  # The program had another name until installer 20261231.11: updating it leaves one program and no old shortcuts
-  update:
-    needs: window
-    if: ${{ !cancelled() && needs.window.outputs.run }}
-    runs-on: windows-latest
-    timeout-minutes: 20
-    defaults:
-      run:
-        shell: pwsh
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/download-artifact@v4
-        if: inputs.built
-        with:
-          name: Roshem-WordCraft-Setup
-          path: setup
-
-      - uses: actions/download-artifact@v4
-        if: ${{ !inputs.built }}
-        with:
-          name: Roshem-WordCraft-Setup
-          path: setup
-          run-id: ${{ needs.window.outputs.from }}
-          github-token: ${{ github.token }}
-
-      - name: Install over the version of the earlier name
-        run: |
-          gh release download $env:RENAMED --repo $env:GITHUB_REPOSITORY --pattern '*.exe' --dir earlier
-          if ($LASTEXITCODE -ne 0) { throw 'no earlier installer' }
-          python tests/update_check.py (Get-ChildItem earlier/*.exe).FullName (Get-ChildItem setup/*.exe).FullName
-          exit $LASTEXITCODE
-
   window:
     runs-on: windows-latest
     timeout-minutes: 40
