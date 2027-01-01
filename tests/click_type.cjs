@@ -8,6 +8,7 @@ const { createRequire } = require('module')
 const wait = ms => new Promise(r => setTimeout(r, ms))
 
 const KEYS = 'QWERTYUIOP'
+const ENOUGH = 18 * 60000 // על מחשב איטי עוצרים כאן ומציגים את מה שנמדד, לפני המגבלה של 25 דקות
 const median = list => { const s = list.filter(x => x != null).sort((a, b) => a - b); return s.length ? (s[(s.length - 1) >> 1] + s[s.length >> 1]) / 2 : null }
 const span = list => { const s = list.filter(x => x != null); return s.length ? `${Math.round(median(s))} (${Math.round(Math.min(...s))}–${Math.round(Math.max(...s))})` : '–' }
 
@@ -60,6 +61,9 @@ function table(runs) {
   out.push('**לחיצה על שורה מנוקדת**', '', `${p.length} לחיצות; ב־${p.filter(r => r.split).length} הסמן ב־WordCraft נפל בין אות לניקוד שלה.`, '')
   out.push('**מקש אחד** (אלפיות שנייה, מהמקש)', '')
   rows(['מקש', 'פעמים', 'עד שהשינוי הגיע לחלונית', 'עד שהעמוד נפרס מחדש', 'קריאות של כל המסמך', 'מהן של בדיקה אחרי הפסקה'], Object.entries(runs.keys).map(([k, l]) => [k, l.length, span(l.map(r => r.read)), span(l.map(r => r.laid)), sum(l, 'full'), sum(l, 'check')]))
+  const { missed = 0, short } = runs
+  if (missed) out.push(`${missed} פעמים לא נמדדו, כי הסמן לא הגיע לשורה שממנה מתחילים.`, '')
+  if (short) out.push(`המחשב איטי, והמדידה נעצרה לפני הסוף: ${short}.`, '')
   return out.join('\n')
 }
 
@@ -88,6 +92,9 @@ function check() {
   ok('a click whose keyboard came back before the caret, or never left, is counted', t.includes('| 3 | 5 (5–5) | 55 (20–90) | 85 (80–90) | 2 | 1 |'), t)
   ok('a row for every delay', t.includes('| 0 | 1 | 1 | 10 | 0 |') && t.includes('| 50 | 1 | 0 | 7 | 3 |'), t)
   ok('the pointed line', same(/(\d+) לחיצות; ב־(\d+)/.exec(t).slice(1), ['2', '1']), t)
+  ok('a whole measurement says nothing about missing rounds', !/לא נמדדו|נעצרה/.test(t), t)
+  const part = table({ click: [], type: [], busy: [], points: [], keys: {}, missed: 2, short: 'keys' })
+  ok('a measurement that is not whole says so', part.includes('2 פעמים לא נמדדו') && part.includes('לפני הסוף: keys'), part)
   console.log(bad ? 'FAILED' : 'all good')
   process.exit(bad ? 1 : 0)
 }
@@ -102,6 +109,7 @@ async function measure() {
   fs.copyFileSync(path.resolve(process.argv[2] || path.join(__dirname, '../samples/דוגמה.docx')), doc)
   const py = spawn(python, bridge(doc, '--info'))
   const runs = { click: [], type: [], busy: [], points: [], keys: {} }
+  const began = Date.now()
   let b, page, keys, at = 'start', failed = 0
   const end = async () => {
     fs.writeFileSync(path.join(dir, 'runs.json'), JSON.stringify(runs, null, 1))
@@ -213,15 +221,34 @@ print(program.to_front(windows.main_window(${pid})))`]).toString().trim()
     const pair = k => [targets[k % targets.length], targets[(k + 1) % targets.length]]
     const reach = async t => {
       for (let i = 0; i < 3; i++) {
+        // המקומות נמדדו כשהעמוד בראשו, והקלדה או ביטול יכולים לגלול אותו
+        await f.evaluate(() => (document.getElementById('scroll').scrollTop = 0))
         await act({ click: t.click, watch: 300 })
         await calm()
         if (where(await focus()) === where(t.to)) return
       }
-      throw Error('the caret does not reach ' + t.text)
+      throw Object.assign(Error('the caret does not reach ' + t.text + ' ' + JSON.stringify({ want: t.to, got: await focus() })), { missed: true })
+    }
+    /** n פעמים. פעם שהסמן לא הגיע בה להתחלה נספרת ולא עוצרת את השאר; אם אף פעם לא הגיע, המדידה נכשלת */
+    const rounds = async (n, one) => {
+      let done = 0, last
+      for (let k = 0; k < n; k++) {
+        if (Date.now() - began > ENOUGH) return void (runs.short ||= at)
+        try {
+          await one(k)
+          done++
+        } catch (e) {
+          if (!e.missed) throw e
+          runs.missed = (runs.missed || 0) + 1
+          last = e
+          console.log('  not measured:', at, e.message)
+        }
+      }
+      if (!done) throw last
     }
 
     at = 'a click alone'
-    for (let k = 0; k < 12; k++) {
+    await rounds(12, async k => {
       const [from, to] = pair(k)
       await reach(from)
       const done = act({ click: to.click, watch: 2500 })
@@ -229,7 +256,7 @@ print(program.to_front(windows.main_window(${pid})))`]).toString().trim()
       for (const until = Date.now() + 2600; !here && Date.now() < until;) if (where(await focus()) === where(to.to)) here = Date.now()
       const r = await done
       runs.click.push({ left: r.left, back: r.back, caret: here && here - r.at })
-    }
+    })
     console.log('click', JSON.stringify(runs.click))
 
     /** לחיצה והקלדה, לאן הגיעו האותיות, וביטול עד שהטקסט חוזר */
@@ -264,7 +291,7 @@ print(program.to_front(windows.main_window(${pid})))`]).toString().trim()
       return got
     }
     at = 'click and type'
-    for (const delay of [0, 50, 150, 400]) for (let k = 0; k < 6; k++) runs.type.push(await clickAndType(k, delay))
+    for (const delay of [0, 50, 150, 400]) await rounds(6, async k => runs.type.push(await clickAndType(k, delay)))
     for (const r of runs.type) console.log('type', JSON.stringify(r))
 
     at = 'a click while the pane is busy'
@@ -272,14 +299,15 @@ print(program.to_front(windows.main_window(${pid})))`]).toString().trim()
       const t = RoshemShell.editor.texts().find(b => !b.sys && !skip.includes(b.id) && /[א-ת]{4}/.test(b.text))
       return { id: t.id, from: /[א-ת]{4}/.exec(t.text).index }
     }, targets.map(t => t.id))
-    for (let k = 0; k < 6; k++)
+    await rounds(6, async k =>
       runs.busy.push(await clickAndType(k, 0, () => page.evaluate(({ id, from }) => (RoshemShell.editor.change([{ id, from, to: from + 4, text: 'זזזז' }]), RoshemShell.editor.busy), third)))
+    )
     for (const r of runs.busy) console.log('busy', JSON.stringify(r))
 
     at = 'keys'
     const log = path.join(process.env.ROSHEM_DATA || root, 'bridge.log')
     const full = () => fs.readFileSync(log, 'utf8').split('\n').filter(l => l.includes('read all:'))
-    for (let k = 0; k < 6; k++) {
+    await rounds(6, async k => {
       await reach(pair(k)[0])
       for (const [name, key] of [['אות', 'Q'], ['מחיקה', 'BACK'], ['Enter', 'ENTER'], ['ביטול', 'CTRL+Z']]) {
         await calm(2200)
@@ -291,7 +319,7 @@ print(program.to_front(windows.main_window(${pid})))`]).toString().trim()
         const more = full().slice(reads)
         ;(runs.keys[name] ||= []).push({ read: got && got - r.at, laid: laid && laid - r.at, full: more.length, check: more.filter(l => l.includes('(check)')).length })
       }
-    }
+    })
     console.log('keys', JSON.stringify(runs.keys))
 
     at = 'a pointed line'
@@ -304,6 +332,7 @@ print(program.to_front(windows.main_window(${pid})))`]).toString().trim()
     const [line] = await spots('\\p{M}.*\\p{M}')
     if (!line) console.log('the pointed line is not in the layout', JSON.stringify(await f.evaluate(() => [...document.querySelectorAll('#pages .flow-piece .ln')].slice(0, 4).map(e => e.textContent.slice(0, 40)))))
     for (let i = 0; line && i < 24; i++) {
+      if (Date.now() - began > ENOUGH) { runs.short ||= at; break }
       await act({ click: [line.left + ((i + 0.5) / 24) * (line.right - line.left), line.click[1]], watch: 200 })
       await calm(700)
       const s = await focus()
