@@ -138,7 +138,7 @@ jobs:
         run: |
           tag="installer-${{ steps.v.outputs.version }}"
           gh release create "$tag" roshem/dist/*.exe --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
-            --title "רושם בוורדקראפט – מתקין ${{ steps.v.outputs.version }}" \
+            --title "רושםקראפט – מתקין ${{ steps.v.outputs.version }}" \
             --notes "מתקין ל־Windows מהענף ${GITHUB_REF_NAME}. WordCraft 0.22.0 עם roshem.patch והממשק העברי, החלונית של רושם, הגשר עם Python מוטמע, ומסמך הדגמה. תוסף האיות בעברית לא מותקן אוטומטית (addons\\hebrew-spelling)."
 
   # The installer is already built when this starts: a failing window test turns the run red, but holds nothing back
