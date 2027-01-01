@@ -29,8 +29,10 @@ def setup(file, *more):
 def links():
     """קיצורי הדרך של שני השמות, וגם תיקייה ריקה שנשארה: נתיב ← היעד."""
     found = [p for name in (OLD, NEW) for p in [MENU / name, *(MENU / name).glob('*'), DESKTOP / f'{name}.lnk'] if p.exists()]
-    ask = '$s = New-Object -ComObject WScript.Shell; [Console]::OutputEncoding = [Text.Encoding]::UTF8; ' \
-          'ConvertTo-Json -Compress @($env:LINKS -split "\\|" | ForEach-Object { $s.CreateShortcut($_).TargetPath })'
+    # WScript.Shell קורא שמות בקידוד של המחשב, ובשם עברי הוא מחזיר יעד ריק
+    ask = '$s = New-Object -ComObject Shell.Application; [Console]::OutputEncoding = [Text.Encoding]::UTF8; ' \
+          'ConvertTo-Json -Compress @($env:LINKS -split "\\|" | ForEach-Object { ' \
+          '[string]$s.Namespace((Split-Path $_)).ParseName((Split-Path $_ -Leaf)).GetLink.Path })'
     files = [str(p) for p in found if p.suffix == '.lnk']
     out = subprocess.run(['powershell', '-NoProfile', '-Command', ask], env={**os.environ, 'LINKS': '|'.join(files)},
                          capture_output=True, encoding='utf-8', check=True).stdout if files else '[]'
