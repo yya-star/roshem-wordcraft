@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'bridge'))
-from edits import Changed, Edits, Refused
+from edits import Changed, Edits, Refused, shown
 from reader import Reader
 import wordxml
 from wordxml import cell, note, para, ref, run, table, words
@@ -166,6 +166,26 @@ try:
 except Refused as e:
     why = str(e)
 check('a table of contents between them stops it with a message', 'תוכן העניינים' in why, why)
+
+# ---- פסקה שיש בה רק מעבר עמוד לא מגיעה לכלים, וניקוי הפסקאות הריקות שסביבה משאיר אותה
+BREAK, GAP = para('<w:r><w:br w:type="page"/></w:r>'), para('')
+
+
+def breaks(r):
+    """הפסקאות שבגוף: '' ריקה, '/' מעבר עמוד, 'א' טקסט"""
+    return ' '.join({'': '-', '\f': '/'}.get(shown(b), 'א') for b in r.doc['body'])
+
+
+for name, middle, left in (('one', [GAP, BREAK, GAP], 'א / - א'), ('many', [GAP, GAP, GAP, BREAK, GAP, GAP], 'א / - א'),
+                           ('two', [GAP, BREAK, BREAK, GAP], 'א / / א'), ('before', [GAP, GAP, BREAK], 'א - / א'), ('after', [BREAK, GAP, GAP], 'א / - א')):
+    src = wordxml.write(CLI, tmp / f'break-{name}.docx', para(run(words(3))) + ''.join(middle) + para(run(words(3, 5))), {})
+    r = Reader()
+    r.whole(json.loads((tmp / f'break-{name}.json').read_text(encoding='utf-8')))
+    got = tools(r, f'break-{name}')['clean']
+    out = apply(src, r, got['edits'], f'break-{name}-clean')
+    check(f'a page break between empty paragraphs stays ({name})', breaks(out) == left, [breaks(r), breaks(out)])
+    now = plain(tools(out, f'break-{name}-after')['texts'])
+    check(f'and the tools see what they meant ({name})', now == got['want'], first_diff(now, got['want']))
 
 print('FAILED: ' + ', '.join(bad) if bad else 'all good')
 sys.exit(bool(bad))

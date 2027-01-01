@@ -96,6 +96,8 @@ class Edits:
             lost, to_text = self.objects_in(a, b), e.get('parts') is not None and e.get('note') is None and e['to'] - e['from'] == 1
             if lost and not (to_text and lost == ['noteRef']):
                 raise Refused('בטקסט שאמור להשתנות יש הערה או תמונה, והיא הייתה נמחקת. לכן לא השתנה דבר. אפשר לשנות בנפרד את הטקסט שלפניה ואת הטקסט שאחריה.')
+        if e.get('last') and e.get('text') == '':
+            a, b = self.beside_break(a, b)
         before = len(self.steps)
         self.steps.append(step('select.range', anchor=a, focus=b))
         if e.get('note') is not None:
@@ -144,6 +146,19 @@ class Edits:
         all = [text for _, text in rows]
         all[-1] = cut(all[-1], 0, e['to'])
         return '\r'.join([cut(all[0], e['from'], None), *all[1:]])
+
+    def beside_break(self, a, b):
+        """ניקוי של פסקה ריקה: פסקה שיש בה רק מעבר עמוד לא מגיעה לכלים, ולכן שתי פסקאות ריקות שהיא ביניהן נראות להם צמודות.
+        נמחקת הפסקה הריקה, ומעבר העמוד נשאר."""
+        body, (first, *_), (last, *_) = self.reader.doc['body'], a['path'], b['path']
+        if a['story'] != 'body' or len(a['path']) > 1 or len(b['path']) > 1 or b['off'] or first == last:
+            return a, b
+        only = [body[i]['kind'] == 'para' and shown(body[i]) for i in range(first, last)]
+        if only[0] == '\f':
+            return a | {'off': len(body[first]['text'].encode())}, b
+        if only[0] == '' and '\f' in only:
+            return a, a | {'path': [first + only.index('\f')], 'off': 0}
+        return a, b
 
     def objects_in(self, a, b):
         """הציונים, התמונות והצורות שבין שני מקומות: מה שכתיבה במקום הקטע הייתה מוחקת."""
