@@ -9,6 +9,17 @@ const wait = ms => new Promise(r => setTimeout(r, ms))
 
 const KEYS = 'QWERTYUIOP'
 const ENOUGH = 18 * 60000 // על מחשב איטי עוצרים כאן ומציגים את מה שנמדד, לפני המגבלה של 25 דקות
+/** ממתין לתשובה, ואם היא לא באה בזמן – שגיאה עם שם הפעולה. בלי זה המדידה הייתה נתקעת עד סוף הזמן, והיומן לא היה מראה מי לא ענה */
+function within(answer, ms, what) {
+  let timer
+  const late = new Promise((_, no) => (timer = setTimeout(() => no(Error(`no answer in ${Math.round(ms / 100) / 10} seconds: ${what}`)), ms)))
+  return Promise.race([answer, late]).finally(() => clearTimeout(timer))
+}
+/** כמה זמן נמשכת בקשה ל־keys.py, לפי מה שהתבקש בה */
+const lasts = job => (job.click ? 150 : 0) + Math.max(job.watch || 0, (job.delay || 0) + (job.gap || 30) * (job.keys?.length || 0))
+const LATE = 15000 // כמה מעבר לזה. keys.py כותבת קודם, אחרי 10 שניות, איפה היא עומדת
+const ANSWER = 75000 // WordCraft עונה "timeout: not run" אחרי 60 שניות גם כשהחלון לא מצייר
+
 const median = list => { const s = list.filter(x => x != null).sort((a, b) => a - b); return s.length ? (s[(s.length - 1) >> 1] + s[s.length >> 1]) / 2 : null }
 const span = list => { const s = list.filter(x => x != null); return s.length ? `${Math.round(median(s))} (${Math.round(Math.min(...s))}–${Math.round(Math.max(...s))})` : '–' }
 
@@ -67,7 +78,7 @@ function table(runs) {
   return out.join('\n')
 }
 
-function check() {
+async function check() {
   let bad = 0
   const ok = (what, yes, got) => { console.log((yes ? 'ok    ' : 'FAIL  ') + what, yes ? '' : JSON.stringify(got)); bad += !yes }
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
@@ -95,6 +106,10 @@ function check() {
   ok('a whole measurement says nothing about missing rounds', !/לא נמדדו|נעצרה/.test(t), t)
   const part = table({ click: [], type: [], busy: [], points: [], keys: {}, missed: 2, short: 'keys' })
   ok('a measurement that is not whole says so', part.includes('2 פעמים לא נמדדו') && part.includes('לפני הסוף: keys'), part)
+  const late = await within(new Promise(() => {}), 50, 'keys.py {"click":[1,2]}').catch(e => e.message)
+  ok('an answer that does not come stops the measurement, and is named', late === 'no answer in 0.1 seconds: keys.py {"click":[1,2]}', late)
+  ok('an answer in time, and an error, pass as they are', (await within(Promise.resolve(7), 50, 'x')) === 7 && (await within(Promise.reject(Error('no')), 50, 'x').catch(e => e.message)) === 'no')
+  ok('how long a request to the keyboard takes', lasts({ click: [1, 2], keys: ['A', 'B'], delay: 400, gap: 30 }) === 610 && lasts({ click: [1, 2], watch: 2500 }) === 2650 && lasts({ keys: ['A'] }) === 30)
   console.log(bad ? 'FAILED' : 'all good')
   process.exit(bad ? 1 : 0)
 }
@@ -126,6 +141,8 @@ async function measure() {
   try {
     const info = await new Promise(r => { let b = ''; py.stdout.on('data', d => { b += d; if (b.includes('\n')) r(JSON.parse(b)) }) })
     const wc = await channel(info.port, info.token)
+    const run = wc.run
+    wc.run = (command, params) => within(run(command, params), ANSWER, `WordCraft ${command} ${JSON.stringify(params || {}).slice(0, 200)}`)
     await wc.run('ui.roshemPane', { value: true })
     at = 'connect to the pane'
     for (const until = Date.now() + 60000; !b && Date.now() < until;) b = (await wait(300), await pup.connect({ browserURL: 'http://127.0.0.1:9333', defaultViewport: null }).catch(() => null))
@@ -153,7 +170,18 @@ print(program.to_front(windows.main_window(${pid})))`]).toString().trim()
     const answers = []
     let rest = ''
     keys.stdout.on('data', d => { rest += d; let i; while ((i = rest.indexOf('\n')) >= 0) { answers.shift()?.(JSON.parse(rest.slice(0, i))); rest = rest.slice(i + 1) } })
-    const act = job => new Promise(r => { answers.push(r); keys.stdin.write(JSON.stringify(job) + '\n') })
+    const gone = new Promise((_, no) => keys.on('exit', (code, signal) => no(Error(`keys.py is not running any more: ${code ?? signal}`))))
+    gone.catch(() => {}) // בסוף המדידה היא נסגרת, ואז אין מי שמחכה
+    const act = job => {
+      const answer = new Promise(r => answers.push(r))
+      keys.stdin.write(JSON.stringify(job) + '\n')
+      return within(Promise.race([answer, gone]), lasts(job) + LATE, 'keys.py ' + JSON.stringify(job)).catch(async e => {
+        // האם גם WordCraft תקוע
+        const began = Date.now()
+        console.log('  [state] WordCraft', await within(run('document.selection'), 5000, 'document.selection').then(() => `answers, ${Date.now() - began} ms`, x => x.message))
+        throw e
+      })
+    }
 
     const focus = async () => (await wc.run('document.selection')).focus
     const textAt = async s => (await wc.run('document.paragraph', { story: s.story, path: s.path })).paragraph.text
