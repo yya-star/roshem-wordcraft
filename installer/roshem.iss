@@ -9,6 +9,12 @@
 ; השם עד 1.1.2027. המזהה, התיקייה והמפתחות לא השתנו, ולכן ההתקנה היא עדכון של אותה תוכנה
 #define OldName "רושם בוורדקראפט"
 
+; המפעיל של "פתח באמצעות", עם השם והסמל של התוכנה
+#define Csc GetEnv("WINDIR") + "\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+#if Exec(Csc, "/nologo /codepage:65001 /target:winexe /r:System.Windows.Forms.dll /win32icon:stage\app-hebrew\wordcraft.ico /out:stage\RoshemWordCraft.exe open.cs", SourcePath) != 0
+  #error open.cs does not compile
+#endif
+
 [Setup]
 AppId={{6B3E2E57-6C64-4F1B-9B0D-52A1C3D0F7A1}
 AppName={#AppName}
@@ -78,7 +84,9 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\python\pythonw.exe"; Paramete
 
 [Registry]
 Root: HKA; Subkey: "Software\Classes\Applications\RoshemWordCraft.exe"; ValueType: string; ValueName: "FriendlyAppName"; ValueData: "{#AppName}"; Flags: uninsdeletekey; Tasks: openwith
-Root: HKA; Subkey: "Software\Classes\Applications\RoshemWordCraft.exe\shell\open\command"; ValueType: string; ValueData: """{app}\python\pythonw.exe"" -X utf8 ""{app}\bridge\main.py"" ""%1"""; Tasks: openwith
+Root: HKA; Subkey: "Software\Classes\Applications\RoshemWordCraft.exe\shell\open\command"; ValueType: string; ValueData: """{app}\RoshemWordCraft.exe"" ""%1"""; Tasks: openwith
+Root: HKA; Subkey: "Software\Classes\Applications\RoshemWordCraft.exe\SupportedTypes"; ValueType: string; ValueName: ".docx"; ValueData: ""; Tasks: openwith
+Root: HKA; Subkey: "Software\Classes\Applications\RoshemWordCraft.exe\SupportedTypes"; ValueType: string; ValueName: ".ktav"; ValueData: ""; Tasks: openwith
 Root: HKA; Subkey: "Software\Classes\.docx\OpenWithList\RoshemWordCraft.exe"; ValueType: string; ValueData: ""; Flags: uninsdeletekey; Tasks: openwith
 ; מסמך של "רושם" נפתח כאן כמסמך חדש. רק ברשימה של "פתח באמצעות": התוכנה שפותחת אותו בלחיצה כפולה נשארת רושם
 Root: HKA; Subkey: "Software\Classes\.ktav\OpenWithList\RoshemWordCraft.exe"; ValueType: string; ValueData: ""; Flags: uninsdeletekey; Tasks: openwith
