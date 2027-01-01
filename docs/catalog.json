@@ -734,7 +734,7 @@
    "name": "החלטת רישיון לחלק של רושם אופיס לפני הפצה",
    "status": "חסר",
    "size": "S",
-   "evidence": "WORDCRAFT-TRY.md 29.12: לפני הפצה; office-0.13/README.md ו־NOTICE.md: הקבצים של YYA_STAR ברישיון AGPL-3.0, כמו ברושם אופיס",
+   "evidence": "NOTICE.md: לא נקבע רישיון לקבצים של YYA_STAR, וכל הזכויות שמורות; הבחירה של בעל הפרויקט. הרישיונות של הספריות והגופנים, ומקור הגופן Taamey Frank: ב־office-0.13/engine/source/vendor, ובתוכנה המותקנת בתיקייה licenses (window_setup_check.py)",
    "test": null
   },
   {

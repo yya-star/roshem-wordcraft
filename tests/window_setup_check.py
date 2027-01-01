@@ -146,6 +146,27 @@ check(not wrong, f'each name asked for there is one test {wrong or ""}')
 check(all(t in flows['window-tests'] for t in ('pane.cjs', 'inside_check.py', 'focus_check.cjs', '--need', 'upload-artifact')),
       'all three window tests run there, none may be skipped, and the screenshots are kept')
 
+# הרישיונות של הספריות והגופנים, ומקור הגופן ברישיון GPL, מגיעים למשתמש. כל קובץ רשום במתקין בשמו: כשהוא חסר, Inno Setup נכשל
+VENDOR = ROOT / 'office-0.13/engine/source/vendor'
+FONT = 'fonts-src/taamey-frank-clm'
+texts = sorted(f.relative_to(VENDOR).as_posix() for f in VENDOR.rglob('*')
+               if f.is_file() and (f.suffix in ('.txt', '.md', '.sfd') or f.parent != VENDOR))
+check({'NOTICES.md', 'GPL-2.0.txt', *(f'{FONT}/{n}' for n in ('LICENSE', 'TaameyFrankCLM-Medium.sfd', 'TaameyFrankCLM-Bold.sfd'))} <= set(texts),
+      'the licenses and the source of the GPL font are in the package')
+packed = {}
+for source, folder, flags in re.findall(r'^Source: "([^"]+)"; DestDir: "\{app\}\\(licenses[^"]*)"; Flags: (.+)$',
+                                        (ROOT / 'installer/roshem.iss').read_text(encoding='utf-8-sig'), re.M):
+    file = ROOT / 'installer' / source.replace('\\', '/')
+    check('*' not in source and 'skipifsourcedoesntexist' not in flags and file.is_file(), f'the installer build fails without {file.name}')
+    packed[f"{folder}/{file.name}".replace('\\', '/')] = file.resolve()
+check(packed == {f'licenses/{t}': (VENDOR / t).resolve() for t in texts}, 'the installer takes every one of them, in the same places')
+installed = Path(os.environ.get('ROSHEM_APP') or ROOT)
+if (installed / 'installed.txt').is_file():
+    # סופי השורות תלויים ב־git של המחשב שבנה
+    lost = [t for t in texts if not (f := installed / 'licenses' / t).is_file()
+            or f.read_bytes().replace(b'\r\n', b'\n') != (VENDOR / t).read_bytes().replace(b'\r\n', b'\n')]
+    check(not lost, f'and the installed program has them {lost or ""}')
+
 # הסיכום של מדידת המהירות: רק הבדל עקבי שגדול מהרעש נקרא הבדל
 try:
     import speed
