@@ -1,6 +1,6 @@
 # קובץ התבנית המשותף – `.ktlayout` (28.12.2026)
 
-משותף לרושם, לרושם אופיס ולרושם וורדקראפט. לפי `SHARED-TEMPLATES-PLAN.md`. המקור לבדיקת הקובץ: `code\source\src\doc\mylayout.js` (`checkRecord`).
+משותף לרושם, לרושם אופיס ולרושםקראפט. לפי `SHARED-TEMPLATES-PLAN.md`. המקור לבדיקת הקובץ: `code\source\src\doc\mylayout.js` (`checkRecord`).
 
 קובץ JSON, UTF-8, עם תבנית אחת, או `{ "format": "ktav-layout", "templates": [ … ] }`.
 

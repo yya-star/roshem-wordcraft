@@ -69,10 +69,10 @@ USER_SAVE = 'unknown command `ui.save`'
 MARKS = 'unknown command `view.markFound`'  # כנ"ל: בגרסה בלי הפקודה התוצאות מסומנות רק בעימוד
 NOT_RUN = 'timeout: not run'  # כך WordCraft עונה כשהחלון לא צייר בזמן: ממוזער, מכוסה, או מחשב עמוס
 LATE = 'timeout:'  # וכך גם כשהתחיל בפקודה ולא סיים בזמן: אולי היא עוד תיעשה
-AWAY = 'WordCraft לא ענה בזמן, ולכן הפעולה לא הושלמה, והמסמך לא השתנה. אם החלון שלו ממוזער או מכוסה, החזירו אותו למסך ונסו שוב.'
-UNSURE = 'WordCraft לא ענה עד הסוף, ולא ידוע אם השחזור נעשה. בדקו במסמך; Ctrl+Z מבטל אותו.'
+AWAY = 'רושםקראפט לא ענה בזמן, ולכן הפעולה לא הושלמה, והמסמך לא השתנה. אם החלון שלו ממוזער או מכוסה, החזירו אותו למסך ונסו שוב.'
+UNSURE = 'רושםקראפט לא ענה עד הסוף, ולא ידוע אם השחזור נעשה. בדקו במסמך; Ctrl+Z מבטל אותו.'
 KEPT = 'המסמך לא נשמר: תוכנה אחרת שינתה או מחקה את הקובץ מאז שנפתח או נשמר כאן, ולכן לא נכתב עליו דבר. ' \
-       'השינויים שלכם עדיין פתוחים. כדי לשמור את שתי הגרסאות, השתמשו ב"שמירה בשם" בחלון WordCraft.'
+       'השינויים שלכם עדיין פתוחים. כדי לשמור את שתי הגרסאות, השתמשו ב"שמירה בשם" בחלון רושםקראפט.'
 # פעולה אחת שמחליפה את כל המסמך ומחזירה גם את הגדרות העימוד שלו. כך היא רשומה בהיסטוריית הביטול (באנגלית, בכל שפה)
 RESTORED = 'Restore Version'
 NOT_KEPT = 'לא נשמר עותק של המסמך מלפני הפתיחה, ולכן המצב הזה לא יופיע ב"גרסאות קודמות". אולי הדיסק מלא, או שאין גישה לקובץ.'
@@ -82,7 +82,7 @@ KEEPS = {'.docx', '.docm', '.dotx', '.dotm'}
 # ובאלה רואים אם העותק נקטע באמצע
 CHECKED = KEEPS | {'.odt', '.rtf'}
 KTAV = 'קובץ ה־\u200e.ktav (מסמך של "רושם") לא נפתח, ולא השתנה.\n\n{}\n\nאפשר לנסות לפתוח אותו ב"רושם", לייצא משם ל־Word, ולפתוח כאן את קובץ ה־Word.'
-KTAV_LATE = 'WordCraft לא ענה עד הסוף, ולא ידוע אם המסמך של "רושם" נפתח. בדקו בחלון שלו; אם לא – נסו שוב. קובץ ה־\u200e.ktav עצמו לא השתנה.'
+KTAV_LATE = 'רושםקראפט לא ענה עד הסוף, ולא ידוע אם המסמך של "רושם" נפתח. בדקו בחלון שלו; אם לא – נסו שוב. קובץ ה־\u200e.ktav עצמו לא השתנה.'
 FROM_KTAV = 'המסמך של "רושם" נפתח כאן כמסמך חדש, והקובץ המקורי לא השתנה. כדי לשמור את החדש – "שמירה בשם".'
 log = logging.getLogger('bridge')
 
@@ -151,7 +151,7 @@ class Bridge:
         except (CommandError, OSError) as e:
             log.exception('a .ktav document')
             late = isinstance(e, OSError) or (LATE in str(e) and NOT_RUN not in str(e))
-            return windows.say('רושם בוורדקראפט', KTAV_LATE if late else KTAV.format(f'({e})'))
+            return windows.say('רושםקראפט', KTAV_LATE if late else KTAV.format(f'({e})'))
         finally:
             file.unlink(missing_ok=True)
         try:
@@ -624,7 +624,7 @@ class Bridge:
                 raise
             log.exception('opening a version')
             if 'password' in str(e):
-                raise Refused(f'הגרסה הזאת שמורה עם סיסמה, ואי אפשר לפתוח אותה מכאן. אפשר לפתוח אותה ב־WordCraft ("קובץ", "פתיחה"): {shown}') from e
+                raise Refused(f'הגרסה הזאת שמורה עם סיסמה, ואי אפשר לפתוח אותה מכאן. אפשר לפתוח אותה ברושםקראפט ("קובץ", "פתיחה"): {shown}') from e
             raise Refused(f'הגרסה לא נפתחה, והמסמך לא השתנה: {e}') from e
 
     def restore_version(self, id, document):
@@ -636,7 +636,7 @@ class Bridge:
         if not (versions.intact(folder, known) if known else file.suffix.lower() not in CHECKED or versions.whole(file)):
             raise Refused('העותק של הגרסה הזאת נפגם או השתנה מאז שנשמר, ולכן היא לא שוחזרה. המסמך לא השתנה. אפשר לפתוח אותה לצפייה.')
         if not self.restorable():
-            raise Refused('בגרסה הזאת של WordCraft אין שחזור במקום. אפשר לפתוח את הגרסה לצפייה, ולשמור אותה בשם.')
+            raise Refused('בגרסה הזאת של רושםקראפט אין שחזור במקום. אפשר לפתוח את הגרסה לצפייה, ולשמור אותה בשם.')
         suffix = Path(path).suffix.lower()
         now = self.copy.with_name('now' + (suffix if suffix in KEEPS else '.docx'))
         try:
@@ -667,13 +667,13 @@ class Bridge:
                 raise Refused('המסמך מוגן מפני שינויים. בטלו קודם את ההגנה בלשונית "סקירה", ואז שחזרו.') from e
             if 'password' in str(e):
                 raise Refused('הגרסה הזאת שמורה עם סיסמה שאינה של המסמך הפתוח, ולכן אי אפשר לשחזר אותה כאן. '
-                              'אפשר לפתוח אותה לצפייה: WordCraft יבקש את הסיסמה. המסמך לא השתנה.') from e
+                              'אפשר לפתוח אותה לצפייה: רושםקראפט יבקש את הסיסמה. המסמך לא השתנה.') from e
             if LATE in str(e):
                 raise Refused(AWAY if NOT_RUN in str(e) else UNSURE) from e
             raise Refused(f'הגרסה לא שוחזרה, והמסמך לא השתנה: {e}') from e
         except OSError as e:
             log.exception('restore')
-            raise Refused('הקשר עם WordCraft נותק באמצע השחזור, ולא ידוע אם הוא נעשה. בדקו במסמך; Ctrl+Z מבטל אותו.') from e
+            raise Refused('הקשר עם רושםקראפט נותק באמצע השחזור, ולא ידוע אם הוא נעשה. בדקו במסמך; Ctrl+Z מבטל אותו.') from e
         # מכאן השחזור כבר נעשה: קריאה שנכשלת לא הופכת אותו לכישלון, ו־watch יקרא שוב
         self.reader.reset()
         self.layout = self.caret = None
@@ -843,7 +843,7 @@ def main():
             made = ktav.convert(doc)
         except (ktav.Unreadable, OSError) as e:
             log.warning('a .ktav document was not opened: %r', e)
-            return windows.say('רושם בוורדקראפט', KTAV.format(e if isinstance(e, ktav.Unreadable) else 'אי אפשר לקרוא את הקובץ. בדקו שהוא קיים ושיש אליו גישה.'))
+            return windows.say('רושםקראפט', KTAV.format(e if isinstance(e, ktav.Unreadable) else 'אי אפשר לקרוא את הקובץ. בדקו שהוא קיים ושיש אליו גישה.'))
         doc = None
     if doc and DATA != ROOT and doc.is_relative_to(ROOT):
         # מסמך דוגמה מתיקיית ההתקנה: עובדים על עותק, כי שם אי אפשר לשמור

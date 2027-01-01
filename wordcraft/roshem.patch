@@ -778,6 +778,21 @@ index 1cf2ba3..abe5528 100644
  [[package]]
  name = "wuff"
  version = "0.2.9"
+diff --git a/apps/wordcraft/build.rs b/apps/wordcraft/build.rs
+index b93d985..01ea6b8 100644
+--- a/apps/wordcraft/build.rs
++++ b/apps/wordcraft/build.rs
+@@ -48,8 +48,8 @@ fn main() {
+     }
+     let mut res = winresource::WindowsResource::new();
+     res.set_icon(build_channel::windows_icon_path(nightly))
+-        .set("ProductName", if nightly { "WordCraft Nightly" } else { "WordCraft" })
+-        .set("FileDescription", if nightly { "WordCraft Nightly word processor" } else { "WordCraft word processor" })
++        .set("ProductName", if nightly { "WordCraft Nightly" } else { "רושםקראפט" })
++        .set("FileDescription", if nightly { "WordCraft Nightly word processor" } else { "רושםקראפט" })
+         .set("CompanyName", "Learning Machines LLC")
+         .set("LegalCopyright", "Copyright (c) the WordCraft authors. MIT OR Apache-2.0.")
+         .set("OriginalFilename", "wordcraft.exe")
 diff --git a/apps/wordcraft/src/main.rs b/apps/wordcraft/src/main.rs
 index 0c5041f..642af82 100644
 --- a/apps/wordcraft/src/main.rs
@@ -7910,7 +7925,7 @@ index b1d1eb5..4604c16 100644
          self.chrome.title_fit.step().hash(&mut h);
          self.chrome.focus_tick.hash(&mut h);
 diff --git a/crates/ui-egui/src/chrome/title_bar.rs b/crates/ui-egui/src/chrome/title_bar.rs
-index 34636ad..8edf137 100644
+index 34636ad..8422d67 100644
 --- a/crates/ui-egui/src/chrome/title_bar.rs
 +++ b/crates/ui-egui/src/chrome/title_bar.rs
 @@ -1,4 +1,4 @@
@@ -7931,6 +7946,15 @@ index 34636ad..8edf137 100644
  use craft::ui::buttons::{Button, IconButton};
  use craft::ui::choice::Switch;
  use craft::ui::contract::{AfterInk, Bind, BodyCx, Props as _, Show as _, ShowCollection as _, ShowContainer as _, TooltipSpec, Trigger};
+@@ -43,7 +40,7 @@ pub(crate) fn show(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut WordApp) {
+             .action(tl!("Rename Document").to_string())
+     } else {
+         // No document open (#1129): the app's name alone.
+-        Title::new("WordCraft")
++        Title::new(crate::os_window::name_for(crate::os_window::identity()))
+     };
+     // The controls at the end give way in a narrow window (#5886): the step that fits the room the leading controls
+     // left in the last pass.
 @@ -258,45 +255,11 @@ fn qat_menu(app: &mut WordApp, ui: &mut Ui) -> egui::Rect {
      out.response.rect
  }
@@ -9873,6 +9897,29 @@ index e9e8b9d..cef0218 100644
 +        );
 +    }
 +}
+diff --git a/crates/ui-egui/src/os_window.rs b/crates/ui-egui/src/os_window.rs
+index 7bcc78a..8f12ad9 100644
+--- a/crates/ui-egui/src/os_window.rs
++++ b/crates/ui-egui/src/os_window.rs
+@@ -43,7 +43,8 @@ pub fn app_id() -> &'static str {
+ 
+ pub const fn name_for(identity: LaunchIdentity) -> &'static str {
+     match identity {
+-        LaunchIdentity::Stable => "WordCraft",
++        // This build is distributed under its own name; About keeps the name and credits of WordCraft.
++        LaunchIdentity::Stable => "רושםקראפט",
+         LaunchIdentity::NightlyV1 => "WordCraft Nightly",
+     }
+ }
+@@ -69,7 +70,7 @@ mod tests {
+ 
+     #[test]
+     fn the_channel_names_are_distinct_and_keep_the_stable_name() {
+-        assert_eq!(name_for(LaunchIdentity::Stable), "WordCraft");
++        assert_eq!(name_for(LaunchIdentity::Stable), "רושםקראפט");
+         assert_eq!(name_for(LaunchIdentity::NightlyV1), "WordCraft Nightly");
+     }
+ }
 diff --git a/crates/ui-egui/src/panes.rs b/crates/ui-egui/src/panes.rs
 index 37c66a7..bf370bd 100644
 --- a/crates/ui-egui/src/panes.rs
@@ -11461,6 +11508,19 @@ index 03ab3c3..6fdf495 100644
 +    assert_eq!(r["ok"], false, "{r}");
 +    let _ = std::fs::remove_dir_all(&dir);
 +}
+diff --git a/crates/ui-egui/src/tests/chrome.rs b/crates/ui-egui/src/tests/chrome.rs
+index a1522bc..e92fd12 100644
+--- a/crates/ui-egui/src/tests/chrome.rs
++++ b/crates/ui-egui/src/tests/chrome.rs
+@@ -351,7 +351,7 @@ fn start_screen_shows_file_home_and_esc_leaves_no_document() {
+     let a = h.state_mut();
+     assert!(!a.ui.backstage, "Esc leaves the Start screen");
+     assert!(!a.has_document(), "for an empty window, not a blank document");
+-    assert_eq!(a.window_title(), "WordCraft", "the window is titled with the app alone");
++    assert_eq!(a.window_title(), "רושםקראפט", "the window is titled with the app alone");
+     // The ribbon's commands are off, but Help, the File tab and the settings work.
+     for id in ["format.bold", "text.insert", "file.save", "file.saveAs", "file.print", "edit.paste", "insert.table", "ui.print"] {
+         assert!(!enabled(&ctx, id), "{id} is off with no document");
 diff --git a/crates/ui-egui/src/tests/dialogs.rs b/crates/ui-egui/src/tests/dialogs.rs
 index b65529c..b1d280a 100644
 --- a/crates/ui-egui/src/tests/dialogs.rs

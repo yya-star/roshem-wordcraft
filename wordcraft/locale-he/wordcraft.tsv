@@ -115,7 +115,7 @@
 	Advanced Find…	חיפוש מתקדם…
 	After:	אחרי:
 	Agents	סוכנים
-	Agents connected to WordCraft can show you messages through the Assistant. Muted, they're told you'd rather not.	סוכנים המחוברים ל-WordCraft יכולים להציג לך הודעות דרך העוזר. כשההודעות מושתקות, הם יודעים שעדיף לך בלעדיהן.
+	Agents connected to WordCraft can show you messages through the Assistant. Muted, they're told you'd rather not.	סוכנים המחוברים לרושםקראפט יכולים להציג לך הודעות דרך העוזר. כשההודעות מושתקות, הם יודעים שעדיף לך בלעדיהן.
 	Ah, Latin. The language of deadlines.	אה, לטינית. שפת הדדליינים.
 	Ah, the editing phase. My favourite. Very decisive.	אה, שלב העריכה. האהוב עליי. מאוד החלטי.
 	Align Bottom Center	יישור למטה במרכז
@@ -217,7 +217,7 @@ numerals	Arabic	ערביות
 	Automatically Update Document Styles	עדכון אוטומטי של סגנונות המסמך
 	Automatically update document styles	עדכון אוטומטי של סגנונות המסמך
 	AutoSave	שמירה אוטומטית
-	AutoSave documents you have saved in WordCraft	שמירה אוטומטית של מסמכים ששמרת ב-WordCraft
+	AutoSave documents you have saved in WordCraft	שמירה אוטומטית של מסמכים ששמרת ברושםקראפט
 	AutoSave failed: {error}. Save the document to turn AutoSave back on.	השמירה האוטומטית נכשלה: {error}. יש לשמור את המסמך כדי להפעיל שוב את השמירה האוטומטית.
 	AutoSave isn't available in the browser: it can't write to your files. Save downloads a copy.	שמירה אוטומטית אינה זמינה בדפדפן: אין לה אפשרות לכתוב לקבצים שלך. שמירה מורידה עותק.
 	AutoSave only keeps .docx, .odt and .rtf files; {name} can't keep all formatting. Save as .docx to turn on AutoSave.	שמירה אוטומטית נתמכת רק בקובצי .docx, .odt ו-.rtf; הקובץ {name} אינו יכול לשמור את כל העיצוב. יש לשמור בתבנית .docx כדי להפעיל שמירה אוטומטית.
@@ -292,7 +292,7 @@ numerals	Arabic	ערביות
 	Breve	קשת קצרה
 	Brighter +20%	בהיר יותר +20%
 	Brightness, contrast and sharpness	בהירות, ניגודיות וחדות
-	Browse in WordCraft…	עיון ב-WordCraft…
+	Browse in WordCraft…	עיון ברושםקראפט…
 	Building Block Gallery Content Control	פקד תוכן של גלריית אבני בניין
 	Built-In	מובנה
 	Built-in style	סגנון מובנה
@@ -504,7 +504,7 @@ numerals	Context	לפי ההקשר
 	Cosine Function	פונקציית קוסינוס
 	Cotangent Function	פונקציית קוטנגנס
 	Couldn't download {name}: {error}	לא ניתן היה להוריד את {name}: {error}
-	Couldn't make WordCraft the default: {error}	לא ניתן היה להגדיר את WordCraft כברירת מחדל: {error}
+	Couldn't make WordCraft the default: {error}	לא ניתן היה להגדיר את רושםקראפט כברירת מחדל: {error}
 	Couldn't open {path}: {error}	לא ניתן היה לפתוח את {path}: {error}
 	Couldn't save {name}, so it is still open and nothing was lost: {error}	לא ניתן היה לשמור את {name}, ולכן הוא עדיין פתוח ושום דבר לא אבד: {error}
 	Count by:	ספירה בקפיצות של:
@@ -998,7 +998,7 @@ numerals	Hindi	הודיות
 	Immersive\nReader	קורא\nסוחף
 	Imported 1 source	מקורות שיובאו: 1
 	Imported {n} sources	מקורות שיובאו: {n}
-	In Default apps, choose WordCraft for the document types you want it to open.	ב'אפליקציות ברירת מחדל', בחרו ב-WordCraft עבור סוגי המסמכים שברצונכם שייפתחו בו.
+	In Default apps, choose WordCraft for the document types you want it to open.	ב'אפליקציות ברירת מחדל', בחרו את רושםקראפט עבור סוגי המסמכים שברצונכם שייפתחו בו.
 	In equations, typing a name after a backslash replaces it with its symbol.	במשוואות, הקלדת שם אחרי לוכסן הפוך מחליפה אותו בסמל שלו.
 	In Front of Text	לפני הטקסט
 	In Line with Text	בשורה עם הטקסט
@@ -1122,7 +1122,7 @@ numerals	Hindi	הודיות
 	Keep lines together	שמירת שורות יחד
 	Keep me around	שיישאר
 	Keep Text Only	שמירת טקסט בלבד
-	Keep the password somewhere safe: without it nobody, WordCraft included, can open the document. Leave both boxes empty to remove the password.	שמרו את הסיסמה במקום בטוח: בלעדיה אף אחד, כולל WordCraft, לא יוכל לפתוח את המסמך. השאירו את שתי התיבות ריקות כדי להסיר את הסיסמה.
+	Keep the password somewhere safe: without it nobody, WordCraft included, can open the document. Leave both boxes empty to remove the password.	שמרו את הסיסמה במקום בטוח: בלעדיה אף אחד, כולל רושםקראפט, לא יוכל לפתוח את המסמך. השאירו את שתי התיבות ריקות כדי להסיר את הסיסמה.
 	Keep with Next	שמירה עם הבא
 	Keep with next	שמירה עם הבא
 	Keeps the fonts and formatting of the copied text.	שומר על הגופנים והעיצוב של הטקסט שהועתק.
@@ -1258,7 +1258,7 @@ template	Letter	מכתב
 	Mail Merge	מיזוג דואר
 	Mailings	דברי דואר
 	Main entry:	ערך ראשי:
-	Make WordCraft the default for Word documents…	הגדרת WordCraft כברירת המחדל למסמכי Word…
+	Make WordCraft the default for Word documents…	הגדרת רושםקראפט כברירת המחדל למסמכי Word…
 	Makes the ribbon, menus and dialogs larger or smaller. Auto follows your system's display scaling; 100% is one screen pixel per point. Document zoom is separate.	הגדלה או הקטנה של רצועת הכלים, התפריטים ותיבות הדו-שיח. "אוטומטי" פועל לפי קנה המידה של התצוגה במערכת; 100% הם פיקסל מסך אחד לכל נקודה. התקריב של המסמך נפרד.
 	Manage Sources	ניהול מקורות
 	Manage Styles	ניהול סגנונות
@@ -1401,7 +1401,7 @@ template	Letter	מכתב
 	No Soft Edges	ללא קצוות רכים
 	No sources yet.	אין עדיין מקורות.
 	No Spacing	ללא מרווח
-	No spelling dictionary for {language} is installed, so it isn't checked. WordCraft looks for the Hunspell dictionary {name} in the WORDCRAFT_DICTIONARIES folder and in the usual system locations.	לא מותקן מילון איות עבור {language}, ולכן האיות בשפה זו אינו נבדק. WordCraft מחפש את מילון Hunspell {name} בתיקייה WORDCRAFT_DICTIONARIES ובמיקומים הרגילים של המערכת.
+	No spelling dictionary for {language} is installed, so it isn't checked. WordCraft looks for the Hunspell dictionary {name} in the WORDCRAFT_DICTIONARIES folder and in the usual system locations.	לא מותקן מילון איות עבור {language}, ולכן האיות בשפה זו אינו נבדק. רושםקראפט מחפש את מילון Hunspell {name} בתיקייה WORDCRAFT_DICTIONARIES ובמיקומים הרגילים של המערכת.
 	No templates match your search.	אין תבניות התואמות לחיפוש.
 	No Transform	ללא המרה
 	No words yet. Add to Dictionary on a misspelled word puts it here.	אין עדיין מילים. "הוספה למילון" על מילה שגויה מוסיפה אותה לכאן.
@@ -1470,7 +1470,7 @@ template	Letter	מכתב
 	Offset: Top Right	היסט: למעלה מימין
 	Old menu keys: Alt, {keys}. Keep typing, or press Esc to cancel.	מקשי התפריט הישנים: Alt, {keys}. אפשר להמשיך להקליד, או ללחוץ Esc לביטול.
 	On: the caret glides to its new place when you type or use the arrow keys, and its blink fades. Off: it jumps and blinks on and off.	מופעל: הסמן גולש למקומו החדש בעת הקלדה או שימוש במקשי החצים, והבהוב שלו דועך. כבוי: הסמן קופץ ומהבהב.
-	On: WordCraft opens on File › Home, with a blank document, the templates and your recent documents. Off: it opens a blank document.	מופעל: WordCraft נפתח בקובץ › בית, עם מסמך ריק, התבניות והמסמכים האחרונים שלך. כבוי: נפתח מסמך ריק.
+	On: WordCraft opens on File › Home, with a blank document, the templates and your recent documents. Off: it opens a blank document.	מופעל: רושםקראפט נפתח בקובץ › בית, עם מסמך ריק, התבניות והמסמכים האחרונים שלך. כבוי: נפתח מסמך ריק.
 	One	אחד
 	One half	חצי
 	One label per recipient	תווית אחת לכל נמען
@@ -1486,11 +1486,11 @@ template	Letter	מכתב
 	Only the allowed styles can be applied.	ניתן להחיל רק את הסגנונות המותרים.
 	Only web (http, https) and email (mailto) links can be followed	ניתן לפתוח רק קישורי אינטרנט (http, https) ודואר אלקטרוני (mailto)
 	Open a document first	יש לפתוח קודם מסמך
-	Open a file with WordCraft's own browser when the system file dialog doesn't appear.	פתיחת קובץ בדפדפן הקבצים של WordCraft כאשר תיבת הדו-שיח של המערכת אינה מופיעה.
+	Open a file with WordCraft's own browser when the system file dialog doesn't appear.	פתיחת קובץ בדפדפן הקבצים של רושםקראפט כאשר תיבת הדו-שיח של המערכת אינה מופיעה.
 	OpenDocument Text (*.odt)	OpenDocument Text (*.odt)
 	Opening print dialog…	פתיחת תיבת הדו-שיח של ההדפסה…
-	Opens .docx, .doc, .rtf and .odt files and Word templates with WordCraft from now on.	מעתה פותח קבצי .docx, .doc, .rtf ו-.odt ותבניות Word באמצעות WordCraft.
-	Opens Settings › Default apps, where you choose WordCraft for .docx and the other document types.	פותח את הגדרות › אפליקציות ברירת מחדל, שם בוחרים את WordCraft עבור .docx וסוגי המסמכים האחרים.
+	Opens .docx, .doc, .rtf and .odt files and Word templates with WordCraft from now on.	מעתה פותח קבצי .docx, .doc, .rtf ו-.odt ותבניות Word באמצעות רושםקראפט.
+	Opens Settings › Default apps, where you choose WordCraft for .docx and the other document types.	פותח את הגדרות › אפליקציות ברירת מחדל, שם בוחרים את רושםקראפט עבור .docx וסוגי המסמכים האחרים.
 	Operator	אופרטור
 	Operator Structures	מבני אופרטורים
 	Operators	אופרטורים
@@ -1758,7 +1758,7 @@ template	Letter	מכתב
 	Replay	הפעלה חוזרת
 	Research	מחקר
 	Researcher	חוקר
-	Researcher needs an online service; WordCraft keeps your documents offline.	החוקר זקוק לשירות מקוון; WordCraft שומר את המסמכים שלך במצב לא מקוון.
+	Researcher needs an online service; WordCraft keeps your documents offline.	החוקר זקוק לשירות מקוון; רושםקראפט שומר את המסמכים שלך במצב לא מקוון.
 	Reset All…	איפוס הכול…
 	Reset Character Formatting	איפוס עיצוב תווים
 	Reset Crop	איפוס חיתוך
@@ -1967,7 +1967,7 @@ template	Letter	מכתב
 	Show the equation on a line of its own	הצגת המשוואה בשורה נפרדת
 	Show the mini toolbar when text is selected	הצגת סרגל הכלים המוקטן כשנבחר טקסט
 	Show the ribbon	הצגת רצועת הכלים
-	Show the Start screen when WordCraft starts	הצגת מסך הפתיחה עם הפעלת WordCraft
+	Show the Start screen when WordCraft starts	הצגת מסך הפתיחה עם הפעלת רושםקראפט
 	Show the tips you asked not to see again.	הצגת העצות שביקשת לא לראות שוב.
 	Show/Hide ¶	הצגה/הסתרה של ¶
 	Show/Hide ¶ ({key}) shows the spaces, tabs and breaks hiding in your text.	הצגה/הסתרה של ¶ ({key}) מראה את הרווחים, הטאבים והמעברים שמסתתרים בטקסט.
@@ -2209,7 +2209,7 @@ numerals	System	לפי המערכת
 	The spelling and grammar check is complete.	בדיקת האיות והדקדוק הושלמה.
 	The spelling dictionary for {language} couldn't be read, so it isn't checked. File: {file}. Reason: {reason}	לא ניתן היה לקרוא את מילון האיות של {language}, ולכן האיות לא נבדק. קובץ: {file}. סיבה: {reason}
 	the Spike is empty	ה-Spike ריק
-	The system file dialog isn't available, so WordCraft shows its own. To get the system dialog, install a file chooser portal (such as xdg-desktop-portal-gtk) or zenity.	תיבת הדו-שיח של הקבצים במערכת אינה זמינה, ולכן WordCraft מציג תיבה משלו. כדי לקבל את תיבת הדו-שיח של המערכת, יש להתקין פורטל לבחירת קבצים (כגון xdg-desktop-portal-gtk) או את zenity.
+	The system file dialog isn't available, so WordCraft shows its own. To get the system dialog, install a file chooser portal (such as xdg-desktop-portal-gtk) or zenity.	תיבת הדו-שיח של הקבצים במערכת אינה זמינה, ולכן רושםקראפט מציג תיבה משלו. כדי לקבל את תיבת הדו-שיח של המערכת, יש להתקין פורטל לבחירת קבצים (כגון xdg-desktop-portal-gtk) או את zenity.
 	The text at the insertion point is marked Do not check spelling or grammar.	הטקסט בנקודת ההוספה מסומן 'לא לבדוק איות או דקדוק'.
 	The time right now	השעה כעת
 	Theme Colors	צבעי ערכת נושא
@@ -2229,7 +2229,7 @@ numerals	System	לפי המערכת
 	Thick Frame	מסגרת עבה
 	Thin	דק
 	This cannot be undone. Your original file stays unchanged.	אי אפשר לבטל את הפעולה. הקובץ המקורי נשאר ללא שינוי.
-	this chart was made in another program: WordCraft shows it but can't edit it	התרשים נוצר בתוכנה אחרת: WordCraft מציג אותו אבל לא יכול לערוך אותו
+	this chart was made in another program: WordCraft shows it but can't edit it	התרשים נוצר בתוכנה אחרת: רושםקראפט מציג אותו אבל לא יכול לערוך אותו
 	This document	מסמך זה
 	This field has no options.	לשדה זה אין אפשרויות.
 	This folder can't be read: {error}	לא ניתן לקרוא את התיקייה הזו: {error}
@@ -2239,7 +2239,7 @@ numerals	System	לפי המערכת
 	This password type isn't supported.	סוג סיסמה זה אינו נתמך.
 	This point forward	מנקודה זו והלאה
 	This section	מקטע זה
-	this SmartArt was made in another program: WordCraft shows it but can't edit it	גרפיקת ה-SmartArt נוצרה בתוכנה אחרת: WordCraft מציג אותה אבל לא יכול לערוך אותה
+	this SmartArt was made in another program: WordCraft shows it but can't edit it	גרפיקת ה-SmartArt נוצרה בתוכנה אחרת: רושםקראפט מציג אותה אבל לא יכול לערוך אותה
 	this text box is already linked: break the link first	תיבת הטקסט כבר מקושרת: יש לנתק קודם את הקישור
 	Three	שלושה
 	Through	דרך
@@ -2251,7 +2251,7 @@ preview	Title	כותרת
 	Title Bar	שורת הכותרת
 	Title from the document properties	כותרת ממאפייני המסמך
 	Title:	כותרת:
-	To open Word documents with WordCraft by default: select one in Finder, choose File › Get Info, pick WordCraft under Open with, then click Change All.	כדי לפתוח מסמכי Word עם WordCraft כברירת מחדל: יש לבחור מסמך כזה ב-Finder, לבחור קובץ › קבלת מידע, לבחור ב-WordCraft תחת "פתיחה באמצעות" וללחוץ על "שינוי הכול".
+	To open Word documents with WordCraft by default: select one in Finder, choose File › Get Info, pick WordCraft under Open with, then click Change All.	כדי לפתוח מסמכי Word עם רושםקראפט כברירת מחדל: יש לבחור מסמך כזה ב-Finder, לבחור קובץ › קבלת מידע, לבחור ברושםקראפט תחת "פתיחה באמצעות" וללחוץ על "שינוי הכול".
 	To:	אל:
 	TOA Heading	כותרת טבלת מקורות משפטיים
 	TOC Heading	כותרת תוכן עניינים
@@ -2415,7 +2415,7 @@ preview	Title	כותרת
 	WordArt	WordArt
 	WordArt Styles	סגנונות WordArt
 	WordCraft	WordCraft
-	WordCraft is now the default app for Word documents.	WordCraft הוא כעת יישום ברירת המחדל למסמכי Word.
+	WordCraft is now the default app for Word documents.	רושםקראפט הוא כעת יישום ברירת המחדל למסמכי Word.
 	Words only	מילים בלבד
 	Wrap Text	גלישת טקסט
 	Wrap Text Sides	צדי גלישת הטקסט
@@ -2449,7 +2449,7 @@ preview	Title	כותרת
 	{language} (no dictionary)	{language} (אין מילון)
 	{language} is now the document's default language.	{language} היא כעת שפת ברירת המחדל של המסמך.
 	{language}: no dictionary found	{language}: לא נמצא מילון
-	{language}: WordCraft doesn't check spelling or grammar in this language yet.	{language}: WordCraft עדיין לא בודק איות או דקדוק בשפה הזו.
+	{language}: WordCraft doesn't check spelling or grammar in this language yet.	{language}: רושםקראפט עדיין לא בודק איות או דקדוק בשפה הזו.
 	{language}: {file}	{language}: {file}
 	{language}: {file} (unreadable: {reason})	{language}: {file} (לא קריא: {reason})
 	{names} and {n} more	{names} ועוד {n}
@@ -2489,7 +2489,7 @@ preview	Title	כותרת
 	Grammar built in	דקדוק מובנה
 	Install spelling ({size})	התקן איות ({size})
 	Its dictionary couldn't be read: {reason}	לא ניתן היה לקרוא את המילון שלה: {reason}
-	Downloading is off. Clicking Add a language… or Install turns it on: WordCraft then downloads language packs and fonts from GitHub.	ההורדה כבויה. לחיצה על ״הוסף שפה…״ או ״התקן״ מפעילה אותה: אז WordCraft מוריד חבילות שפה וגופנים מ-GitHub.
+	Downloading is off. Clicking Add a language… or Install turns it on: WordCraft then downloads language packs and fonts from GitHub.	ההורדה כבויה. לחיצה על ״הוסף שפה…״ או ״התקן״ מפעילה אותה: אז רושםקראפט מוריד חבילות שפה וגופנים מ-GitHub.
 	Search:	חיפוש:
 	Dutch, Nederlands or nl	הולנדית, Nederlands או nl
 	No languages to show yet.	עדיין אין שפות להצגה.
@@ -2615,7 +2615,7 @@ preview	Title	כותרת
 	Agents can't open or save files: {error}	סוכנים אינם יכולים לפתוח או לשמור קבצים: {error}
 	All documents based on the Normal template?	כל המסמכים המבוססים על התבנית Normal?
 	Animation effects are turned off because the window is drawn using software rendering.	אפקטי ההנפשה כבויים, כי החלון מצויר בעיבוד תוכנה.
-	Applies the next time WordCraft starts.	יחול בהפעלה הבאה של WordCraft.
+	Applies the next time WordCraft starts.	יחול בהפעלה הבאה של רושםקראפט.
 	Apply to the whole document	החלה על כל המסמך
 	Arrange All	סידור כל החלונות
 	AutoCorrect Options…	אפשרויות תיקון שגיאות אוטומטי…
@@ -2689,7 +2689,7 @@ preview	Title	כותרת
 	Dock Left	עיגון לשמאל
 	Dock Right	עיגון לימין
 	Don't show this again	לא להציג שוב
-	Download fetches the dictionary from LibreOffice's dictionary collection into the dictionaries folder. Each keeps its own licence (GPL, LGPL or MPL) and stays a separate file that WordCraft only reads.	ההורדה מביאה את המילון מאוסף המילונים של LibreOffice אל תיקיית המילונים. לכל מילון רישיון משלו (GPL, LGPL או MPL), והוא נשאר קובץ נפרד ש־WordCraft רק קורא.
+	Download fetches the dictionary from LibreOffice's dictionary collection into the dictionaries folder. Each keeps its own licence (GPL, LGPL or MPL) and stays a separate file that WordCraft only reads.	ההורדה מביאה את המילון מאוסף המילונים של LibreOffice אל תיקיית המילונים. לכל מילון רישיון משלו (GPL, LGPL או MPL), והוא נשאר קובץ נפרד שרושםקראפט רק קורא.
 	Download the font. If it comes as a .zip file, unpack it.	הורידו את הגופן. אם התקבל קובץ .zip, חלצו אותו.
 	Downloading the {language} dictionary…	מתבצעת הורדה של המילון לשפה {language}…
 	Downloading…	מתבצעת הורדה…
@@ -2759,15 +2759,15 @@ preview	Title	כותרת
 	Navigation views	תצוגות ניווט
 	New Documents Based on This Template	מסמכים חדשים המבוססים על תבנית זו
 	New documents based on this template	מסמכים חדשים המבוססים על תבנית זו
-	New documents will use WordCraft's built-in formatting.	מסמכים חדשים ישתמשו בעיצוב המובנה של WordCraft.
-	New documents will use WordCraft's built-in formatting. Your saved defaults can't be recovered. Reset?	מסמכים חדשים ישתמשו בעיצוב המובנה של WordCraft. לא ניתן לשחזר את ברירות המחדל ששמרתם. לאפס?
+	New documents will use WordCraft's built-in formatting.	מסמכים חדשים ישתמשו בעיצוב המובנה של רושםקראפט.
+	New documents will use WordCraft's built-in formatting. Your saved defaults can't be recovered. Reset?	מסמכים חדשים ישתמשו בעיצוב המובנה של רושםקראפט. לא ניתן לשחזר את ברירות המחדל ששמרתם. לאפס?
 	New documents will use this font.	מסמכים חדשים ישתמשו בגופן הזה.
 	New documents will use this page setup.	מסמכים חדשים ישתמשו בהגדרת העמוד הזאת.
 	New documents will use this paragraph formatting.	מסמכים חדשים ישתמשו בעיצוב הפסקה הזה.
 	New documents will use this style.	מסמכים חדשים ישתמשו בסגנון הזה.
 	Next sheet	הגיליון הבא
 	No line	ללא קו
-	No other WordCraft windows are open.	אין חלונות WordCraft פתוחים נוספים.
+	No other WordCraft windows are open.	אין חלונות רושםקראפט פתוחים נוספים.
 	None of the fonts this document is missing can be downloaded free of charge from their publisher.	אף אחד מהגופנים החסרים במסמך הזה אינו ניתן להורדה בחינם מהמפרסם שלו.
 	Not in Dictionary	לא במילון
 	Not installed — shown as	לא מותקן – מוצג כ
@@ -2780,9 +2780,9 @@ preview	Title	כותרת
 	Only text properties can be changed.	ניתן לשנות רק מאפייני טקסט.
 	Only you can turn on downloading: click the button yourself. Agents can install once it is on.	רק אתם יכולים להפעיל הורדות: לחצו על הלחצן בעצמכם. סוכנים יכולים להתקין לאחר ההפעלה.
 	OpenDocument Text Template (*.ott)	תבנית OpenDocument Text (*.ott)
-	Or install it for every app: copy the font files to the .local/share/fonts folder in your home folder, then restart WordCraft.	או התקינו אותו לכל התוכנות: העתיקו את קובצי הגופן לתיקייה .local/share/fonts בתיקיית הבית, והפעילו את WordCraft מחדש.
-	Or install it for every app: double-click each font file and choose Install in Font Book, then restart WordCraft.	או התקינו אותו לכל התוכנות: לחצו לחיצה כפולה על כל קובץ גופן ובחרו התקנה ב־Font Book, והפעילו את WordCraft מחדש.
-	Or install it for every app: select the font files, right-click and choose Install, then restart WordCraft.	או התקינו אותו לכל התוכנות: בחרו את קובצי הגופן, לחצו לחיצה ימנית ובחרו "התקן", והפעילו את WordCraft מחדש.
+	Or install it for every app: copy the font files to the .local/share/fonts folder in your home folder, then restart WordCraft.	או התקינו אותו לכל התוכנות: העתיקו את קובצי הגופן לתיקייה .local/share/fonts בתיקיית הבית, והפעילו את רושםקראפט מחדש.
+	Or install it for every app: double-click each font file and choose Install in Font Book, then restart WordCraft.	או התקינו אותו לכל התוכנות: לחצו לחיצה כפולה על כל קובץ גופן ובחרו התקנה ב־Font Book, והפעילו את רושםקראפט מחדש.
+	Or install it for every app: select the font files, right-click and choose Install, then restart WordCraft.	או התקינו אותו לכל התוכנות: בחרו את קובצי הגופן, לחצו לחיצה ימנית ובחרו "התקן", והפעילו את רושםקראפט מחדש.
 	Order	סדר
 	Own name and code	שם וקוד משלך
 	Pages in the range	עמודים בטווח
@@ -2880,15 +2880,15 @@ preview	Title	כותרת
 	Text in a missing font is shown in another font, so it may not look as it was written. The downloads are free of charge.	טקסט בגופן חסר מוצג בגופן אחר, ולכן ייתכן שלא ייראה כפי שנכתב. ההורדות הן ללא תשלום.
 	Text properties only: Word's number, date and yes-no types aren't offered.	מאפייני טקסט בלבד: הסוגים מספר, תאריך וכן/לא של Word אינם נתמכים.
 	That place is no longer in the document.	המקום הזה כבר אינו קיים במסמך.
-	The Normal template couldn't be read, so this document uses WordCraft's built-in formatting.	לא ניתן היה לקרוא את התבנית Normal, ולכן המסמך הזה משתמש בעיצוב המובנה של WordCraft.
+	The Normal template couldn't be read, so this document uses WordCraft's built-in formatting.	לא ניתן היה לקרוא את התבנית Normal, ולכן המסמך הזה משתמש בעיצוב המובנה של רושםקראפט.
 	The comment was removed. Its draft could not be saved.	ההערה הוסרה. לא ניתן היה לשמור את הטיוטה שלה.
 	The document or selection changed. Check again to continue.	המסמך או הבחירה השתנו. יש לבדוק שוב כדי להמשיך.
 	The picture on the clipboard couldn't be read: {error}	לא ניתן היה לקרוא את התמונה שבלוח: {error}
 	The preview could not be drawn	לא ניתן היה לצייר את התצוגה המקדימה
-	The spelling and hyphenation data WordCraft uses, and their licences.	נתוני האיות והמיקוף שבהם WordCraft משתמשת, והרישיונות שלהם.
+	The spelling and hyphenation data WordCraft uses, and their licences.	נתוני האיות והמיקוף שבהם רושםקראפט משתמש, והרישיונות שלהם.
 	The {language} dictionary couldn't be downloaded: {error}	לא ניתן היה להוריד את המילון לשפה {language}: {error}
 	The {language} dictionary is installed.	המילון לשפה {language} מותקן.
-	Then add it to WordCraft	ואז הוסיפו אותו ל־WordCraft
+	Then add it to WordCraft	ואז הוסיפו אותו לרושםקראפט
 	There are no macros yet. Record one to add it here.	עדיין אין פקודות מאקרו. הקליטו אחת כדי להוסיף אותה כאן.
 	This comment is resolved. Reopen it to save the draft.	ההערה הזאת טופלה. פתחו אותה מחדש כדי לשמור את הטיוטה.
 	This document has content Markdown can't hold. Changing the text here removes it; one Undo afterwards brings it back.	במסמך הזה יש תוכן ש־Markdown אינו יכול להכיל. שינוי הטקסט כאן מסיר אותו; ביטול פעולה אחד לאחר מכן יחזיר אותו.
@@ -2919,7 +2919,7 @@ preview	Title	כותרת
 	select a shape or decorative text first	בחרו תחילה צורה או טקסט דקורטיבי
 	set your name in File › Options	הגדירו את שמכם ב"קובץ" › "אפשרויות"
 	this diagram can't be edited	לא ניתן לערוך את הדיאגרמה הזאת
-	this diagram was made in another program: WordCraft shows it but can't edit it	הדיאגרמה הזאת נוצרה בתוכנה אחרת: WordCraft מציגה אותה אך אינה יכולה לערוך אותה
+	this diagram was made in another program: WordCraft shows it but can't edit it	הדיאגרמה הזאת נוצרה בתוכנה אחרת: רושםקראפט מציג אותה אך אינו יכול לערוך אותה
 	this session has no Normal template (headless or without preferences)	בהפעלה הזאת אין תבנית Normal (ללא חלון או ללא העדפות)
 	this session has no Normal template (headless or without preferences): use "scope": "document"	בהפעלה הזאת אין תבנית Normal (ללא חלון או ללא העדפות): יש להשתמש ב־"scope": "document"
 	turn on View Side by Side first	הפעילו תחילה הצגה זה לצד זה
@@ -3752,7 +3752,7 @@ spacing	Open	מרווח פתוח
 	Rich Text Format	תבנית טקסט עשיר (RTF)
 	Flat OpenDocument Text	OpenDocument Text שטוח
 	Slow	איטי
-	Zotero works with the WordCraft desktop app	Zotero פועל עם יישום שולחן העבודה של WordCraft
+	Zotero works with the WordCraft desktop app	Zotero פועל עם יישום שולחן העבודה של רושםקראפט
 	Zotero isn't asking anything	Zotero אינו ממתין לתשובה
 	{n} match	התאמה {n}
 @plural	{n} result|{n} results	תוצאה {n}|{n} תוצאות|{n} תוצאות

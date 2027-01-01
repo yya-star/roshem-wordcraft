@@ -1,4 +1,4 @@
-# מצב: רושם בתוך WordCraft
+# מצב: רושםקראפט
 
 > **עודכן:** 31.12.2026, סבב 8 · **נמדד על:** WordCraft 0.22.0 עם `wordcraft/roshem.patch` של היום, החלונית מרושם אופיס 0.13 (מנוע v0.3.87), Linux בלי חלון, ובדיקות החלון ב־GitHub על Windows · **בדיקה:** `python3 tools/check.py` – 0 FAIL
 

@@ -90,7 +90,7 @@ export function createDesk(on) {
           line.querySelector('.move').focus()
         },
         move: to => {
-          if (!on.editor.moveMarkTo(r.id, to)) return on.toast('ההערה נשארה במקומה: שינוי קודם עוד לא חזר מ־WordCraft. אפשר לנסות שוב בעוד רגע')
+          if (!on.editor.moveMarkTo(r.id, to)) return on.toast('ההערה נשארה במקומה: שינוי קודם עוד לא חזר מרושםקראפט. אפשר לנסות שוב בעוד רגע')
           read()
           const i = wanted().findIndex(x => x.id === r.id)
           if (i >= shown) shown = i + 1

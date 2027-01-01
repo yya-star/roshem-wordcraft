@@ -35,7 +35,7 @@ export function createVersions(frame, on) {
     paint()
     if (ok) on.back()
   }
-  const view = v => act({ type: 'version-view', id: v.id, document: got.document }, 'הגרסה נפתחת כמסמך נפרד, והמסמך שלכם לא השתנה. אם היא שמורה עם סיסמה, WordCraft יבקש אותה')
+  const view = v => act({ type: 'version-view', id: v.id, document: got.document }, 'הגרסה נפתחת כמסמך נפרד, והמסמך שלכם לא השתנה. אם היא שמורה עם סיסמה, רושםקראפט יבקש אותה')
   const restore = v => {
     const at = got.document,
       d = el('dialog', { class: 'tool' })
@@ -44,7 +44,7 @@ export function createVersions(frame, on) {
       el('p', {}, `המסמך הפתוח יחזור להיות כמו שהיה: ${dayAndTime(v.when)}.`),
       !v.sure && el('p', { class: 'versions-warn' }, 'העותק הזה זוהה רק לפי השם, ואולי הוא של מסמך אחר באותו שם. כדאי לפתוח אותו קודם לצפייה.'),
       el('p', {}, 'לפני השחזור נשמר עותק של המצב הנוכחי, גם של מה שעוד לא שמרתם, והוא יופיע ברשימה. Ctrl+Z מבטל את השחזור.'),
-      el('p', {}, 'הקובץ עצמו ישתנה בשמירה הבאה, וגם השמירה האוטומטית של WordCraft נחשבת: כשהיא פועלת, הוא ישתנה כמה שניות אחרי השחזור.'),
+      el('p', {}, 'הקובץ עצמו ישתנה בשמירה הבאה, וגם השמירה האוטומטית של רושםקראפט נחשבת: כשהיא פועלת, הוא ישתנה כמה שניות אחרי השחזור.'),
       el('div', { class: 'ends' },
         el('button', { type: 'button', value: 'ok', id: 'versions-go', onclick: () => {
           d.close()
@@ -71,7 +71,7 @@ export function createVersions(frame, on) {
         : [
             ...(busy ? none('רגע, הפעולה מתבצעת…') : []),
             ...(got.list.length ? got.list.map(row) : none('עוד אין גרסאות קודמות למסמך הזה.')),
-            ...(got.restore ? [] : none('בגרסה הזאת של WordCraft אפשר רק לפתוח גרסה לצפייה, ולשמור אותה בשם אחר.')),
+            ...(got.restore ? [] : none('בגרסה הזאת של רושםקראפט אפשר רק לפתוח גרסה לצפייה, ולשמור אותה בשם אחר.')),
             el('p', { class: 'versions-note' }, `עותק נשמר בכל פתיחה של מסמך שהשתנה מאז העותק הקודם. עותקים לא נמחקים לבד; כל העותקים של כל המסמכים תופסים עכשיו ${weight(got.total)}, בתיקייה:`, el('br'), el('bdi', { dir: 'ltr' }, got.folder))
           ]))
   }

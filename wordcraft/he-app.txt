@@ -168,7 +168,7 @@ Web Page⇒דף אינטרנט
 Rich Text Format⇒תבנית טקסט עשיר (RTF)
 Flat OpenDocument Text⇒OpenDocument Text שטוח
 Slow⇒איטי
-Zotero works with the WordCraft desktop app⇒Zotero פועל עם יישום שולחן העבודה של WordCraft
+Zotero works with the WordCraft desktop app⇒Zotero פועל עם יישום שולחן העבודה של רושםקראפט
 Zotero isn't asking anything⇒Zotero אינו ממתין לתשובה
 {n} match⇒התאמה {n}
 AutoSave stopped and did not write over {name}: another program changed or removed it. Your changes are still open here. Save As keeps both versions; Save asks before it replaces the file.⇒השמירה האוטומטית נעצרה ולא כתבה מעל {name}: תוכנה אחרת שינתה או מחקה אותו. השינויים שלכם עדיין פתוחים כאן. "שמירה בשם" שומרת את שתי הגרסאות; "שמירה" תשאל לפני שתחליף את הקובץ.
@@ -231,7 +231,7 @@ Inverse⇒הפוך
 Close\nOutline View⇒סגירת תצוגת\nחלוקה לרמות
 Markdown Source⇒מקור Markdown
 Markdown Source Text⇒טקסט המקור של Markdown
-No other WordCraft windows are open.⇒אין חלונות WordCraft פתוחים אחרים.
+No other WordCraft windows are open.⇒אין חלונות רושםקראפט פתוחים אחרים.
 Switch\nWindows⇒החלפת\nחלונות
 Switch Windows⇒החלפת חלונות
 Synchronous Scrolling⇒גלילה מסונכרנת
@@ -315,11 +315,11 @@ Languages⇒שפות
 Licence: {licence}. Source: {source}⇒רישיון: {licence}. מקור: {source}
 Only you can turn on downloading: click the button yourself. Agents can install once it is on.⇒רק אתם יכולים להפעיל את ההורדה: לחצו על הכפתור בעצמכם. אחרי שההורדה תופעל, סוכנים יוכלו להתקין.
 Own name and code⇒השם בשפה עצמה והקוד
-The spelling and hyphenation data WordCraft uses, and their licences.⇒נתוני האיות והמיקוף ש־WordCraft משתמש בהם, והרישיונות שלהם.
+The spelling and hyphenation data WordCraft uses, and their licences.⇒נתוני האיות והמיקוף שרושםקראפט משתמש בהם, והרישיונות שלהם.
 {language} proofing isn't installed.⇒ההגהה עבור {language} אינה מותקנת.
 A custom-word dictionary file (.dic or plain text) used in conjunction with the main dictionary. Empty uses custom-dictionary.txt.⇒קובץ מילון של מילים משלכם (dic או טקסט רגיל) שמשמש יחד עם המילון הראשי. כשהשדה ריק משמש הקובץ custom-dictionary.txt.
 Animation effects are turned off because the window is drawn using software rendering.⇒אפקטי ההנפשה כבויים כי החלון מצויר בעיבוד תוכנה.
-Applies the next time WordCraft starts.⇒ייכנס לתוקף בהפעלה הבאה של WordCraft.
+Applies the next time WordCraft starts.⇒ייכנס לתוקף בהפעלה הבאה של רושםקראפט.
 Default formatting⇒עיצוב ברירת מחדל
 Dictionary file:⇒קובץ מילון:
 Display server:⇒שרת תצוגה:
@@ -361,7 +361,7 @@ Shown in substitute fonts. Click for details.⇒מוצג בגופנים חלופ
 Text Size⇒גודל טקסט
 set your name in File › Options⇒הגדירו את שמכם בקובץ › אפשרויות
 A window for “{name}” could not be opened, so that document has no window.⇒לא ניתן היה לפתוח חלון עבור „{name}”, ולכן למסמך הזה אין חלון.
-WordCraft can't change the default apps here; use your system's settings⇒WordCraft לא יכול לשנות כאן את תוכנות ברירת המחדל; השתמשו בהגדרות המערכת
+WordCraft can't change the default apps here; use your system's settings⇒רושםקראפט לא יכול לשנות כאן את תוכנות ברירת המחדל; השתמשו בהגדרות המערכת
 Add/Edit Citation⇒הוספה או עריכה של ציטוט
 Add/Edit Bibliography⇒הוספה או עריכה של רשימת מקורות
 Contextual Tabs⇒לשוניות לפי הקשר
@@ -426,7 +426,7 @@ Discard⇒מחיקה
 Discard recovery copy⇒מחיקת עותק השחזור
 Save As…⇒שמירה בשם…
 All documents based on the Normal template?⇒כל המסמכים המבוססים על התבנית Normal?
-New documents will use WordCraft's built-in formatting. Your saved defaults can't be recovered. Reset?⇒מסמכים חדשים ישתמשו בעיצוב המובנה של WordCraft. לא תוכלו לשחזר את ברירות המחדל ששמרתם. לאפס?
+New documents will use WordCraft's built-in formatting. Your saved defaults can't be recovered. Reset?⇒מסמכים חדשים ישתמשו בעיצוב המובנה של רושםקראפט. לא תוכלו לשחזר את ברירות המחדל ששמרתם. לאפס?
 This document only?⇒המסמך הזה בלבד?
 Use the current style set and theme for all new documents?⇒להשתמש בערכת הסגנונות ובערכת הנושא הנוכחיות בכל המסמכים החדשים?
 Use this formatting as the default for:⇒להשתמש בעיצוב הזה כברירת מחדל עבור:
@@ -481,13 +481,13 @@ Download the font. If it comes as a .zip file, unpack it.⇒הורידו את ה
 Fonts come with licence terms. Read the publisher's terms on the download page: following them is up to you.⇒לגופנים יש תנאי רישיון. קראו את התנאים של המוציא לאור בדף ההורדה: האחריות לפעול לפיהם היא שלכם.
 Its licence limits who may use it: read the terms first.⇒הרישיון שלו מגביל את מי שרשאי להשתמש בו: קראו קודם את התנאים.
 None of the fonts this document is missing can be downloaded free of charge from their publisher.⇒אף אחד מהגופנים שחסרים במסמך הזה אינו זמין להורדה בחינם מהמוציא לאור שלו.
-Or install it for every app: copy the font files to the .local/share/fonts folder in your home folder, then restart WordCraft.⇒או התקינו אותו לכל התוכנות: העתיקו את קובצי הגופן לתיקייה .local/share/fonts שבתיקיית הבית, ואז הפעילו מחדש את WordCraft.
-Or install it for every app: double-click each font file and choose Install in Font Book, then restart WordCraft.⇒או התקינו אותו לכל התוכנות: לחצו לחיצה כפולה על כל קובץ גופן ובחרו Install ב־Font Book, ואז הפעילו מחדש את WordCraft.
-Or install it for every app: select the font files, right-click and choose Install, then restart WordCraft.⇒או התקינו אותו לכל התוכנות: בחרו את קובצי הגופן, לחצו לחיצה ימנית ובחרו "התקן", ואז הפעילו מחדש את WordCraft.
+Or install it for every app: copy the font files to the .local/share/fonts folder in your home folder, then restart WordCraft.⇒או התקינו אותו לכל התוכנות: העתיקו את קובצי הגופן לתיקייה .local/share/fonts שבתיקיית הבית, ואז הפעילו מחדש את רושםקראפט.
+Or install it for every app: double-click each font file and choose Install in Font Book, then restart WordCraft.⇒או התקינו אותו לכל התוכנות: לחצו לחיצה כפולה על כל קובץ גופן ובחרו Install ב־Font Book, ואז הפעילו מחדש את רושםקראפט.
+Or install it for every app: select the font files, right-click and choose Install, then restart WordCraft.⇒או התקינו אותו לכל התוכנות: בחרו את קובצי הגופן, לחצו לחיצה ימנית ובחרו "התקן", ואז הפעילו מחדש את רושםקראפט.
 Pick the font files:⇒בחרו את קובצי הגופן:
 Shown as {fonts} · {publisher}⇒מוצג בתור {fonts} · {publisher}
 Text in a missing font is shown in another font, so it may not look as it was written. The downloads are free of charge.⇒טקסט בגופן חסר מוצג בגופן אחר, ולכן ייתכן שלא ייראה כפי שנכתב. ההורדות בחינם.
-Then add it to WordCraft⇒ואז הוסיפו אותו ל־WordCraft
+Then add it to WordCraft⇒ואז הוסיפו אותו לרושםקראפט
 Angle⇒זווית
 Cap type⇒סוג קצה
 Dash type⇒סוג מקף
@@ -515,11 +515,11 @@ The picture on the clipboard couldn't be read: {error}⇒לא ניתן היה ל
 Inserted⇒נוסף
 This is the Hebrew trial build that comes with Roshem. A new version is installed only with its own installer.⇒זוהי גרסת הניסיון העברית שמגיעה עם רושם. גרסה חדשה מותקנת רק עם תוכנית ההתקנה שלה.
 Update check is not supported in the web browser.⇒בדיקת עדכונים אינה נתמכת בדפדפן.
-WordCraft closed the document⇒WordCraft סגר את המסמך
-WordCraft replaced the document this command started in⇒WordCraft החליף את המסמך שבו הפקודה התחילה
+WordCraft closed the document⇒רושםקראפט סגר את המסמך
+WordCraft replaced the document this command started in⇒רושםקראפט החליף את המסמך שבו הפקודה התחילה
 Refreshes generated caption lists for Figures, Tables, and Equations, plus the Bibliography, Index, and Table of Authorities. Heading-based Tables of Contents are updated separately.⇒מרענן את הרשימות שנוצרות מכיתובים של איורים, טבלאות ומשוואות, וגם את הביבליוגרפיה, האינדקס וטבלת המקורות המשפטיים. תוכן עניינים לפי כותרות מתעדכן בנפרד.
 Symbol pages⇒דפי סמלים
-AI apps on this computer connect through `wordcraft-cli mcp` given WordCraft's agent folders as its roots (Documents/ArtCraft/Agents/WordCraft, unless WordCraft's settings file names others), and open and save files only there.⇒תוכנות בינה מלאכותית במחשב הזה מתחברות דרך `wordcraft-cli mcp`, כשתיקיות הסוכנים של WordCraft הן השורשים שלו (Documents/ArtCraft/Agents/WordCraft, אלא אם קובץ ההגדרות של WordCraft מציין תיקיות אחרות), ופותחות ושומרות קבצים רק שם.
+AI apps on this computer connect through `wordcraft-cli mcp` given WordCraft's agent folders as its roots (Documents/ArtCraft/Agents/WordCraft, unless WordCraft's settings file names others), and open and save files only there.⇒תוכנות בינה מלאכותית במחשב הזה מתחברות דרך `wordcraft-cli mcp`, כשתיקיות הסוכנים של רושםקראפט הן השורשים שלו (Documents/ArtCraft/Agents/WordCraft, אלא אם קובץ ההגדרות של רושםקראפט מציין תיקיות אחרות), ופותחות ושומרות קבצים רק שם.
 Note Inside\nNote⇒הערה\nבתוך הערה
 Note Inside Note⇒הערה בתוך הערה
 Add a note of a system inside this note, at the caret⇒הוספת הערה של מערכת בתוך ההערה הזאת, במקום הסמן
@@ -543,7 +543,7 @@ Restore Version⇒שחזור גרסה
 Object Picture⇒תמונת האובייקט
 Picture and Shape Format⇒עיצוב תמונה וצורה
 PAGE · NUMPAGES · DATE \\@ "MMMM d, yyyy" · AUTHOR · TITLE · SEQ Figure⇒PAGE · NUMPAGES · DATE \\@ "MMMM d, yyyy" · AUTHOR · TITLE · SEQ Figure
-WordCraft document⇒מסמך WordCraft
+WordCraft document⇒מסמך רושםקראפט
 COPYRIGHT SIGN⇒סימן זכויות יוצרים
 REGISTERED SIGN⇒סימן מסחר רשום
 TRADE MARK SIGN⇒סימן מסחר
@@ -842,7 +842,7 @@ not with tracked changes⇒הפקודה אינה פועלת כשהמעקב אח�
 not in a protected document⇒הפקודה אינה פועלת במסמך מוגן
 leave Markdown Source first⇒יש לצאת קודם ממקור Markdown
 the first section has no section before it to link to⇒למקטע הראשון אין מקטע קודם שאפשר לקשר אליו
-no other WordCraft window is open⇒אין חלון WordCraft אחר פתוח
+no other WordCraft window is open⇒אין חלון רושםקראפט אחר פתוח
 that is an open document's file; choose another name⇒זה הקובץ של מסמך פתוח; יש לבחור שם אחר
 it is encrypted⇒הוא מוצפן
 the page range is too long⇒טווח העמודים ארוך מדי
@@ -974,7 +974,7 @@ printing to the system print dialog isn't available here; export a PDF instead�
 the selected pages and copies exceed the print-job page limit⇒העמודים והעותקים שנבחרו חורגים ממגבלת העמודים להדפסה אחת
 the app chooser reported an error⇒חלון בחירת התוכנה דיווח על שגיאה
 the app chooser's service stopped⇒השירות של בחירת התוכנה נעצר
-this system has no app chooser WordCraft can use⇒אין במערכת הזאת חלון בחירת תוכנה ש־WordCraft יכול להשתמש בו
+this system has no app chooser WordCraft can use⇒אין במערכת הזאת חלון בחירת תוכנה שרושםקראפט יכול להשתמש בו
 a copy can't have the same name as the open document: choose another name⇒לעותק אי אפשר לתת את השם של המסמך הפתוח: יש לבחור שם אחר
 only Word documents (.docx, .docm, .dotx, .dotm) and OpenDocument text files (.odt, .ott) can be saved with a password, and it can't be empty⇒אפשר לשמור עם סיסמה רק מסמכי Word (.docx, .docm, .dotx, .dotm) וקובצי טקסט של OpenDocument (.odt, .ott), והסיסמה אינה יכולה להיות ריקה
 select a text box that isn't linked yet first⇒יש לבחור קודם תיבת טקסט שעדיין אינה מקושרת
@@ -1382,7 +1382,7 @@ Column selection: the arrow keys extend the block, Esc ends it⇒בחירת טו
 Every font the document shows is installed⇒כל הגופנים שהמסמך מציג מותקנים
 Fonts that aren't installed are shown in fonts that measure the same: line breaks don't move⇒גופנים שאינם מותקנים מוצגים בגופנים באותן מידות: מעברי השורות אינם זזים
 Text to display was not applied: the selection is linked with its own text.⇒הטקסט לתצוגה לא הוחל: הקישור נוסף לבחירה עם הטקסט שלה.
-The Normal template couldn't be applied, so this document uses WordCraft's built-in formatting.⇒לא ניתן היה להחיל את תבנית Normal, ולכן המסמך משתמש בעיצוב המובנה של WordCraft.
+The Normal template couldn't be applied, so this document uses WordCraft's built-in formatting.⇒לא ניתן היה להחיל את תבנית Normal, ולכן המסמך משתמש בעיצוב המובנה של רושםקראפט.
 The contents of this content control can't be edited.⇒אי אפשר לערוך את התוכן של פקד התוכן הזה.
 This content control can't be deleted.⇒אי אפשר למחוק את פקד התוכן הזה.
 This content control holds a picture.⇒פקד התוכן הזה מכיל תמונה.

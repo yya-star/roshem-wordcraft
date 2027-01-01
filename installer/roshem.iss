@@ -1,11 +1,13 @@
-﻿; מתקין של רושם בתוך WordCraft. נבנה ב־.github/workflows/windows-installer.yml (Inno Setup 6)
+﻿; מתקין של רושםקראפט (העורך WordCraft עם חלונית העימוד של רושם). נבנה ב־.github/workflows/windows-installer.yml (Inno Setup 6)
 ; התיקייה stage\ מוכנה לפני כן: app-hebrew\ (WordCraft שנבנה עם roshem.patch), python\ (Python מוטמע),
 ; bridge\, pane\ (אחרי build-pane.py), shell-src\, samples\, addons\, והקבצים שליד. הרישיונות נלקחים ישר מ־office-0.13\.
 
 #ifndef AppVersion
   #define AppVersion "0.0.0"
 #endif
-#define AppName "רושם בוורדקראפט"
+#define AppName "רושםקראפט"
+; השם עד 1.1.2027. המזהה, התיקייה והמפתחות לא השתנו, ולכן ההתקנה היא עדכון של אותה תוכנה
+#define OldName "רושם בוורדקראפט"
 
 [Setup]
 AppId={{6B3E2E57-6C64-4F1B-9B0D-52A1C3D0F7A1}
@@ -16,6 +18,8 @@ AppPublisher=Roshem
 DefaultDirName={autopf}\Roshem-WordCraft
 DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
+; אחרת עדכון היה ממשיך עם התיקייה של השם הקודם בתפריט התחל
+UsePreviousGroup=no
 ; כל משתמש יכול להתקין לעצמו בלי הרשאות מנהל, ומי שרוצה – לכל המחשב
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
@@ -36,7 +40,7 @@ Name: "he"; MessagesFile: "compiler:Languages\Hebrew.isl"
 
 [Tasks]
 Name: "desktop"; Description: "קיצור דרך על שולחן העבודה"; GroupDescription: "קיצורי דרך:"
-Name: "openwith"; Description: "להוסיף את ""רושם בוורדקראפט"" לתפריט ""פתח באמצעות"" של קובצי Word ושל מסמכי רושם"; GroupDescription: "קבצים:"
+Name: "openwith"; Description: "להוסיף את ""{#AppName}"" לתפריט ""פתח באמצעות"" של קובצי Word ושל מסמכי רושם"; GroupDescription: "קבצים:"
 
 [Files]
 Source: "stage\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -55,6 +59,15 @@ Source: "..\office-0.13\engine\source\vendor\fonts-src\taamey-frank-clm\LICENSE"
 Source: "..\office-0.13\engine\source\vendor\fonts-src\taamey-frank-clm\README"; DestDir: "{app}\licenses\fonts-src\taamey-frank-clm"; Flags: ignoreversion
 Source: "..\office-0.13\engine\source\vendor\fonts-src\taamey-frank-clm\TaameyFrankCLM-Bold.sfd"; DestDir: "{app}\licenses\fonts-src\taamey-frank-clm"; Flags: ignoreversion
 Source: "..\office-0.13\engine\source\vendor\fonts-src\taamey-frank-clm\TaameyFrankCLM-Medium.sfd"; DestDir: "{app}\licenses\fonts-src\taamey-frank-clm"; Flags: ignoreversion
+
+[InstallDelete]
+; קיצורי הדרך בשם הקודם. רק אלה שהמתקין יצר, ותיקייה שנשאר בה משהו אחר לא נמחקת
+Type: files; Name: "{autoprograms}\{#OldName}\{#OldName}.lnk"
+Type: files; Name: "{autoprograms}\{#OldName}\מסמך הדגמה.lnk"
+Type: files; Name: "{autoprograms}\{#OldName}\מה לראות במסמך ההדגמה.lnk"
+Type: files; Name: "{autoprograms}\{#OldName}\הסרת {#OldName}.lnk"
+Type: dirifempty; Name: "{autoprograms}\{#OldName}"
+Type: files; Name: "{autodesktop}\{#OldName}.lnk"
 
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\python\pythonw.exe"; Parameters: "-X utf8 ""{app}\bridge\main.py"""; WorkingDir: "{app}"; IconFilename: "{app}\app-hebrew\wordcraft.exe"
