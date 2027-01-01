@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'bridge'))
-from edits import Edits, Refused
+from edits import Edits, Refused, shown, step
 from reader import Reader
 import wordxml
 from wordxml import cell, note, para, ref, run, table, words
@@ -91,6 +91,45 @@ try:
     check('resize-image on a word is refused', False)
 except Refused:
     check('resize-image on a word is refused', True)
+
+# ---- החלפה ומחיקה על קטע שיש בו ציון או תמונה (חיפוש לפי עיצוב מוצא רצף שלם): נעצרת בהודעה, ולא מוחקת אותם
+first, second = (r1.spot({'story': 'body', 'path': [i], 'off': 0})['id'] for i in (0, 1))
+seen0, seen1 = (shown(r1.doc['body'][i]) for i in (0, 1))
+mark = seen0.index('\x02')
+over = {
+    'words with a note between them': {'id': first, 'from': mark - 3, 'to': mark + 3, 'text': 'חדש', 'was': seen0[mark - 3:mark + 3]},
+    'the mark of a note alone': {'id': first, 'from': mark, 'to': mark + 1, 'text': '', 'was': '\x02'},
+    'a word and the picture after it': {'id': second, 'from': 0, 'to': len(seen1), 'text': 'חדש', 'was': seen1},
+    'from one paragraph to the next, with the picture': {'id': first, 'from': len(seen0), 'last': second, 'to': len(seen1), 'text': ''},
+    'from one paragraph to the next, with the note': {'id': first, 'from': 2, 'last': second, 'to': 2, 'text': 'חדש'},
+    'text that becomes a note': {'id': first, 'from': mark - 3, 'to': mark + 3, 'note': 'main', 'parts': [{'t': 'חדש'}], 'was': seen0[mark - 3:mark + 3]},
+}
+for what, e in over.items():
+    try:
+        check(f'replace over {what} is refused', False, Edits(r1).change([e]))
+    except Refused as why:
+        check(f'replace over {what} is refused', 'הערה או תמונה' in str(why), why)
+# ומה היה קורה בלי העצירה: אותן פקודות ישר ל־WordCraft. מודפס בלבד, כי זו ההתנהגות שלו ולא שלנו
+ends = [r1.place({'id': first, 'unit': u}) for u in (mark - 3, mark + 3)]
+gone = cli(doc, [step('select.range', anchor=ends[0], focus=ends[1]), step('text.insert', text='חדש', raw=True)], 'gone')
+print('---  without the stop, WordCraft', 'keeps the note' if gone.note_block else 'deletes the note')
+# בהחלפת הכול: קטע אחד כזה עוצר את כולם, ולא נשארת החלפה חלקית
+plain = {'id': first, 'from': 0, 'to': 2, 'text': 'חדש', 'was': seen0[:2]}
+try:
+    check('replace all with one of these among them is refused', False, Edits(r1).change([plain, over['a word and the picture after it']]))
+except Refused:
+    check('replace all with one of these among them is refused', True)
+# צמוד לציון ולתמונה מכל צד, ועיצוב מעליהם: מותר, והם נשארים
+beside = [{'id': first, 'from': mark - 2, 'to': mark, 'text': 'חדש', 'was': seen0[mark - 2:mark]},
+          {'id': first, 'from': mark + 1, 'to': mark + 3, 'text': ' חדש', 'was': seen0[mark + 1:mark + 3]},
+          {'id': second, 'from': 0, 'to': len(seen1) - 1, 'text': 'חדש', 'was': seen1[:-1]}]
+b = cli(doc, Edits(r1).change(beside), 'beside')
+check('replace right beside them works, and they stay', shown(b.doc['body'][0]) == seen0[:mark - 2] + 'חדש\x02 חדש' + seen0[mark + 3:]
+      and shown(b.doc['body'][1]) == 'חדש' + seen1[-1] and len(b.note_block) == 1 and len(images(b)) == 1, [shown(x) for x in b.doc['body'][:2]])
+b = cli(doc, Edits(r1).change([{'id': first, 'from': 0, 'to': len(seen0), 'look': {'b': True}, 'was': seen0}, {'id': second, 'from': 0, 'to': len(seen1), 'look': {'b': True}, 'was': seen1}]), 'bold')
+check('formatting over them works, and they stay', [shown(x) for x in b.doc['body'][:2]] == [seen0, seen1] and len(b.note_block) == 1 and len(images(b)) == 1)
+b = cli(doc, Edits(r1).change([{'id': first, 'from': mark, 'to': mark + 1, 'parts': [{'t': ' (חדש)'}], 'was': '\x02'}]), 'brackets')
+check('a note that becomes text in brackets still does', shown(b.doc['body'][0]) == seen0[:mark] + ' (חדש)' + seen0[mark + 1:] and not b.note_block, shown(b.doc['body'][0]))
 
 # ---- טבלה: הקו בין העמודה הראשונה לשנייה זז ב־10% מרוחב הטבלה
 t = next(i for i, b in enumerate(r1.doc['body']) if b['kind'] == 'table')

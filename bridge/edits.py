@@ -3,7 +3,7 @@ import re
 
 import marks
 from reader import OURS
-from text import MARK, off_at, pieces, size, unit_at
+from text import DRAWINGS, MARK, off_at, pieces, size, unit_at
 
 
 class Changed(Exception):
@@ -89,6 +89,11 @@ class Edits:
                 raise Changed
         if a != b and self.prompt(p, a['off'], b['off'] if a['path'] == b['path'] else len(p['text'].encode())):
             return
+        if a != b and any(e.get(k) is not None for k in ('text', 'parts', 'note')):
+            # הערה שהופכת לסוגריים: הציון עצמו מוחלף בטקסט שלה, וזה מה שביקשו
+            lost, to_text = self.objects_in(a, b), e.get('parts') is not None and e.get('note') is None and e['to'] - e['from'] == 1
+            if lost and not (to_text and lost == ['noteRef']):
+                raise Refused('בטקסט שאמור להשתנות יש הערה או תמונה, והיא הייתה נמחקת. לכן לא השתנה דבר. אפשר לשנות בנפרד את הטקסט שלפניה ואת הטקסט שאחריה.')
         before = len(self.steps)
         self.steps.append(step('select.range', anchor=a, focus=b))
         if e.get('note') is not None:
@@ -117,6 +122,14 @@ class Edits:
                 self.steps.append(step('format.set', props=props))
         if len(self.steps) == before + 1:
             self.steps.pop()
+
+    def objects_in(self, a, b):
+        """הציונים, התמונות והצורות שבין שני מקומות: מה שכתיבה במקום הקטע הייתה מוחקת."""
+        blocks = self.reader.doc['body'] if a['story'] == 'body' else self.reader.doc['parts'][str(a['story']['part'])]['blocks']
+        top, start, end = a['path'][0], (*a['path'], a['off']), (*b['path'], b['off'])
+        return [what.get('type') for (k, *inside), p in self.reader.paras_in(blocks[top:b['path'][0] + 1])
+                for at, _, _, _, what, _ in pieces(p) if isinstance(what, dict) and what.get('type') in ('noteRef', 'image', *DRAWINGS)
+                and start <= (top + k, *inside, at) < end]
 
     def prompt(self, p, start, end):
         """טקסט הנחיה של פקד טופס: הוא נמחק כולו כשכותבים בו, ולכן לא משנים אותו."""
