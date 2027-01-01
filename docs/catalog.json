@@ -159,7 +159,7 @@
    "dept": "files",
    "name": "הגדרות העימוד בתוך המסמך (urn:roshem:layout)",
    "status": "יש",
-   "evidence": "WORDCRAFT-TRY.md 29.12: roshem.rs settings; pane.cjs בודק את החלק ב־customXml",
+   "evidence": "WORDCRAFT-TRY.md 29.12: roshem.rs settings; pane.cjs בודק את החלק ב־customXml; 1.1.2027: מה שרושם אופיס כתב ברשומה ואין לו מקום כאן נשמר (settings_check.mjs)",
    "test": "tests/pane.cjs"
   },
   {

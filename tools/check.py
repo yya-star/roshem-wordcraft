@@ -49,12 +49,15 @@ def pdftotext():
     return cli() or (None if shutil.which('pdftotext') else 'no pdftotext (poppler-utils)')
 
 
-def node_cli():
+def node_pane():
     if not shutil.which('node'):
         return 'no node'
     if not (ROOT / 'pane/tools.js').is_file():
         return 'pane/ not built (python3 build-pane.py)'
-    return cli()
+
+
+def node_cli():
+    return node_pane() or cli()
 
 
 def browser():
@@ -236,6 +239,8 @@ CHECKS = [
     ('features', node_cli, [PY, T + 'features_check.py'], says('all good'), None),
     # כל תוצאות החיפוש מסומנות גם בדפי הכתיבה: החיפוש ב־node, דרך הגשר, ועד view.markFound ב־WordCraft שלנו
     ('find-marks', lambda: node_cli() or cli_has('view.markFound')(), [PY, T + 'find_marks_check.py'], says('all good'), None),
+    # מה שרושם אופיס כתב ברשומת העימוד ואין לו מקום כאן נשאר במסמך אחרי שינוי הגדרה, ולא עובר למקום אחר
+    ('settings', node_pane, ['node', T + 'settings_check.mjs', 'pane/pane'], says('all good'), None),
     ('shell.cjs', chrome, ['node', T + 'shell.cjs', SAMPLE, STRESS], says('all good'), None),
     # שהבדיקות האלה באמת ירוצו ב־GitHub, ועל התוכנה הנכונה; צילום, מגבלת זמן וסיכום המהירות
     ('window-setup', None, [PY, T + 'window_setup_check.py'], says('all good'), None),

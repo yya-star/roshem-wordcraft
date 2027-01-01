@@ -28,7 +28,7 @@ export const placesOf = template =>
   (['sa', 'gemara'].includes(template) ? ['inner', 'outer', 'bottom', 'margin', 'end'] : template === 'mb' ? ['bottom', 'margin', 'end'] : ['bottom', 'margin', 'end']).map(k => [k, PLACES[k]])
 
 const DEFAULTS = {
-  v: 3,
+  v: 4, // ברושם אופיס, יישור הטורים שברשומה נקרא רק מ־4
   template: 'regular',
   paper: 'doc', // doc – כמו במסמך
   w: 0, // של דף במידה אחרת
@@ -112,11 +112,15 @@ const clean = v => {
   return out
 }
 
+/** מה שגרסה אחרת של רושם כתבה במסמך, ואין לו מקום בהגדרות כאן. הגרסה נשארת הגבוהה מבין השתיים */
+const strange = own => ({ ...Object.fromEntries(Object.entries(own).filter(([k]) => !Object.hasOwn(DEFAULTS, k))), v: Number.isFinite(own.v) ? Math.max(own.v, DEFAULTS.v) : DEFAULTS.v })
+
 export class Settings {
   /** @param {(text: string, quiet: boolean) => void} store שמירה במסמך @param {(message: any) => void} send אל החלון של התוכנה */
   constructor(store, send) {
     this.store = store
     this.library = new Library(send)
+    this.kept = {} // מה שחוזר למסמך הזה כמו שהיה. לא חלק מ־values: משם הוא היה עובר להעדפות, לתבניות ולמסמכים אחרים
     this.recall()
   }
 
@@ -128,14 +132,14 @@ export class Settings {
   /** ההגדרות של המסמך שנפתח; מסמך בלי הגדרות מקבל את האחרונות */
   open(text) {
     const own = parse(text)
+    this.kept = own ? strange(own) : {}
     if (own) this.values = clean(own)
     else this.save(true)
   }
 
   save(quiet = false) {
-    const text = JSON.stringify(this.values)
-    if (!quiet) setPref(KEY, text)
-    this.store(text, quiet)
+    if (!quiet) setPref(KEY, JSON.stringify(this.values))
+    this.store(JSON.stringify({ ...this.values, ...this.kept }), quiet)
   }
 
   set(k, v) {

@@ -407,7 +407,7 @@ for what, m in (('half an emoji in a title', {'layout': {'template': 'mb', 'sect
                 ('a number without end', {'layout': {'template': 'mb', 'sections': [], 'body': {'x': 1e999}}}), ('a long color', {'systems': [{'id': 's1', 'color': 'rgb(' + '9' * 5000 + ',1,1)'}]})):
     docx_, *_ = ktav.convert(file('פגום.ktav', m, [p('א', note('s1', 'ב'))]))
     kept = ElementTree.fromstring(zipfile.ZipFile(io.BytesIO(docx_)).read('customXml/item1.xml')).text
-    check(f'a strange value does not stop it: {what}', json.loads(kept, parse_constant=lambda c: 1 / 0)['v'] == 3)
+    check(f'a strange value does not stop it: {what}', json.loads(kept, parse_constant=lambda c: 1 / 0)['v'] == 4)
 for what, content, says in (('rowspans', [node('table', *[node('table_row', node('table_cell', p('א'), rowspan=5000)) for _ in range(3000)])], 'גדולות מדי'), ('tables of contents', [node('toc')] * 3000 + [h(1, 'א')] * 3000, '')):
     began = time.perf_counter()
     try:

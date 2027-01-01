@@ -123,7 +123,7 @@ export function fromRecord(rec) {
     M = rec.layout.marks || {},
     rules = [M.toraniRule, S.rule]
   return set({
-    v: 3,
+    v: 4,
     template: rec.base,
     paper: 'own',
     w: P.w,
