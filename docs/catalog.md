@@ -151,5 +151,5 @@
 | `method.chrome-tests` | בדיקות Chrome בלי חלון (shell.cjs) על כל מחשב | יש | S | 31.12: shell.cjs ו־shapes_pane.cjs עוברות ב־Linux עם Chrome ו־puppeteer-core, ורצות ב־GitHub (checks.yml) על כל בקשת מיזוג | `tests/shell.cjs` |
 | `method.real-use` | הקלדה ועכבר ביד, הדפסה מהחלון, מסמכים אמיתיים | לא נבדק |  | WORDCRAFT-TRY.md 29.12: לא נבדק | – |
 | `method.page-compare` | השוואת עמודים מ־PDF (ציון <n> מול הערה #n) | חלקי | S | compare_pages.py: ציון בסוף שורה לפני הערה בשורה הבאה נקרא כהערה (n\s*# בולע שורה חדשה); stress_check.py עוקף | – |
-| `method.license` | החלטת רישיון לחלק של רושם אופיס לפני הפצה | חסר | S | WORDCRAFT-TRY.md 29.12: לפני הפצה; office-0.13/README.md ו־NOTICE.md: הקבצים של YYA_STAR ברישיון AGPL-3.0, כמו ברושם אופיס | – |
+| `method.license` | החלטת רישיון לחלק של רושם אופיס לפני הפצה | חסר | S | NOTICE.md: לא נקבע רישיון לקבצים של YYA_STAR, וכל הזכויות שמורות; הבחירה של בעל הפרויקט. הרישיונות של הספריות והגופנים, ומקור הגופן Taamey Frank: ב־office-0.13/engine/source/vendor, ובתוכנה המותקנת בתיקייה licenses (window_setup_check.py) | – |
 

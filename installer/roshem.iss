@@ -1,6 +1,6 @@
 ﻿; מתקין של רושם בתוך WordCraft. נבנה ב־.github/workflows/windows-installer.yml (Inno Setup 6)
 ; התיקייה stage\ מוכנה לפני כן: app-hebrew\ (WordCraft שנבנה עם roshem.patch), python\ (Python מוטמע),
-; bridge\, pane\ (אחרי build-pane.py), shell-src\, samples\, addons\, והקבצים שליד.
+; bridge\, pane\ (אחרי build-pane.py), shell-src\, samples\, addons\, והקבצים שליד. הרישיונות נלקחים ישר מ־office-0.13\.
 
 #ifndef AppVersion
   #define AppVersion "0.0.0"
@@ -40,6 +40,21 @@ Name: "openwith"; Description: "להוסיף את ""רושם בוורדקראפ�
 
 [Files]
 Source: "stage\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+; הרישיונות של הספריות והגופנים, ומקור הגופן Taamey Frank (GPL). כל קובץ בשמו ולא "*": כך הבנייה נכשלת כשאחד מהם חסר
+Source: "..\office-0.13\engine\source\vendor\GPL-2.0.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion
+Source: "..\office-0.13\engine\source\vendor\NOTICES.md"; DestDir: "{app}\licenses"; Flags: ignoreversion
+Source: "..\office-0.13\engine\source\vendor\OFL-1.1.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion
+Source: "..\office-0.13\engine\source\vendor\floating-ui-LICENSE.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion
+Source: "..\office-0.13\engine\source\vendor\fluent-LICENSE.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion
+Source: "..\office-0.13\engine\source\vendor\fuse-LICENSE.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion
+Source: "..\office-0.13\engine\source\vendor\lucide-LICENSE.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion
+Source: "..\office-0.13\engine\source\vendor\mekorot-OFL.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion
+Source: "..\office-0.13\engine\source\vendor\moveable-LICENSE.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion
+Source: "..\office-0.13\engine\source\vendor\sortablejs-LICENSE.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion
+Source: "..\office-0.13\engine\source\vendor\fonts-src\taamey-frank-clm\LICENSE"; DestDir: "{app}\licenses\fonts-src\taamey-frank-clm"; Flags: ignoreversion
+Source: "..\office-0.13\engine\source\vendor\fonts-src\taamey-frank-clm\README"; DestDir: "{app}\licenses\fonts-src\taamey-frank-clm"; Flags: ignoreversion
+Source: "..\office-0.13\engine\source\vendor\fonts-src\taamey-frank-clm\TaameyFrankCLM-Bold.sfd"; DestDir: "{app}\licenses\fonts-src\taamey-frank-clm"; Flags: ignoreversion
+Source: "..\office-0.13\engine\source\vendor\fonts-src\taamey-frank-clm\TaameyFrankCLM-Medium.sfd"; DestDir: "{app}\licenses\fonts-src\taamey-frank-clm"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\python\pythonw.exe"; Parameters: "-X utf8 ""{app}\bridge\main.py"""; WorkingDir: "{app}"; IconFilename: "{app}\app-hebrew\wordcraft.exe"
