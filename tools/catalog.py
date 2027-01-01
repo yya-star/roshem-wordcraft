@@ -45,7 +45,7 @@ def problems(cat):
 
 def table(cat):
     feats = cat['features']
-    lines = ['# קטלוג התכונות: רושם בתוך WordCraft', '',
+    lines = ['# קטלוג התכונות: רושםקראפט', '',
              f'נוצר מ־`docs/catalog.json` בעזרת `python3 tools/catalog.py` – לא לערוך ביד. עודכן: {cat["updated"]}.', '']
     have = sum(f['status'] == 'יש' for f in feats)
     guarded = sum(f['status'] == 'יש' and bool(f.get('test')) for f in feats)

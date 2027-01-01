@@ -250,7 +250,7 @@ class Edits:
         # המקום שהחלונית שולחת הוא מספר התווים שלפני התמונה, והתו הבא שנראה בעימוד הוא התמונה עצמה
         found = next(((off, n, kind) for off, n, units, kind, _, _ in pieces(p, note) if units and off + n > here['off']), None)
         if found and found[2] == 'missing':
-            raise Refused('את הגודל של צורה או תרשים משנים בחלון WordCraft')
+            raise Refused('את הגודל של צורה או תרשים משנים בחלון של רושםקראפט')
         if not found or found[2] != 'image':
             raise Refused('אין כאן תמונה')
         off, n, _ = found

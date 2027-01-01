@@ -35,7 +35,7 @@ const toast = text => {
 const ask = async message => {
   const r = await fetch('do', { method: 'POST', body: JSON.stringify(message) }).catch(() => null)
   if (r?.ok) return true
-  toast(r ? await r.text() : 'אין קשר עם WordCraft')
+  toast(r ? await r.text() : 'אין קשר עם רושםקראפט')
   return false
 }
 /** המקלדת חוזרת לכתיבה */
