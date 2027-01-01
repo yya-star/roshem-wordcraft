@@ -738,6 +738,14 @@
    "test": null
   },
   {
+   "id": "method.shared",
+   "dept": "method",
+   "name": "ספרייה משותפת לשלוש התוכנות, בעותק נעול",
+   "status": "יש",
+   "evidence": "1.1.2027: shared/ ו־tests/shared מהמאגר של רושם, עם LOCK.json. שינוי ביד, שם כפול חדש וייבוא חסר עוצרים את build-pane.py. עדיין לא בשימוש בחלונית: החיפוש עובר אליה בפריט 15",
+   "test": "tests/shared_copy_check.py"
+  },
+  {
    "id": "layout.note-ref-glued",
    "dept": "layout",
    "name": "ציון הערה לא נפרד מהמילה או מהסימן שהוא צמוד אליהם בסוף שורה",

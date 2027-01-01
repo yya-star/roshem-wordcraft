@@ -58,7 +58,7 @@ jobs:
           echo "newest installer of next: run $from, $sha"
           # The program itself is not the one of next: windows-installer.yml builds it and calls these tests on the right one
           same=0
-          git diff --quiet "$sha" HEAD -- wordcraft bridge shell-src office-0.13 build-pane.py installer samples || same=$?
+          git diff --quiet "$sha" HEAD -- wordcraft bridge shell-src office-0.13 shared build-pane.py take-shared.py installer samples || same=$?
           if [ "$same" = 0 ]; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           elif [ "$same" != 1 ]; then
