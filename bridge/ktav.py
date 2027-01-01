@@ -240,7 +240,7 @@ def settings_of(meta, own, foot, wants, by_hand=()):
     side = dict_of(marks_.get('sideHead') or S.get('sideHead'))
     shown = [s.section for s in own if s.section and s.section.get('position') not in ('hidden', 'margin', 'end')]
     number = page.get('pageNum')
-    return {'v': 3, 'template': template, 'paper': 'own', **{k: num(page.get(k), 0, 1000, d) for k, d in PAGE.items()}, 'margin': 20,
+    return {'v': 4, 'template': template, 'paper': 'own', **{k: num(page.get(k), 0, 1000, d) for k, d in PAGE.items()}, 'margin': 20,
             'mirror': page.get('mirror') is not False, 'header': 'zones' if 'zones' in extra else '' if page.get('header') is False else 'title' if page.get('headerText') == 'title' else 'auto',
             'pageNum': number if number in ('bottom-center', 'bottom-outer', 'top-outer', '') else 'bottom-center', 'pageNumFmt': 'num' if page.get('pageNumFmt') == 'num' else 'heb',
             'cols': int(num(body.get('columns'), 1, 3, 1)) if free else 0, 'colRule': bool(body.get('colRule')), 'headIn': bool(body.get('headInCols')), 'alignCols': bool(body.get('alignCols')), 'print': bool(body.get('print')),
