@@ -244,6 +244,8 @@ CHECKS = [
     ('shell.cjs', chrome, ['node', T + 'shell.cjs', SAMPLE, STRESS], says('all good'), None),
     # שהבדיקות האלה באמת ירוצו ב־GitHub, ועל התוכנה הנכונה; צילום, מגבלת זמן וסיכום המהירות
     ('window-setup', None, [PY, T + 'window_setup_check.py'], says('all good'), None),
+    # החשבון של המדידה בחלון (click_type.cjs): לאן הגיעו האותיות שהוקלדו אחרי לחיצה. המדידה עצמה ב־window-tests.yml
+    ('click-type', lambda: None if shutil.which('node') else 'no node', ['node', T + 'click_type.cjs', '--check'], says('all good'), None),
     ('inside_check.py', window, [PY, T + 'inside_check.py'], says('failed: none'), None, WINDOW_LIMIT),
     ('pane.cjs', window_page if WIN else never('not Windows (starts the WordCraft window through bridge/main.py, powershell)'),
      ['node', T + 'pane.cjs', SAMPLE], says('all good'), None, WINDOW_LIMIT),

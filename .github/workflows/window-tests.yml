@@ -36,7 +36,7 @@ env:
 jobs:
   window:
     runs-on: windows-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     defaults:
       run:
         shell: pwsh
@@ -131,6 +131,16 @@ jobs:
         run: |
           python tools/check.py -v --need window-setup inside_check.py pane.cjs focus_check.cjs
           exit $LASTEXITCODE
+
+      # Numbers, not a verdict: a click in the laid out page and typing right after it (docs/WRITE-IN-PAGE-PLAN.md, step 0)
+      - name: Measure a click and typing
+        if: ${{ !cancelled() && steps.which.outputs.run }}
+        timeout-minutes: 28
+        run: |
+          node tests/click_type.cjs
+          $code = $LASTEXITCODE
+          if (Test-Path tests/out/click/table.md) { Get-Content tests/out/click/table.md >> $env:GITHUB_STEP_SUMMARY }
+          exit $code
 
       - name: Logs and a last picture of the screen
         if: always() && steps.which.outputs.run
