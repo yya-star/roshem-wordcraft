@@ -10,12 +10,40 @@ BREAKS = {'\n': 'br', '\f': 'page', '\x0e': 'col'}
 QUIET = ('bookmarkStart', 'bookmarkEnd', 'commentStart', 'commentEnd', 'controlStart', 'controlEnd', 'fieldEnd', 'moveStart', 'moveEnd')
 # מה ש־WordCraft מצייר ולא החלונית. אלה השמות של type במסמך: תרשים, דיאגרמה ודיו הם graphic, וקבוצה וגם קנבס – group
 DRAWINGS = ('shape', 'graphic', 'group', 'opaque')
+FAR = 100  # כמה מילים וסימנים יחד, משני הטקסטים, יכול שינוי אחד לתפוס כשמחפשים איפה הם שוב שווים
 XE = re.compile(r'^\s*XE\s+"((?:[^"\\]|\\.)*)"(.*)$', re.I | re.S)
 
 
 def size(text):
     """אורך כמו ב־JavaScript: תו שמחוץ לטווח הבסיסי הוא שניים."""
     return len(text) + sum(ch > '\uffff' for ch in text)
+
+
+def moved(was, now, unit):
+    """מקום בטקסט שהשתנה בינתיים: אותו מקום בטקסט החדש. מקום בתוך קטע שהוחלף עובר לסוף מה שבא במקומו.
+
+    עוברים על שני הטקסטים יחד, מילה מילה, ואחרי כל שינוי מחפשים את המקום הקרוב שבו הם שוב שווים. השוואה כללית
+    (difflib) נמשכת כמה שניות בפסקה ענקית, וטועה בה."""
+    # תו אחד לכל יחידה של JavaScript, כי כך המקום נספר
+    was, now = (''.join(map(chr, memoryview(t.encode('utf-16-le')).cast('H'))) for t in (was, now))
+    a, b = (re.findall(r'\w+|\W', t) for t in (was, now))
+    i = j = at = to = 0  # המילה בכל אחד מהטקסטים, והתו שבו היא מתחילה
+    while i < len(a) or j < len(b):
+        if a[i:i + 1] == b[j:j + 1]:
+            if unit < at + len(a[i]):
+                return to + unit - at
+            at, to, i, j = at + len(a[i]), to + len(b[j]), i + 1, j + 1
+            continue
+        k, m = next(((i + x, j + n - x) for n in range(1, FAR) for x in range(n + 1) if a[i + x:i + x + 4] == b[j + n - x:j + n - x + 4]), (None, None))
+        if k is None:
+            # כאן הטקסט אחר לגמרי: נשאר רק מה ששווה בסוף שלהם
+            same = next((n for n, (x, y) in enumerate(zip(reversed(was[at:]), reversed(now[to:]))) if x != y), min(len(was) - at, len(now) - to))
+            return len(now) - min(same, len(was) - unit) if unit > at else to
+        old, new = sum(map(len, a[i:k])), sum(map(len, b[j:m]))
+        if old and unit < at + old:
+            return to + (new if unit > at else 0)
+        at, to, i, j = at + old, to + new, k, m
+    return to
 
 
 def term_of(code):

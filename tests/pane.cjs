@@ -87,22 +87,38 @@ const TIMES = process.argv.includes('--times')
     // לחיצה בעימוד מעמידה את הסמן ב־WordCraft באות שלחצו עליה, וההפך
     await f.evaluate(() => (document.getElementById('scroll').scrollTop = 0))
     await wait(400)
-    const spot = await f.evaluate(() => {
-      const e = [...document.querySelectorAll('#pages .flow-piece .ln')].filter(l => !l.closest('[data-nid]') && l.textContent.length > 40)[3], w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT)
+    const line = k => f.evaluate(k => {
+      const e = [...document.querySelectorAll('#pages .flow-piece .ln')].filter(l => !l.closest('[data-nid]') && l.textContent.length > 40)[k], w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT)
       let t
       while ((t = w.nextNode())) if (t.data.length > 25) break
       const i = t.data.indexOf(' ', 12) + 1, r = document.createRange()
       r.setStart(t, i); r.setEnd(t, i + 1)
       const b = r.getBoundingClientRect()
       return { x: b.right - 1, y: (b.top + b.bottom) / 2, word: t.data.slice(i, i + 10) }
-    })
+    }, k)
+    const spot = await line(3)
     const box = await (await page.$('#pane')).boundingBox()
     await page.mouse.click(box.x + spot.x, box.y + spot.y)
     await wait(600)
-    const sel = (await wc.run('document.selection')).focus
-    const landed = Buffer.from((await wc.run('document.paragraph', { story: sel.story, path: sel.path })).paragraph.text).subarray(sel.off).toString().slice(0, 10)
+    const after = async () => {
+      const sel = (await wc.run('document.selection')).focus
+      return Buffer.from((await wc.run('document.paragraph', { story: sel.story, path: sel.path })).paragraph.text).subarray(sel.off).toString().slice(0, 10)
+    }
+    const landed = await after()
     ok('click lands on ' + spot.word, landed === spot.word, landed)
     ok('and the caret comes back', (await page.evaluate(() => { const s = RoshemShell.editor.sel; return RoshemShell.editor.texts().find(b => b.id === s.head.id).text.slice(s.head.unit) })).startsWith(spot.word))
+
+    // שתי לחיצות בזמן שהחלונית משנה משהו בסוף המסמך: הן לא אובדות, והאחרונה קובעת
+    const other = await line(1)
+    await page.evaluate(() => {
+      const b = RoshemShell.editor.texts().filter(b => !b.sys && /[א-ת]{4}/.test(b.text)).at(-1), from = /[א-ת]{4}/.exec(b.text).index
+      RoshemShell.editor.change([{ id: b.id, from, to: from + 4, text: 'זזזז' }])
+    })
+    for (const s of [spot, other]) await page.mouse.click(box.x + s.x, box.y + s.y)
+    console.log('  the clicks waited:', await page.evaluate(() => !!RoshemShell.editor.clicked))
+    await until('a click while the pane is busy lands on ' + other.word, async () => (await page.evaluate(() => !RoshemShell.editor.busy && !RoshemShell.editor.placing)) && (await after()) === other.word)
+    await wc.run('edit.undo')
+    await until('and the change is undone', async () => JSON.stringify((await texts()).map(b => b.text)) === JSON.stringify(start.map(b => b.text)))
 
     // ניקוי טקסט: שינוי בכל המסמך, וביטול אחד
     const target = start.filter(b => /[א-ת]{4}/.test(b.text)).slice(0, 40)

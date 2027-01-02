@@ -430,6 +430,13 @@ class Bridge:
         if at and to:
             self.channel.run('select.range', anchor=at, focus=to)
 
+    def place_late(self, anchor, head, was):
+        """לחיצה שחיכתה לסוף של שינוי: was – הטקסט שהחלונית הראתה כשלחצו, לפי מזהה."""
+        self.refresh()
+        ends = [self.reader.since(p, was[p['id']]) if p['id'] in was else None for p in (anchor, head or anchor)]
+        if all(ends):
+            self.place(*ends)
+
     def as_one(self, steps):
         """כמה פקודות כפעולה אחת, שביטול אחד מחזיר. רשימה ארוכה מאוד נחלקת לכמה."""
         part, long = [], 0
@@ -488,7 +495,10 @@ class Bridge:
             if kind == 'hide':
                 return run('ui.roshemPane', value=False)
             if kind == 'place':
-                self.place(m['anchor'], m.get('head'))
+                if 'was' in m:
+                    self.place_late(m['anchor'], m.get('head'), m['was'])
+                else:
+                    self.place(m['anchor'], m.get('head'))
             elif kind == 'insert':
                 run('text.insert', text=m['text'], raw=True)
             elif kind == 'change':

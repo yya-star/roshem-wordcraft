@@ -7,7 +7,7 @@ import re
 
 import marks
 from pages import HEBREW, letters, read_page
-from text import DRAWINGS, MARK, byte_ranges, name_of, off_at, pieces, unit_at, units_in
+from text import DRAWINGS, MARK, byte_ranges, moved, name_of, off_at, pieces, unit_at, units_in
 
 OURS = 'רושם – '
 INNER = 'רושם בתוך הערה – '
@@ -646,6 +646,18 @@ class Reader:
         path = [i, *map(int, inside)]
         p = self.stored('body', path)
         return p and {'story': 'body', 'path': path, 'off': off_at(p, unit)}
+
+    def since(self, spot, was):
+        """מקום שנלחץ בטקסט was ← המקום שלו במסמך כמו שהוא עכשיו, או None כשאי אפשר לדעת.
+
+        פסקאות שבין שינוי לשינוי מקבלות מזהה חדש כשמספר הפסקאות משתנה; אז מחפשים את הטקסט עצמו, אם הוא במקום אחד בלבד."""
+        id = spot['id']
+        i = self.note_block.get(int(id[1:])) if re.fullmatch(r'n\d+', id) else self.index.get(id.split('-')[0])
+        now = None if i is None else dict(self.texts(i)).get(id)
+        if now is not None:
+            return spot | {'unit': moved(was, now, spot['unit'])}
+        same = [id for i in range(len(self.items)) for id, text in self.texts(i) if text == was]
+        return spot | {'id': same[0]} if len(same) == 1 else None
 
     def found_in(self, hits):
         """תוצאות החיפוש של החלונית ← מה ש־view.markFound ב־WordCraft מסמן: לכל פסקה, הקטעים שלה בבתים.

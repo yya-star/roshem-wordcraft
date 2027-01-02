@@ -68,6 +68,7 @@ function table(runs) {
   typed('לחיצה ומיד הקלדה', [...new Set(runs.type.map(r => r.delay))].map(d => [d, runs.type.filter(r => r.delay === d)]))
   typed('לחיצה בזמן שהחלונית עסוקה בשינוי', [['0', runs.busy]])
   out.push(`בפועל הייתה עסוקה ברגע הלחיצה ב־${runs.busy.filter(r => r.busy).length} מתוך ${runs.busy.length}.`, '')
+  out.push(`הסמן הגיע בסוף לשורה שלחצו עליה ב־${runs.busy.filter(r => r.reached).length} מתוך ${runs.busy.length}. אותיות שנכתבו במקום שהחלונית שינתה: ${sum(runs.busy, 'third')}.`, '')
   const p = runs.points
   out.push('**לחיצה על שורה מנוקדת**', '', `${p.length} לחיצות; ב־${p.filter(r => r.split).length} הסמן ב־WordCraft נפל בין אות לניקוד שלה.`, '')
   out.push('**מקש אחד** (אלפיות שנייה, מהמקש)', '')
@@ -99,9 +100,10 @@ async function check() {
   ok('between a letter and its point', splits('בַּת', Buffer.byteLength('ב')) && !splits('בַּת', 0) && !splits('בַּת', Buffer.byteLength('בַּ')))
   ok('the middle of an even list', median([4, null, 1, 3, 2]) === 2.5 && span([]) === '–')
   const one = { good: true, right: 10, old: 0, astray: 0, lost: 0, order: true, undone: true, undos: 1, delay: 0 }
-  const t = table({ click: [{ left: 5, back: 20, caret: 90 }, { left: null, back: null, caret: 80 }, { left: 5, back: 90, caret: null }], type: [one, { ...one, delay: 50, good: false, old: 3, right: 7 }], busy: [{ ...one, busy: 1 }], points: [{ split: true }, { split: false }], keys: { 'אות': [{ read: 10, laid: 20, full: 0, check: 1 }] } })
+  const t = table({ click: [{ left: 5, back: 20, caret: 90 }, { left: null, back: null, caret: 80 }, { left: 5, back: 90, caret: null }], type: [one, { ...one, delay: 50, good: false, old: 3, right: 7 }], busy: [{ ...one, busy: 1, reached: true, third: 4 }, { ...one, busy: 1, reached: false, third: 3 }], points: [{ split: true }, { split: false }], keys: { 'אות': [{ read: 10, laid: 20, full: 0, check: 1 }] } })
   ok('a click whose keyboard came back before the caret, or never left, is counted', t.includes('| 3 | 5 (5–5) | 55 (20–90) | 85 (80–90) | 2 | 1 |'), t)
   ok('a row for every delay', t.includes('| 0 | 1 | 1 | 10 | 0 |') && t.includes('| 50 | 1 | 0 | 7 | 3 |'), t)
+  ok('where the caret and the letters went when the pane was busy', t.includes('ב־1 מתוך 2. אותיות שנכתבו במקום שהחלונית שינתה: 7.'), t)
   ok('the pointed line', same(/(\d+) לחיצות; ב־(\d+)/.exec(t).slice(1), ['2', '1']), t)
   ok('a whole measurement says nothing about missing rounds', !/לא נמדדו|נעצרה/.test(t), t)
   const part = table({ click: [], type: [], busy: [], points: [], keys: {}, missed: 2, short: 'keys' })
@@ -312,7 +314,9 @@ print(program.to_front(windows.main_window(${pid})))`]).toString().trim()
       const r = await act({ click: to.click, keys: [...KEYS], delay, gap: 30 })
       await calm(1500)
       const now = [await textAt(to.to), await textAt(from.to)]
-      const got = { delay, busy, ...landed(KEYS, { before: was[0], after: now[0], off: to.to.off }, { before: was[1], after: now[1], off: from.to.off }), typedIn: r.keys.map(x => x[1]), back: r.back }
+      // בשורות האחרות אין אותיות לועזיות: מה שיש בשורה שהחלונית שינתה הוקלד בה בטעות
+      const astray = before && { reached: JSON.stringify((await focus()).path) === JSON.stringify(to.to.path), third: await page.evaluate(() => (RoshemShell.editor.texts().find(b => b.text.includes('זזזז'))?.text.match(/[a-z]/gi) || []).length) }
+      const got = { delay, busy, ...landed(KEYS, { before: was[0], after: now[0], off: to.to.off }, { before: was[1], after: now[1], off: from.to.off }), typedIn: r.keys.map(x => x[1]), back: r.back, ...astray }
       let undos = 0
       const whole = async () => (await textAt(to.to)) === was[0] && (await textAt(from.to)) === was[1]
       // השינוי שהחלונית עשתה קודם מתבטל גם הוא
