@@ -231,6 +231,8 @@ CHECKS = [
     # הודעה על שינוי: הגשר מול ערוץ שליטה מדומה, עם הפקודה החדשה ובלעדיה (WordCraft הרשמי)
     ('page-server', None, [PY, T + 'page_server_check.py'], says('all good'), None),
     ('notify', None, [PY, T + 'notify_check.py'], says('all good'), None),
+    # לחיצה בעמוד המעומד בזמן שהחלונית משנה משהו: נשמרת, האחרונה קובעת, והסמן מגיע למקום גם כשהטקסט זז
+    ('busy-click', node_cli, [PY, T + 'busy_click_check.py'], says('all good'), None),
     # שמירה מהחלונית לא כותבת מעל קובץ שתוכנה אחרת שינתה (ערוץ מדומה)
     ('save', None, [PY, T + 'save_check.py'], says('all good'), None),
     # גרסאות קודמות: עותקים, רשימה, צפייה ושחזור (ערוץ מדומה), והשחזור של WordCraft עצמו; וקובץ ‎.ktav שלא מגיע אליו

@@ -15,6 +15,8 @@ export class Editor {
     this.sel = null
     this.version = 0
     this.busy = 0 // שינויים שעוד לא חזרו: עד אז המקומות שהכלים מכירים אינם נכונים
+    this.clicked = null // לחיצה שמחכה עד שהגשר יתפנה
+    this.placing = false
     this.cache = null
     this.marked = false // יש עכשיו סימון של תוצאות חיפוש
     this.toMark = null
@@ -91,8 +93,25 @@ export class Editor {
     return this.texts().find(b => b.id === c.head.id)?.text.slice(a, z) || ''
   }
 
+  /** לחיצה בזמן שינוי מחכה לסופו, ורק האחרונה נשלחת. הטקסט שלחצו עליו נשלח איתה, והגשר מוצא בו את המקום אחרי השינוי */
   place(anchor, head) {
-    if (!this.busy) this.send({ type: 'place', anchor, head })
+    this.clicked = { type: 'place', anchor, head }
+    if (this.busy) this.keepText()
+    this.settle()
+  }
+  keepText() {
+    const ids = [this.clicked.anchor.id, this.clicked.head?.id]
+    this.clicked.was = Object.fromEntries(this.texts().filter(b => ids.includes(b.id)).map(b => [b.id, b.text]))
+  }
+  settle() {
+    if (!this.clicked || this.busy || this.placing) return
+    const now = this.clicked
+    this.clicked = null
+    this.placing = true
+    this.send(now).finally(() => {
+      this.placing = false
+      this.settle()
+    })
   }
 
   /** @returns {boolean} אם יש איפה להוסיף */
@@ -103,8 +122,12 @@ export class Editor {
   }
 
   act(message) {
+    if (this.clicked && !this.clicked.was) this.keepText() // חיכתה ללחיצה שלפניה, ועכשיו גם לשינוי
     this.busy++
-    return this.send(message).finally(() => this.busy--)
+    return this.send(message).finally(() => {
+      this.busy--
+      this.settle()
+    })
   }
 
   /** כמה שינויים כפעולה אחת @param {any[]} list @returns {number} */
